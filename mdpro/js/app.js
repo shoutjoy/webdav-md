@@ -158,7 +158,7 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -20712,7 +20712,6 @@ document.addEventListener('selectionchange', function () {
 
 function startRealtimeDocStream(options) {
     if (!editorTextarea) throw new Error('문서 편집기를 찾지 못했습니다.');
-    if (!isEditMode) toggleMode('edit');
     const target = options && options.target === 'document-end' ? 'document-end' : 'cursor';
     const cmView = editorTextarea && editorTextarea.__mdCm6View;
     const raw = cmView && cmView.state && cmView.state.doc
@@ -20797,6 +20796,34 @@ function startRealtimeDocStream(options) {
     return { ok: true, target: target, isReplacing: isReplacing };
 }
 
+// Serialize live view renders so slow math/image work cannot be starved by tokens.
+let aiChatDocumentViewFollowEnd = false;
+let aiChatDocumentViewRenderRunning = false;
+let aiChatDocumentViewRenderRequested = false;
+async function scheduleRealtimeDocViewRender(caret) {
+    aiChatDocumentViewFollowEnd = caret === currentMarkdown.length;
+    aiChatDocumentViewRenderRequested = true;
+    if (aiChatDocumentViewRenderRunning) return;
+    aiChatDocumentViewRenderRunning = true;
+    try {
+        while (aiChatDocumentViewRenderRequested && !isEditMode) {
+            aiChatDocumentViewRenderRequested = false;
+            await renderMarkdown();
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            if (!isEditMode && aiChatDocumentViewFollowEnd) {
+                const viewport = getActiveScrollTarget();
+                if (viewport) viewport.scrollTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+            }
+            if (aiChatDocumentViewRenderRequested) await new Promise(resolve => setTimeout(resolve, 80));
+        }
+    } catch (error) {
+        console.warn('AI Jena live view render failed', error);
+    } finally {
+        aiChatDocumentViewRenderRunning = false;
+        aiChatDocumentViewRenderRequested = false;
+    }
+}
+
 let realtimeDocFollowFrame = 0;
 function followRealtimeDocCaret(caret) {
     if (realtimeDocFollowFrame) cancelAnimationFrame(realtimeDocFollowFrame);
@@ -20877,7 +20904,7 @@ function applyRealtimeDocText(text) {
                 selection: { anchor: caret },
                 userEvent: 'input.aiJena'
             });
-            if (typeof cmView.scrollIntoView === 'function') {
+            if (isEditMode && typeof cmView.scrollIntoView === 'function') {
                 cmView.scrollIntoView(caret);
             }
         } catch (_) {}
@@ -20897,7 +20924,8 @@ function applyRealtimeDocText(text) {
     // A4 pages and previews listen to input on the source textarea. Updating
     // its value alone leaves those visible editors stale until completion.
     editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
-    followRealtimeDocCaret(caret);
+    if (isEditMode) followRealtimeDocCaret(caret);
+    else scheduleRealtimeDocViewRender(caret);
 }
 
 function scheduleRealtimeDocFlush() {
@@ -21175,6 +21203,7 @@ async function completeTaskVision(request, signal) {
             body.chat_template_kwargs = { enable_thinking: false };
             body.enable_thinking = false;
             body.thinking = false;
+            if (connection.provider === 'lemonade-flm') { body.think = false; body.reasoning_effort = 'none'; }
         }
     }
     else body.max_tokens = config.quickMaxTokens || 4096;
@@ -21605,6 +21634,7 @@ window.AIChatBridge = Object.freeze({
                     requestBody.chat_template_kwargs = { enable_thinking: enableThinking };
                     requestBody.enable_thinking = enableThinking;
                     requestBody.thinking = enableThinking;
+                    if (connection.provider === 'lemonade-flm' && !enableThinking) { requestBody.think = false; requestBody.reasoning_effort = 'none'; }
                 }
                 if (connection.provider === 'exaone') {
                     const limit = Math.min(524288, Number(connection.contextTokens) || 524288);

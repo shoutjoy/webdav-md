@@ -146,3 +146,5 @@ publish 스크립트 결과와 최종 제공 경로:
 - MDPRO-20261114-MOVE-SOURCE-EXPAND: [이동 원본 폴더 초기 펼침](changes/2026-11-14-move-source-expand.md) — WebDAV 구현·초기값/빌드 통과, 실제 UI 미검증. Viewer 이식/frontend/native/설치 대기, 빌드 요청 없음.
 
 - MDPRO-20261114-MOVE-SOURCE-EXPAND 후속: 파일이 있는 모든 폴더/조상 초기 펼침·파일 전용 폴더 펼침·읽기 전용 파일 행 추가. [변경 문서](changes/2026-11-14-move-source-expand.md). WebDAV 검사/빌드 통과, 실제 UI 미검증. Viewer 이식/frontend/native/설치 대기.
+
+- MDPRO-20261120-JENA-LIVE-FLM-PORT: [Jena 보기 실시간 작성·FLM 첫 본문 이식](changes/2026-11-20-jena-live-view-flm-port.md) — WebDAV 함수 적응·35검사·Chrome 40/65문단·웹 빌드 통과. 실제 공급자 TTFT/PV 수식/Viewer native·설치 검증 대기.
