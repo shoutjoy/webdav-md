@@ -4,7 +4,10 @@ export default function MinimizedWindowDock({ items, onRestore, label, storageKe
   const [layout, setLayout] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (['bottom', 'left', 'right'].includes(saved?.placement)) return saved;
+      if (['bottom', 'left', 'right'].includes(saved?.placement)) return {
+        placement: saved.placement,
+        position: Number.isFinite(saved.position?.x) && Number.isFinite(saved.position?.y) ? saved.position : null,
+      };
     } catch { /* Default position. */ }
     return { placement: defaultPlacement, position: null };
   });

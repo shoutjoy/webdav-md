@@ -21,7 +21,8 @@ export default function useMdproWindows({ connected, selectedFile, dirty, openFi
   const send = (id, data) => frames.current.get(id)?.contentWindow?.postMessage(data, origin);
   const activate = (id) => {
     if (id === 'main') setMainState('open');
-    else setWindows(items => items.map(item => item.id === id ? { ...item, minimized: false } : item));
+    else setMainFullscreen(false);
+    setWindows(items => items.map(item => item.id === id ? { ...item, minimized: false } : { ...item, fullscreen: false }));
     setActive(id);
   };
   const minimize = id => {
@@ -129,7 +130,8 @@ export default function useMdproWindows({ connected, selectedFile, dirty, openFi
     const id = crypto.randomUUID();
     const explorerRight = document.querySelector('.webdav-explorer-panel')?.getBoundingClientRect().right || 0;
     const left = Math.min(Math.max(16, explorerRight + 12), window.innerWidth / 2);
-    setWindows(items => [...items, { id, name: '새 문서', ready: false, dirty: false, left, width: Math.min(1050, window.innerWidth - left - 16) }]);
+    setMainFullscreen(false);
+    setWindows(items => [...items.map(item => ({ ...item, fullscreen: false })), { id, name: '새 문서', ready: false, dirty: false, left, width: Math.min(1050, window.innerWidth - left - 16) }]);
     setActive(id);
   };
   const routeFile = (file) => {

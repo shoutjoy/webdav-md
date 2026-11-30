@@ -2553,7 +2553,7 @@ export default function App() {
       }} onClose={() => !shareBusy && setShareTarget(null)}/>
 
       {toastMessage && (
-        <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-1/2 z-[140] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-2xl dark:border dark:border-slate-600">
+        <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-1/2 z-[180] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-2xl dark:border dark:border-slate-600">
           {toastMessage}
         </div>
       )}

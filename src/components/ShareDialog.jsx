@@ -34,7 +34,7 @@ export default function ShareDialog({ file, defaultPassword, busy, onCreate, onC
   const manage = async (id) => {
     setManaging(true); setError('');
     try {
-      if (id) await revokeNasShare(nasBase, nasKey, id);
+      if (id) { await revokeNasShare(nasBase, nasKey, id); setResultUrl(''); }
       setNasShares((await listNasShares(nasBase, nasKey)).shares);
     } catch (err) { setError(err.message); }
     finally { setManaging(false); }

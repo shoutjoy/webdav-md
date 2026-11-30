@@ -1,5 +1,9 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261130-NAS-SHARE-SERVICE: [NAS 공유 서버·MDpro 연동](../../pwShare/2026-11-30-nas-share-service.md) — 독립 HTTP/SQLite·비밀번호/만료/중지·원문 다운로드·수식/Mermaid·NAS 공유창 구현. [공유 문서 모음](../../pwShare/README.md). 로컬 API/Chrome 검증, Docker 실행/NAS/Viewer/Tauri 미검증·미실행.
+
+- MDPRO-20261130-WINDOW-CHROME: [창 제어·최소화 보관함](changes/2026-11-30-window-chrome-minimized-docks.md) — 시스템 사용량 접힘·최소화/전체화면/닫기·하단/좌우 세로 투명 보관함·WebDAV 복원. Chrome·웹 빌드 검증, 실제 NAS/메모리 회수·Viewer/Tauri/배포 미실행.
+
 - MDPRO-20261130-PANEL-MOVE-MODE: [ENV MDPRO 창 이동 방식](changes/2026-11-30-panel-move-mode.md) — PWA 아래 즉시이동(기본)/인식이동(3초), 저장·다중 창 동기화. Chrome 7흐름·다중 창8회귀·웹 빌드 통과. Viewer 미이식·Tauri/배포 미실행.
 
 - MDPRO-20261130-NAS-SHARE-PLAN: [NAS 외부 공유 기술 기획](../../pwShare/NAS_EXTERNAL_SHARE_PLAN.md) — 독립 공유 서버·사본 발행·비밀번호/만료/중지·웹 열람/.md 다운로드·인증/API·배포/검증 단계. 현재 소스 정적 분석 기반 문서 전용, 서버 구현/NAS 배포/Viewer 이식/Tauri 미실행.

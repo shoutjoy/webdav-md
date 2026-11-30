@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const token = location.pathname.match(/^\/s\/([A-Za-z0-9_-]{32})$/)?.[1];
 const endpoint = action => `/api/v1/public/${token}/${action}`;
 let version = 0;
-mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', flowchart: { htmlLabels: false }, maxTextSize: 50000, suppressErrorRendering: true });
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false }, maxTextSize: 50000, suppressErrorRendering: true });
 
 async function render(raw, current) {
   const parser = window.markdownit({ html: false, breaks: true, linkify: true });
@@ -21,7 +21,7 @@ async function render(raw, current) {
     return originalLink(tokens, index, options, env, self);
   };
   if (!window.MathRender || !window.DOMPurify) throw new Error('문서 표시 모듈을 불러오지 못했습니다.');
-  const html = await window.MathRender.renderMarkdownSafe(text => parser.render(text), raw);
+  const html = await window.MathRender.renderMarkdownSafe(text => parser.render(text), raw.replace(/^\uFEFF/, ''));
   if (current !== version) return;
   $('content').innerHTML = window.DOMPurify.sanitize(html);
   const diagrams = [...$('content').querySelectorAll('pre > code.language-mermaid')];

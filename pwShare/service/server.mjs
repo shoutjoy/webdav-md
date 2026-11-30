@@ -102,7 +102,7 @@ export function createShareService(options = {}) {
     if (!session || session.share_id !== record.id || session.expires_at <= now()) throw error(401, '공유 비밀번호를 입력하세요.');
   }
   const staticDirectory = resolve(options.staticDirectory || resolve(here, 'static'));
-  const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+  const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
   function sendStatic(res, path) {
     const target = resolve(staticDirectory, path);
     if (!target.startsWith(staticDirectory + sep) || !statSync(target, { throwIfNoEntry: false })?.isFile()) throw error(404, '파일을 찾을 수 없습니다.');

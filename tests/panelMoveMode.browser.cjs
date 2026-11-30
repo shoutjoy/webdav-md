@@ -90,7 +90,7 @@ const contents = { '/A.md': `# A 문서\n\n[B 문서](${target})`, '/B.md': '# B
     await page.mouse.move(resize.x+8,resize.y+8);await page.mouse.down();await page.mouse.move(resize.x-45,resize.y-20);await page.mouse.up();
     assert.ok((await panel.boundingBox()).width<beforeResize.width);
     console.log('PASS resizing stays immediate in hold mode');
-    await page.reload();await page.locator('.mdpro-frame').waitFor();
+    await page.reload();await page.waitForFunction(()=>document.querySelector('.mdpro-frame')?.contentWindow?.__mdproAppInitialized===true);
     frame=page.frames().find(f=>f.url().includes('/mdpro/index.html'));await frame.waitForFunction(()=>window.testAppReady);
     await frame.evaluate(()=>{openSettingsModal();setAllSettingsContainersFolded(false);});
     assert.ok(await frame.getByRole('radio',{name:'인식이동 (3초 이상 누르기)',exact:true}).isChecked());

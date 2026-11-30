@@ -89,6 +89,10 @@ const contents = { '/A.md': `# A 문서\n\n[B 문서](${target})`, '/B.md': '# B
     await editor.locator('body').press('Escape');await page.waitForFunction(()=>!document.querySelector('[data-mdpro-window]').classList.contains('is-window-fullscreen'));
     console.log('PASS additional window fullscreen and nested iframe Escape');
     await editor.evaluate(()=>{const ta=document.getElementById('viewer-edit-ta');ta.value='# B minimized unsaved';ta.dispatchEvent(new Event('input',{bubbles:true}));});
+    await extra.getByRole('button',{name:'MDPRO 2 최소화',exact:true}).click();
+    await main.getByRole('button',{name:'MDPRO 전체화면',exact:true}).click();
+    await dock.getByRole('button',{name:'B.md 복원',exact:true}).click();
+    assert.ok(await extra.isVisible());assert.ok(!(await main.getAttribute('class')).includes('is-window-fullscreen'));
     await extra.getByRole('button',{name:'MDPRO 2 최소화',exact:true}).click();await main.getByRole('button',{name:'MDPRO 최소화',exact:true}).click();
     assert.equal(await dock.locator('.minimized-window-item').count(),2);
     await dock.getByRole('combobox',{name:'MDPRO 최소화 보관함 배치'}).selectOption('left');

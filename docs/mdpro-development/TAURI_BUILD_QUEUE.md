@@ -1,5 +1,9 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261130-NAS-SHARE-SERVICE: [NAS 공유 서버·MDpro 연동](../../pwShare/2026-11-30-nas-share-service.md) — WebDAV+독립 서버 구현/로컬 검증, Viewer 웹 이식/frontend/native/설치 미실행. NAS 공유 서버는 별도 배포 단위이며 이번 Viewer 빌드 불필요.
+
+- MDPRO-20261130-WINDOW-CHROME: [창 제어·최소화 보관함](changes/2026-11-30-window-chrome-minimized-docks.md) — 시스템 사용량 접힘·최소화/전체화면/닫기·하단/좌우 세로 투명 보관함·WebDAV 복원. Chrome·웹 빌드 검증, 실제 NAS/메모리 회수·Viewer/Tauri/배포 미실행.
+
 - MDPRO-20261130-PANEL-MOVE-MODE: [ENV MDPRO 창 이동 방식](changes/2026-11-30-panel-move-mode.md) — PWA 아래 즉시이동(기본)/인식이동(3초), 저장·다중 창 동기화. Chrome 7흐름·다중 창8회귀·웹 빌드 통과. Viewer 미이식·Tauri/배포 미실행.
 
 - MDPRO-20261130-NAS-SHARE-PLAN: [NAS 외부 공유 기술 기획](../../pwShare/NAS_EXTERNAL_SHARE_PLAN.md) — 문서 전용. Viewer 대응 미조사·웹 이식/frontend/native/설치 검사 미실행. 이번 문서 변경은 빌드 불필요, 실제 연동 요청 시 별도 조사.

@@ -55,7 +55,7 @@ fit$eig, fit$row$coord, fit$col$coord
 const bytes = Buffer.from(raw.replace(/\n/g, '\r\n'));
 const dir = await mkdtemp(join(tmpdir(), 'pwshare-browser-'));
 let browser; let service; let creatorServer;
-const close = server => server ? new Promise(resolve => server.close(resolve)) : Promise.resolve();
+const close = server => server ? new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }) : Promise.resolve();
 try {
   creatorServer = createServer(async (req, res) => {
     try {
@@ -63,7 +63,7 @@ try {
       let file = resolve(root, 'dist', '.' + path);
       if (!file.startsWith(resolve(root, 'dist') + sep)) file = resolve(root, 'dist/index.html');
       if (!(await stat(file).catch(() => null))?.isFile()) file = resolve(root, 'dist/index.html');
-      const types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
+      const types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' };
       const data = await readFile(file);
       res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' }); res.end(data);
     } catch { if (!res.headersSent) res.writeHead(500); res.end(); }
@@ -78,7 +78,7 @@ try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const errors = [];
   async function writer() {
-    const context = await browser.newContext(); const page = await context.newPage();
+    const context = await browser.newContext(); const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => {
       localStorage.setItem('webdav-file-tools-mode', 'always');
@@ -113,7 +113,7 @@ try {
   console.log('PASS: real MDpro UI -> independent NAS API publication, raw BOM/CRLF preserved, no WebDAV credential upload or stored owner key');
 
   const receiver = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await receiver.newPage(); const receiverRequests = [];
+  const page = await receiver.newPage(); page.setDefaultTimeout(15000); const receiverRequests = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', req => receiverRequests.push(req.url()));
   await page.goto(link);
@@ -122,8 +122,16 @@ try {
   await page.getByLabel('공유 비밀번호').fill('incorrect'); await page.getByRole('button', { name: '문서 열기' }).click();
   await page.getByRole('alert').filter({ hasText: '공유 비밀번호가 올바르지 않습니다.' }).waitFor();
   await page.getByLabel('공유 비밀번호').fill('shared-password-123'); await page.getByRole('button', { name: '문서 열기' }).click();
-  await page.getByRole('heading', { name: 'NAS 외부 공유 검증' }).waitFor();
-  await page.waitForFunction(() => document.querySelectorAll('#content mjx-container').length >= 8 && document.querySelector('.mermaid-diagram svg'));
+  await page.locator('#document:not([hidden])').waitFor();
+  console.log('Recipient visible:', await page.locator('#render-status').textContent());
+  try { await page.getByRole('heading', { name: 'NAS 외부 공유 검증' }).waitFor(); }
+  catch (error) { console.log('Document diagnostics:', await page.evaluate(() => ({ content: document.getElementById('content').innerHTML.slice(0, 800), status: document.getElementById('render-status').textContent, parser: typeof window.markdownit, math: typeof window.MathRender, purify: typeof window.DOMPurify })), errors); throw error; }
+  try {
+    await page.waitForFunction(() => document.querySelectorAll('#content mjx-container').length >= 8 && document.querySelector('.mermaid-diagram svg'), null, { timeout: 15000 });
+  } catch (error) {
+    console.log('Render diagnostics:', await page.evaluate(() => ({ math: document.querySelectorAll('mjx-container').length, diagrams: document.querySelectorAll('.mermaid-diagram').length, errors: document.querySelectorAll('[data-render-error]').length, status: document.getElementById('render-status').textContent, text: document.getElementById('content').textContent?.slice(0, 500), engine: typeof window.MathJax?.typesetPromise })), errors);
+    throw error;
+  }
   assert.ok((await page.locator('.mermaid-diagram').textContent()).includes('시작'));
   assert.ok((await page.locator('.mermaid-diagram').textContent()).includes('완료'));
   assert.equal(await page.locator('#content table').count(), 1);
