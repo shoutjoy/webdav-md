@@ -1,5 +1,19 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261130-PANEL-MOVE-MODE: [ENV MDPRO 창 이동 방식](changes/2026-11-30-panel-move-mode.md) — PWA 아래 즉시이동(기본)/인식이동(3초), 저장·다중 창 동기화. Chrome 7흐름·다중 창8회귀·웹 빌드 통과. Viewer 미이식·Tauri/배포 미실행.
+
+- MDPRO-20261130-NAS-SHARE-PLAN: [NAS 외부 공유 기술 기획](../../pwShare/NAS_EXTERNAL_SHARE_PLAN.md) — 문서 전용. Viewer 대응 미조사·웹 이식/frontend/native/설치 검사 미실행. 이번 문서 변경은 빌드 불필요, 실제 연동 요청 시 별도 조사.
+
+- MDPRO-20261130-MULTI-MDPRO: [WD Dock 다중 MDPRO 작업창](changes/2026-11-30-wd-dock-multi-mdpro.md) — 독립 편집·저장·창 조작, Chrome 8흐름·기존 내부 링크3흐름·8단위 검사·웹 빌드 통과. NAS 모의, Viewer 미이식·Tauri/배포 미실행.
+
+- MDPRO-20261130-SHARE-COPY-OPTIONS: [공유 링크 복사 알림·닫기·Markdown 이름](../../pwShare/2026-11-30-share-copy-options.md) — 27회귀/Chrome 4스크립트/웹 빌드 통과. 기본 닫기 체크·URL/MD 형식·문서명·실패 시 미닫기. Clipboard/NAS fixture, 운영 배포/Viewer/Tauri 미실행.
+
+- MDPRO-20261130-INTERNAL-NAV-DOWNLOAD: [내부 링크 현재 문서 이동·공유 MD 다운로드](../../pwShare/2026-11-30-internal-navigation-share-download.md) — 24회귀/Chrome 3스크립트/웹 빌드 통과. 실제 편집기 새 창·새로고침 없이 이동·미저장 보호, 인증 후 원문 다운로드. NAS 모의·운영 배포/Viewer/Tauri 미실행.
+
+- MDPRO-20261130-PWSHARE-PUBLIC: [pwShare 외부 주소·암호화 사본](../../pwShare/2026-11-30-pwshare-public-links.md) — localhost ID 외부 공유 보완·21회귀/Chrome 별도 수신자/기존5흐름/웹 빌드 통과. 공개 뷰어 배포 필요·실제 NAS/인터넷 미검증, Viewer 미이식/Tauri 미실행.
+
+- MDPRO-20261130-INNERSHARE: [innerShare·정적 공유 오류·문서 내부 링크](../../pwShare/2026-11-30-innershare-document-links.md) — WebDAV 구현·17회귀/Chrome 5흐름/웹 빌드 통과. NAS/API 모의 응답, 실제 NAS/운영 배포 미검증. Viewer 미이식·Tauri 빌드 해당 없음/미실행.
+
 - MDPRO-20261117-NEW-WEBDAV-SAVE: [신규 문서 WebDAV 새 파일 저장](changes/2026-11-17-new-document-webdav-save.md) — 확장자 생략 시 .md 자동 추가 포함, 3검사/빌드 통과, 실제 NAS/UI·Viewer 대상 필요성/Tauri 미검증.
 
 - MDPRO-20261117-MODEL-PROGRESS: [Jena 모델 로드·예상 %](changes/2026-11-17-jena-model-load-progress.md) — 9공급자·64px 우측 버튼, WebDAV 45검사/빌드 통과, Chrome 실행 실패·실제 공급자/Viewer/Tauri 미검증.
@@ -19,6 +33,10 @@
 ## 대기 기능
 
 - MDPRO-20261126-R-MEMBER-MATH: [R 코드 수식 오인 방지](changes/2026-11-26-r-member-math.md) — WebDAV 구현·37회귀/웹 빌드 통과. Viewer에는 별도 R 보호 구현 존재, `tex2jax_ignore`와 MathJax 3 설정 비교·캐시·실제 웹 회귀 확인 필요. 상대 웹 수정/frontend/native/설치 검증 미실행, 빌드 요청 없음.
+
+- MDPRO-20261126-TABLE-CSV: [렌더링된 표 CSV 다운로드](changes/2026-11-26-table-csv.md) — Viewer 기존 CSV → WebDAV 선택 이식·Chrome 실제 다운로드/터치·16회귀/웹 빌드 통과. Viewer 원본은 미수정. 스크롤/터치/rowspan 보완 역이식은 별도 비교 필요, 이번 Viewer frontend/native/설치/배포 미실행.
+
+- MDPRO-MERMAID-POST-RENDER-PORT-01: [렌더 후 편집 도구 통합 이식 실행서](MERMAID_POST_RENDER_EDITOR_PORTING.md) — 기존 2026-11-25 Mermaid 기능 대기 항목을 UI/모듈/검증 순서로 통합한 문서. 신규 런타임 변경·추가 빌드 없음. Viewer 선택 이식/frontend/native/설치 검증은 별도 수행 필요.
 
 - MDPRO-20261125-MERMAID-NO-AUTOSELECT: [개체 자동 선택 제거](changes/2026-11-25-mermaid-no-default-selection.md) — WebDAV custom/index/PWA 수정·Chrome 검증. 선행 helper 이식 후 Viewer 선택 적용 대기, Tauri 빌드 요청 없음.
 

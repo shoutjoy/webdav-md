@@ -2914,6 +2914,30 @@ function readCachedNPUModels() {
     catch (_) { return []; }
 }
 
+function getPanelMoveMode() {
+    try { return localStorage.getItem('mdpro-panel-move-mode') === 'hold' ? 'hold' : 'immediate'; }
+    catch (_) { return 'immediate'; }
+}
+
+function syncPanelMoveModeSettings() {
+    const mode = getPanelMoveMode();
+    document.querySelectorAll('input[name="mdpro-panel-move-mode"]').forEach(input => {
+        input.checked = input.value === mode;
+    });
+}
+
+function setPanelMoveMode(value) {
+    const mode = value === 'hold' ? 'hold' : 'immediate';
+    try { localStorage.setItem('mdpro-panel-move-mode', mode); }
+    catch (_) { if (typeof showToast === 'function') showToast('이동 설정을 저장하지 못했습니다.'); }
+    syncPanelMoveModeSettings();
+    window.dispatchEvent(new Event('mdpro-panel-move-mode-change'));
+}
+
+window.addEventListener('storage', function (event) {
+    if (event.key === 'mdpro-panel-move-mode' || event.key === null) syncPanelMoveModeSettings();
+});
+
 function organizeSettingsDashboard() {
     const body = document.getElementById('settings-modal-body');
     if (!body || document.getElementById('settings-dashboard-general')) return;
@@ -2992,6 +3016,19 @@ function organizeSettingsDashboard() {
     // PWA는 독립 대시보드 컬럼이 아니라 앱 자체에 관한 설정이므로
     // 앱 세팅의 첫 항목으로 배치한다.
     if (pwaSettings) appendToColumn(generalColumn, pwaSettings);
+    const panelMoveSettings = document.createElement('div');
+    panelMoveSettings.id = 'mdpro-panel-move-settings';
+    panelMoveSettings.className = 'rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-3';
+    panelMoveSettings.innerHTML = [
+        '<div class="text-xs font-bold text-slate-700 dark:text-slate-200">MDPRO 창 이동</div>',
+        '<div class="mt-2 flex flex-wrap items-center gap-4" role="radiogroup" aria-label="MDPRO 창 이동 방식">',
+        '<label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"><input type="radio" name="mdpro-panel-move-mode" value="immediate" onchange="setPanelMoveMode(this.value)" class="text-indigo-600 focus:ring-indigo-500"><span>즉시이동</span></label>',
+        '<label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"><input type="radio" name="mdpro-panel-move-mode" value="hold" onchange="setPanelMoveMode(this.value)" class="text-indigo-600 focus:ring-indigo-500"><span>인식이동 (3초 이상 누르기)</span></label>',
+        '</div>',
+        '<p class="mt-2 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">상단 MDPRO 표시줄을 드래그해 이동합니다. 기본값은 즉시이동이며 모든 MDPRO 창에 적용됩니다.</p>'
+    ].join('');
+    appendToColumn(generalColumn, panelMoveSettings);
+    syncPanelMoveModeSettings();
     appendToColumn(generalColumn, headerFileActionSettings);
     applyHeaderFileActionStyle(getHeaderFileActionStyle(), false);
     const headerFeatureKeySettings = document.createElement('div');
@@ -3399,6 +3436,8 @@ window.onload = async () => {
 
         if (isEditMode && editorTextarea) editorTextarea.focus();
         scheduleNonCriticalStartupTasks();
+        window.__mdproAppInitialized = true;
+        window.dispatchEvent(new Event('mdpro-app-initialized'));
 
         if (sidebar) {
             sidebar.style.display = isSidebarHidden ? 'none' : 'flex';
@@ -4622,6 +4661,7 @@ function applyDocumentLinkTargets(root) {
         if (!link || !root.contains(link) || !isDocumentNavigationLink(link)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
+        if (typeof window.openWebdavDocumentLink === 'function' && window.openWebdavDocumentLink(link.href)) return;
         const view = (link.ownerDocument && link.ownerDocument.defaultView) || window;
         view.open(link.href, '_blank', 'noopener,noreferrer');
     }, true);

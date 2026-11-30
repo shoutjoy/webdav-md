@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive"><title>공유 문서 · pwShare</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/vendor/markdown-it.js"></script>
+  <script defer src="/assets/vendor/purify.js"></script>
+  <script defer src="/assets/math-setup.js"></script>
+  <script defer src="/assets/vendor/math_render.js"></script>
+  <script defer src="/assets/vendor/mathjax.js"></script>
+  <script type="module" src="/assets/viewer.js"></script>
+</head>
+<body>
+  <main>
+    <section id="gate" class="gate">
+      <p class="brand">MDpro · pwShare</p><h1>공유 문서</h1>
+      <p id="status" role="status">문서를 확인하는 중입니다…</p>
+      <form id="unlock" hidden>
+        <label>공유 비밀번호<input id="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+        <button id="open" type="submit">문서 열기</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+    <section id="document" hidden>
+      <header><div><p class="brand">MDpro · 공유 사본</p><h1 id="title"></h1><p id="meta"></p></div><a id="download" class="button">.md 다운로드</a></header>
+      <aside id="notice">이 문서는 생성 시점 사본입니다. 원본 수정은 반영되지 않습니다. 상대 이미지·파일과 외부 이미지는 자동으로 공개하거나 불러오지 않습니다.</aside>
+      <p id="render-status" role="status"></p>
+      <article id="content"></article>
+    </section>
+  </main>
+</body>
+</html>

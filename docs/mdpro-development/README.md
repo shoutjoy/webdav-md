@@ -1,5 +1,19 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261130-PANEL-MOVE-MODE: [ENV MDPRO 창 이동 방식](changes/2026-11-30-panel-move-mode.md) — PWA 아래 즉시이동(기본)/인식이동(3초), 저장·다중 창 동기화. Chrome 7흐름·다중 창8회귀·웹 빌드 통과. Viewer 미이식·Tauri/배포 미실행.
+
+- MDPRO-20261130-NAS-SHARE-PLAN: [NAS 외부 공유 기술 기획](../../pwShare/NAS_EXTERNAL_SHARE_PLAN.md) — 독립 공유 서버·사본 발행·비밀번호/만료/중지·웹 열람/.md 다운로드·인증/API·배포/검증 단계. 현재 소스 정적 분석 기반 문서 전용, 서버 구현/NAS 배포/Viewer 이식/Tauri 미실행.
+
+- MDPRO-20261130-MULTI-MDPRO: [WD Dock 다중 MDPRO 작업창](changes/2026-11-30-wd-dock-multi-mdpro.md) — 독립 편집·저장·창 조작, Chrome 8흐름·기존 내부 링크3흐름·8단위 검사·웹 빌드 통과. NAS 모의, Viewer 미이식·Tauri/배포 미실행.
+
+- MDPRO-20261130-SHARE-COPY-OPTIONS: [공유 링크 복사 알림·닫기·Markdown 이름](../../pwShare/2026-11-30-share-copy-options.md) — 27회귀/Chrome 4스크립트/웹 빌드 통과. 기본 닫기 체크·URL/MD 형식·문서명·실패 시 미닫기. Clipboard/NAS fixture, 운영 배포/Viewer/Tauri 미실행.
+
+- MDPRO-20261130-INTERNAL-NAV-DOWNLOAD: [내부 링크 현재 문서 이동·공유 MD 다운로드](../../pwShare/2026-11-30-internal-navigation-share-download.md) — 24회귀/Chrome 3스크립트/웹 빌드 통과. 실제 편집기 새 창·새로고침 없이 이동·미저장 보호, 인증 후 원문 다운로드. NAS 모의·운영 배포/Viewer/Tauri 미실행.
+
+- MDPRO-20261130-PWSHARE-PUBLIC: [pwShare 외부 주소·암호화 사본](../../pwShare/2026-11-30-pwshare-public-links.md) — localhost ID 외부 공유 보완·21회귀/Chrome 별도 수신자/기존5흐름/웹 빌드 통과. 공개 뷰어 배포 필요·실제 NAS/인터넷 미검증, Viewer 미이식/Tauri 미실행.
+
+- MDPRO-20261130-INNERSHARE: [innerShare·정적 공유 오류·문서 내부 링크](../../pwShare/2026-11-30-innershare-document-links.md) — WebDAV 구현·17회귀/Chrome 5흐름/웹 빌드 통과. NAS/API 모의 응답, 실제 NAS/운영 배포 미검증. Viewer 미이식·Tauri 빌드 해당 없음/미실행.
+
 - MDPRO-20261117-NEW-WEBDAV-SAVE: [신규 문서 WebDAV 새 파일 저장](changes/2026-11-17-new-document-webdav-save.md) — 확장자 생략 시 .md 자동 추가 포함, 3검사/빌드 통과, 실제 NAS/UI·Viewer 대상 필요성/Tauri 미검증.
 
 - MDPRO-20261117-MODEL-PROGRESS: [Jena 모델 로드·예상 %](changes/2026-11-17-jena-model-load-progress.md) — 9공급자·64px 우측 버튼, WebDAV 45검사/빌드 통과, Chrome 실행 실패·실제 공급자/Viewer/Tauri 미검증.
@@ -47,11 +61,15 @@ WebDAV MDpro와 MDproViewer의 기능 개발, 버그 수정, 리팩터링, 이�
 
 ## 기능 기술문서
 
+- [Mermaid 렌더 후 편집 도구 통합 명세·MDproViewer 이식](MERMAID_POST_RENDER_EDITOR_PORTING.md) — 2026-11-25 현재 코드/원본 커밋·SHA256 기준. UI/기본 플로팅·접힘·무선택, 유형/범위, 생성 도구·다중 선택·내용 추가/ME·schema·저장·대상 차이·수락 검사·재명령 프롬프트. 문서 전용, Viewer 코드/빌드 미실행.
+
 - [Mermaid Ref UI 디자인·기능 기술문서](MERMAID_REF_UI_FUNCTIONS.md) — 2026-11-13 현재 소스 기준. 화면·기능·상태·저장·브리지·검증·이식 기준. 문서 전용, 상대 앱 미이식/Tauri 빌드 없음.
 
 ## 변경 목록
 
 - MDPRO-20261126-R-MEMBER-MATH: [R 코드의 달러 기호 수식 오인 방지](changes/2026-11-26-r-member-math.md) — bare R 체인·MathJax 3 제외 클래스·공통 캐시·37회귀/웹 빌드 통과. 실제 UI 결과는 문서 참고. Viewer 기존 구현 읽기 비교·미수정, Tauri 미실행.
+
+- MDPRO-20261126-TABLE-CSV: [렌더링된 표 CSV 다운로드](changes/2026-11-26-table-csv.md) — Viewer CSV 선택 이식·WebDAV 브라우저 저장 연결·한글/병합/개행 실제 다운로드·모바일 터치·16회귀/웹 빌드 통과. Viewer 미수정, Tauri/설치/배포 미실행.
 
 - MDPRO-20261125-MERMAID-NO-AUTOSELECT: [개체 자동 선택 제거](changes/2026-11-25-mermaid-no-default-selection.md) — 초기·목록 갱신·reload 강조0/수동 다중 선택 Chrome·웹 빌드 검증. Viewer 미적용/Tauri 미실행.
 

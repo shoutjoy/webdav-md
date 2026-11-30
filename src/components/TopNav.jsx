@@ -9,7 +9,7 @@ const clampDockPosition = (x, y, width, height) => ({
   y: Math.min(Math.max(VIEWPORT_MARGIN, y), Math.max(VIEWPORT_MARGIN, window.innerHeight - height - VIEWPORT_MARGIN)),
 });
 
-export default function TopNav({ currentPath, publicUrl, loading, error, copiedKey, fileInputRef, onGoBack, onUpload, onNewFile, onNewFolder, onRefresh, explorerOpen, mobileWdocRect, onToggleExplorer, onOpenFolderUrl, onCopyFolderUrl, onDisconnect, onRecentWork, autosaveEnabled, onAutosaveChange, onReconnectPanels }) {
+export default function TopNav({ documentWindows, currentPath, publicUrl, loading, error, copiedKey, fileInputRef, onGoBack, onUpload, onNewFile, onNewFolder, onRefresh, explorerOpen, mobileWdocRect, onToggleExplorer, onOpenFolderUrl, onCopyFolderUrl, onDisconnect, onRecentWork, autosaveEnabled, onAutosaveChange, onReconnectPanels }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(() => {
     try {
@@ -29,7 +29,7 @@ export default function TopNav({ currentPath, publicUrl, loading, error, copiedK
       if (!dockRef.current) return;
       const dockRect = dockRef.current.getBoundingClientRect();
       setPosition(clampDockPosition(
-        window.innerWidth - dockRect.width - VIEWPORT_MARGIN,
+        (window.innerWidth - dockRect.width) / 2,
         VIEWPORT_MARGIN,
         dockRect.width,
         dockRect.height,
@@ -143,6 +143,11 @@ export default function TopNav({ currentPath, publicUrl, loading, error, copiedK
           <button onClick={onRefresh} disabled={loading} className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100" title="새로고침"><RefreshCw size={16} className={loading ? 'animate-spin' : ''}/></button>
           <button onClick={onDisconnect} className="rounded-md p-1.5 text-red-600 hover:bg-red-50" title="연결 종료"><LogOut size={16}/></button>
         </div>
+        {documentWindows && <div className="wd-document-windows border-b border-slate-200 p-2 dark:border-slate-700">
+          <div className="flex items-center justify-between gap-2"><strong className="text-xs">열린 MDPRO · {documentWindows.items.length}개</strong><button type="button" onClick={documentWindows.add} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">＋ MDPRO 추가</button></div>
+          <p className="my-1 text-[11px] text-slate-500">활성 창을 고른 뒤 탐색기에서 문서를 여세요.</p>
+          <div className="max-h-40 overflow-y-auto">{documentWindows.items.map((item, index) => <button key={item.id} type="button" aria-pressed={documentWindows.active === item.id} onClick={() => documentWindows.activate(item.id)} className={`my-1 block w-full truncate rounded-md border px-2 py-1 text-left text-xs ${documentWindows.active === item.id ? 'border-indigo-500 bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-100' : 'border-slate-300 dark:border-slate-600'}`} title={item.path || item.name}>MDPRO {index + 1} · {item.dirty ? '● ' : ''}{item.name}{item.ready === false ? ' (준비 중)' : item.minimized ? ' (최소화)' : item.closed ? ' (닫힘)' : ''}</button>)}</div>
+        </div>}
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] text-slate-500"><span>접속 URL</span><span className="min-w-0 flex-1 truncate font-mono text-slate-700 dark:text-slate-200">{publicUrl}</span><button onClick={onCopyFolderUrl} disabled={loading} className="rounded p-1 hover:bg-slate-100" title="URL 복사">{copiedKey === 'folder' ? <Check size={14} className="text-green-600"/> : <Copy size={14}/>}</button></div>
         <div className="flex items-center gap-2 border-t border-slate-200 px-2.5 py-2 text-xs dark:border-slate-700">
           <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">

@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+artifacts
+**/node_modules
+**/static/vendor
+**/data
+**/.env
+.webdav-share-data
+.webdav-backup-data

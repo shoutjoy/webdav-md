@@ -5,6 +5,8 @@ import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { create } from 'zustand';
 import { createClient } from 'webdav';
 import MdproEditor from './components/MdproEditor.jsx';
+import MinimizedWindowDock from './components/MinimizedWindowDock.jsx';
+import useMdproWindows, { IS_MDPRO_WINDOW } from './useMdproWindows.jsx';
 import FileExplorer from './components/FileExplorer.jsx';
 import LoginPage from './components/LoginPage.jsx';
 import TopNav from './components/TopNav.jsx';
@@ -19,6 +21,9 @@ import { createDirectoryVerified, deleteRemoteItemVerified, moveRemoteItemVerifi
 import { isDmergeFileName, readDmergeArchive } from './dmergeArchive.js';
 import { clearLoginSession, readLoginSession, writeLoginSession } from './loginSession.js';
 import ShareDialog from './components/ShareDialog.jsx';
+import { createNasShare } from './nasShareClient.js';
+import { internalDocumentUrl, snapshotShareUrl, readShareResponse, parseInternalDocumentLink } from './documentLinks.js';
+import { isLocalShareLocation, publicShareBase, passwordSnapshotUrl, ensurePasswordSharePage } from './passwordShare.js';
 import usePanelWindows from './usePanelWindows.js';
 import { readCredentialVaultFromWebDav, writeCredentialVaultToWebDav } from './credentialVaultStorage.js';
 import { isSourceCodeFile } from './codeFileTypes.js';
@@ -280,6 +285,8 @@ const useDirectoryStore = create((set) => ({
 }));
 
 export default function App() {
+  const documentLinkHandledRef = useRef(false);
+  const internalLinkOpeningRef = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   const refreshInProgressRef = useRef(false);
   const [recentItems, setRecentItems] = useState([]);
@@ -355,6 +362,7 @@ export default function App() {
   });
   const [isExplorerCompact, setIsExplorerCompact] = useState(() => localStorage.getItem(EXPLORER_COMPACT_KEY) === 'true');
   const [isExplorerOpen, setIsExplorerOpen] = useState(() => (
+    IS_MDPRO_WINDOW ? false :
     window.matchMedia('(max-width: 767px)').matches
       ? false
       : localStorage.getItem('webdav-explorer-open') !== 'false'
@@ -479,8 +487,7 @@ export default function App() {
       document.body.appendChild(textarea);
       textarea.select();
       try {
-        document.execCommand('copy');
-        return true;
+        return document.execCommand('copy');
       } catch {
         return false;
       } finally {
@@ -507,20 +514,59 @@ export default function App() {
     }
   };
 
-  const createFileShare = async ({ mode, sharePassword }) => {
+  const createFileShare = async ({ mode, sharePassword, sharePageUrl, nasBase, nasKey, nasDays, nasPasswordEnabled, nasUseSaved }) => {
     if (!shareTarget || shareTarget.isDirectory) throw new Error('파일만 공유할 수 있습니다.');
     setShareBusy(true);
     try {
+      if (mode === 'nas') {
+        if (!/\.(md|markdown|txt)$/i.test(shareTarget.name)) throw new Error('NAS 사본 공유는 MD/Markdown/TXT 파일을 지원합니다.');
+        if (editorDirty && selectedFile?.remotePath === shareTarget.remotePath && !nasUseSaved) throw new Error('미저장 변경이 있습니다. 저장하거나 저장본 공유를 선택하세요.');
+        let content = await clientRef.current.getFileContents(shareTarget.remotePath, { format: 'binary' });
+        if (content instanceof Blob) content = await content.arrayBuffer();
+        const result = await createNasShare({ base: nasBase, key: nasKey, file: shareTarget, content, password: nasPasswordEnabled ? sharePassword : '', days: nasDays });
+        showToast('NAS 공유 사본이 발행되었습니다.');
+        return result.url;
+      }
+      const createPortablePasswordShare = async () => {
+        const base = publicShareBase(window.location.href, sharePageUrl);
+        await ensurePasswordSharePage(base);
+        if (!/\.(md|markdown|txt)$/i.test(shareTarget.name)) throw new Error('암호화 사본 공유는 MD/TXT 파일을 지원합니다. 이 파일은 외부 공유 서버를 사용해 주세요.');
+        const content = await clientRef.current.getFileContents(shareTarget.remotePath, { format: 'text' });
+        const link = await passwordSnapshotUrl(base, shareTarget.name, await textFromFileContents(content), sharePassword);
+        showToast('암호화된 pwShare 링크가 생성되었습니다.');
+        return link;
+      };
+      if (mode === 'internal') {
+        const link = internalDocumentUrl(window.location.href, shareTarget.remotePath, url);
+        showToast('내부 링크가 생성되었습니다.');
+        return link;
+      }
+      if (mode === 'pwShare') {
+        const base = publicShareBase(window.location.href, sharePageUrl);
+        const current = new URL(window.location.href); current.search = ''; current.hash = '';
+        // Local API IDs belong to this PC; changing their origin cannot make them portable.
+        if (isLocalShareLocation(window.location.href) || base !== current.toString()) return await createPortablePasswordShare();
+      }
       const response = await fetch('/api/webdav-shares', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode, sharePassword, webdavUrl: url.trim().replace(/\/$/, ''), username, webdavPassword: password, remotePath: shareTarget.remotePath, name: shareTarget.name }),
       });
-      const result = await response.json();
+      let result;
+      try { result = await readShareResponse(response); }
+      catch (error) {
+        if (mode === 'pwShare' && error.shareServerUnavailable) return await createPortablePasswordShare();
+        if (mode !== 'innerShare' || !error.shareServerUnavailable) throw error;
+        if (!/\.(md|markdown|txt)$/i.test(shareTarget.name)) throw new Error('문서 사본 공유는 MD/TXT 파일을 지원합니다. 이 파일은 내부 링크를 사용해 주세요.');
+        const content = await clientRef.current.getFileContents(shareTarget.remotePath, { format: 'text' });
+        const link = snapshotShareUrl(window.location.href, shareTarget.name, await textFromFileContents(content));
+        showToast('innerShare 문서 사본 링크가 생성되었습니다.');
+        return link;
+      }
       if (!response.ok) throw new Error(result.error || '공유 링크를 만들지 못했습니다.');
+      if (typeof result.id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(result.id)) throw new Error('공유 서버 응답에 링크 ID가 없습니다.');
       const shareUrl = new URL(window.location.href);
       shareUrl.search = ''; shareUrl.hash = ''; shareUrl.searchParams.set(mode, result.id);
-      await copyToClipboard(shareUrl.toString());
-      showToast(`${mode} 링크가 복사되었습니다.`);
+      showToast(`${mode} 링크가 생성되었습니다.`);
       return shareUrl.toString();
     } finally { setShareBusy(false); }
   };
@@ -755,7 +801,7 @@ export default function App() {
           console.warn('WebDAV 최근 작업 캐시 동기화에 실패해 브라우저 캐시를 사용합니다:', recentError);
         }
         setRecentItems(recent);
-        setRecentOpen(recent.length > 0 && shouldAutoOpenRecentWork(localStorage));
+        setRecentOpen(!IS_MDPRO_WINDOW && recent.length > 0 && shouldAutoOpenRecentWork(localStorage));
         setIsConnected(true);
       } else {
         clientRef.current = null;
@@ -916,7 +962,10 @@ export default function App() {
   const isDocxFile = (fileName) => getFileExtension(fileName) === 'docx';
 
   const confirmEditorClose = () => {
-    if (!hasEditorChanges) return true;
+    // Read the live editor too: the bridge's change notification is debounced.
+    const textArea = document.querySelector('.mdpro-frame')?.contentDocument?.getElementById('viewer-edit-ta');
+    const liveDirty = (!selectedFile || selectedFile.viewMode === 'text') && textArea && textArea.value !== savedContent;
+    if (!hasEditorChanges && !liveDirty) return true;
     return window.confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?');
   };
 
@@ -938,13 +987,14 @@ export default function App() {
     else setError('클립보드 복사에 실패했습니다.');
   };
 
-  const saveBeforeOpeningFile = async (file) => {
-    if (!hasEditorChanges) return true;
+  const saveBeforeOpeningFile = async (file, snapshot) => {
+    const captured = snapshot && snapshot.path === selectedFileRef.current?.remotePath && typeof snapshot.content === 'string' ? snapshot.content : null;
+    if (captured !== null ? captured === savedContent : !hasEditorChanges) return true;
     const currentFile = selectedFileRef.current;
     const currentName = currentFile?.name || '현재 문서';
     const currentPath = normalizeRemotePath(currentFile?.remotePath || '/');
-    const currentContent = String(editorContentRef.current ?? '');
-    if (!currentContent.trim()) return true;
+    const currentContent = captured ?? String(editorContentRef.current ?? '');
+    if (captured === null && !currentContent.trim()) return true;
     const nextName = file?.name || '선택한 파일';
     const action = await new Promise((resolve) => {
       setFileSwitchPrompt({ currentName, nextName, resolve });
@@ -980,7 +1030,12 @@ export default function App() {
     localStorage.setItem(EXPLORER_COMPACT_KEY, 'false');
   };
 
-  const handleOpenFile = async (file) => {
+  const handleOpenFile = async (file, options = {}) => {
+    if (!options.navigationSnapshot) {
+      const routed = mdproWindows.routeFile(file);
+      if (routed === 'loading') { showToast('추가 MDPRO 창을 준비하고 있습니다. 잠시 후 선택해 주세요.'); return false; }
+      if (routed) return true;
+    }
     if (isJenaDataPath(file?.remotePath)) { setError('JENA_DATA는 AI 데이터센터에서 열어 주세요.'); return; }
     const currentPath = normalizeRemotePath(selectedFileRef.current?.remotePath || '/');
     const nextPath = normalizeRemotePath(file?.remotePath || '/');
@@ -988,7 +1043,7 @@ export default function App() {
       revealDocumentInExplorer();
       return true;
     }
-    if (!(await saveBeforeOpeningFile(file))) return;
+    if (!(await saveBeforeOpeningFile(file, options.navigationSnapshot))) return;
     if (file.isArchiveEntry) return handleOpenDmergeEntry(file);
     const fmaImage = isFmaImageFile(file.name);
     const fmaImportMode = fmaImage && nextWebDavFmaImportRef.current === 'image' ? 'append' : 'replace';
@@ -1061,6 +1116,34 @@ export default function App() {
       setEditorLoading(false);
     }
   };
+
+  const handleInternalDocumentLink = async (request) => {
+    const target = parseInternalDocumentLink(request?.href, window.location.href);
+    if (!target || !isConnected || internalLinkOpeningRef.current) return;
+    if (target.server && target.server !== url.trim().replace(/\/$/, '')) {
+      setError('내부 링크의 WebDAV 서버와 현재 연결이 다릅니다. 현재 연결은 유지됩니다.');
+      return;
+    }
+    internalLinkOpeningRef.current = true;
+    try {
+      const opened = await handleOpenFile({ name: target.remotePath.split('/').pop(), remotePath: target.remotePath, isDirectory: false }, { navigationSnapshot: request });
+      if (opened) window.history.replaceState(window.history.state, '', internalDocumentUrl(window.location.href, target.remotePath, url));
+    } finally { internalLinkOpeningRef.current = false; }
+  };
+
+  useEffect(() => {
+    if (!isConnected || documentLinkHandledRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get('document');
+    if (!path) return;
+    documentLinkHandledRef.current = true;
+    setRecentOpen(false);
+    if (params.get('server') && params.get('server') !== url.trim().replace(/\/$/, '')) {
+      setError('내부 링크의 WebDAV 서버와 현재 연결이 다릅니다. 링크의 서버에 로그인한 뒤 다시 열어 주세요.');
+      return;
+    }
+    handleOpenFile({ name: path.split('/').pop(), remotePath: path, isDirectory: false });
+  }, [isConnected]);
 
   const handleSaveFile = async (nextContent, sourcePath, options = {}) => {
     const client = clientRef.current;
@@ -1325,6 +1408,9 @@ export default function App() {
     setSelectedFile(null);
     setEditorContent('');
     setSavedContent('');
+    setEditorDirty(false);
+    editorContentRef.current = '';
+    selectedFileRef.current = null;
     setEditorBinary(null);
     setFmaImportBatch(null);
     nextWebDavFmaImportRef.current = '';
@@ -2158,6 +2244,8 @@ export default function App() {
     }).format(date);
   };
 
+  const mdproWindows = useMdproWindows({ connected: isConnected, selectedFile, dirty: hasEditorChanges, openFile: handleOpenFile, confirmClose: confirmEditorClose, closeDocument: handleCloseEditor });
+
   // 로그인 화면 렌더링
   if (!isConnected) {
     return (
@@ -2179,7 +2267,7 @@ export default function App() {
 
   // 메인 파일 매니저 렌더링
   return (
-    <div className={`webdav-shell ${isDarkTheme ? 'dark bg-[#111827]' : 'bg-[#eef2f7]'} min-h-screen overflow-hidden p-4 text-slate-800 transition-colors dark:text-slate-100 sm:p-6`}>
+    <div className={`webdav-shell ${IS_MDPRO_WINDOW ? 'mdpro-child-shell' : ''} ${isDarkTheme ? 'dark bg-[#111827]' : 'bg-[#eef2f7]'} min-h-screen overflow-hidden p-4 text-slate-800 transition-colors dark:text-slate-100 sm:p-6`}>
       <div className="mx-auto max-w-[min(3600px,98vw)]">
         <MobileWdocButton open={isExplorerOpen} onToggle={toggleMobileWdoc} onPositionChange={setMobileWdocRect} />
         {recentOpen && <RecentWorkDialog items={recentItems} busy={editorLoading || loading} error={error}
@@ -2188,6 +2276,7 @@ export default function App() {
             if (await handleOpenFile(file)) setRecentOpen(false);
           }} />}
         <TopNav
+          documentWindows={IS_MDPRO_WINDOW ? null : mdproWindows}
           onRecentWork={openRecentWorkDialog}
           currentPath={currentPath}
           publicUrl={buildPublicUrl(url, currentPath)}
@@ -2207,7 +2296,7 @@ export default function App() {
 
           onCopyFolderUrl={() => handleCopyUrl(currentPath, 'folder')}
           onDisconnect={() => {
-            if (!confirmEditorClose()) return;
+            if (!confirmEditorClose() || !mdproWindows.confirmAll()) return;
             if (lastOpenedRef.current) rememberWork(lastOpenedRef.current);
             lastOpenedRef.current = null;
             clearLoginSession(sessionStorage);
@@ -2235,10 +2324,10 @@ export default function App() {
           className="webdav-app-layout flex max-h-[calc(100vh-2rem)] min-h-[calc(100vh-2rem)] flex-col gap-1 overflow-hidden md:flex-row"
           style={{ '--mobile-explorer-width': `${explorerWidth}%` }}
         >
-          {isExplorerOpen && <div
+          <div
             id="webdav-explorer-panel"
             className={`webdav-explorer-panel ${isExplorerCompact ? 'is-compact' : ''}`}
-            style={isExplorerCompact ? undefined : { flexBasis: `${explorerWidth}%` }}
+            style={{ ...(isExplorerCompact ? {} : { flexBasis: `${explorerWidth}%` }), ...(!isExplorerOpen ? { display: 'none' } : {}) }}
           >
             <FileExplorer
               files={files}
@@ -2276,6 +2365,7 @@ export default function App() {
               onRequestCreateFile={() => setCreateDestinationType('file')}
               onRequestCreateFolder={() => setCreateDestinationType('folder')}
               onToggleCompact={toggleExplorerCompact}
+              onMinimize={() => { setIsExplorerOpen(false); localStorage.setItem('webdav-explorer-open', 'false'); }}
               showHiddenItems={showHiddenItems}
               defaultSharePassword={defaultSharePassword}
               backupCredentials={{ url: url.trim().replace(/\/$/, ''), username, password }}
@@ -2323,7 +2413,7 @@ export default function App() {
                 />
               ))}
             </div>}
-          </div>}
+          </div>
 
           {isExplorerOpen && !isExplorerCompact && <div
             className="split-resizer shrink-0"
@@ -2342,6 +2432,7 @@ export default function App() {
           ><div className="split-resizer-grip" /></div>}
           {selectedFile?.viewMode === 'code' ? <React.Suspense fallback={<div className="code-editor-loading">코드 편집기를 불러오는 중…</div>}>
             <CodeEditPage
+              windowChrome={mdproWindows.mainChrome}
               selectedFile={selectedFile}
               editorContent={editorContent}
               editorLoading={editorLoading || isWebDavSaving}
@@ -2353,6 +2444,8 @@ export default function App() {
               onClose={handleCloseEditor}
             />
           </React.Suspense> : <MdproEditor
+            windowChrome={mdproWindows.mainChrome}
+            onOpenDocumentLink={handleInternalDocumentLink}
             onReadJenaRecords={() => readJenaRecords(clientRef.current)}
             onSaveJenaRecord={(record) => saveJenaRecord(clientRef.current, record)}
             onSaveSettingsMset={async (settingsText) => {
@@ -2405,6 +2498,12 @@ export default function App() {
         </div>
       </div>
 
+      {mdproWindows.panels}
+      {!IS_MDPRO_WINDOW && <>
+        <MinimizedWindowDock label="MDPRO 최소화 보관함" storageKey="mdpro-minimized-dock-v1" items={mdproWindows.minimized} onRestore={mdproWindows.activate} />
+        <MinimizedWindowDock label="WebDAV 보관함" storageKey="webdav-minimized-dock-v1" defaultPlacement="right" items={isExplorerOpen ? [] : [{ id: 'explorer', kind: 'WebDAV', name: 'WebDAV 탐색기' }]} onRestore={() => { setIsExplorerOpen(true); localStorage.setItem('webdav-explorer-open', 'true'); }} />
+      </>}
+
       <RenameModal
         isOpen={isRenameModalOpen}
         currentName={renameTarget?.name || ''}
@@ -2448,10 +2547,13 @@ export default function App() {
         </div>
       )}
 
-      <ShareDialog file={shareTarget} defaultPassword={defaultSharePassword} busy={shareBusy} onCreate={createFileShare} onClose={() => !shareBusy && setShareTarget(null)}/>
+      <ShareDialog file={shareTarget} hasUnsavedChanges={editorDirty && selectedFile?.remotePath === shareTarget?.remotePath} defaultPassword={defaultSharePassword} busy={shareBusy} onCreate={createFileShare} onCopy={async (text, format) => {
+        if (!(await copyToClipboard(text))) throw new Error('링크를 복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하거나 링크 입력란에서 직접 복사해 주세요.');
+        showToast(format === 'markdown' ? 'Markdown 링크가 복사되었습니다.' : '링크가 복사되었습니다.');
+      }} onClose={() => !shareBusy && setShareTarget(null)}/>
 
       {toastMessage && (
-        <div className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-2xl dark:border dark:border-slate-600">
+        <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-1/2 z-[140] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-2xl dark:border dark:border-slate-600">
           {toastMessage}
         </div>
       )}

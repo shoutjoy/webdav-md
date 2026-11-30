@@ -5,6 +5,27 @@
     let savedDocumentText = '';
     let lastReportedDocumentText = '';
 
+    // This synchronous hook also serves the shared main/PV/miniPV link handler.
+    window.openWebdavDocumentLink = function (href) {
+        let link, app;
+        try { link = new URL(href, location.href); app = new URL(window.parent.location.href); } catch (_) { return false; }
+        const page = path => path.replace(/\/index\.html$/, '/').replace(/\/$/, '');
+        const path = link.searchParams.get('document');
+        if (link.origin !== app.origin || page(link.pathname) !== page(app.pathname) || !path || !path.startsWith('/') || path.endsWith('/')) return false;
+        window.parent.postMessage({
+            type: 'webdav-open-document-link', href: link.href,
+            path: window.__webdavHostDocument?.path || '', content: currentDocumentText()
+        }, location.origin);
+        return true;
+    };
+    window.addEventListener('click', function (event) {
+        const anchor = event.target?.closest?.('a[href]');
+        if (!anchor || event.button !== 0) return;
+        if (!window.openWebdavDocumentLink(anchor.href)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
     function currentDocumentText() {
         const editor = document.getElementById('viewer-edit-ta');
         return editor && typeof editor.value === 'string' ? editor.value : '';
@@ -231,6 +252,11 @@
             return;
         }
         if (data?.type !== 'webdav-open-document') return;
+        if (!window.__mdproAppInitialized) {
+            // DB startup may still restore/clear the editor after iframe load.
+            // The host resends its latest document on mdpro-ready below.
+            return;
+        }
         window.__webdavHostDocument = { path: String(data.path || ''), fileName: String(data.fileName || 'document.md') };
         savedDocumentText = String(data.content ?? '');
         lastReportedDocumentText = savedDocumentText;
@@ -274,5 +300,9 @@
         if (event.target && event.target.id === 'viewer-edit-ta') reportDocumentChange(false);
     }, true);
     setInterval(function () { reportDocumentChange(false); }, 300);
-    window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
+    function announceReady() {
+        window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
+    }
+    if (window.__mdproAppInitialized) announceReady();
+    else window.addEventListener('mdpro-app-initialized', announceReady, { once: true });
 })();
