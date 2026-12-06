@@ -1,5 +1,9 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-XY-PLOT-STYLE: [XY 막대·선그래프 스타일](changes/2026-12-07-xy-plot-style.md) — 도형 아래 계열/개별 막대색·테두리·선 패턴·데이터 점·값 글자·저장 복원, 15검사/Chrome/기존 커스텀 회귀/웹 빌드 통과. Viewer 대응 읽기 비교·미이식, Tauri frontend/native/설치·배포 미실행.
+
+- MDPRO-20261207-XY-COMBO-SKILL: [XY 복합·점·막대 숫자·JENA ME 스킬](changes/2026-12-07-mermaid-xy-combo-jena-skill.md) — WebDAV 구현·실제 Chrome main/PV/ME·모의 AI 요청 프롬프트·웹 빌드 검증. Viewer 웹/frontend/native/설치·배포 미실행.
+
 - MDPRO-20261207-HEADING-COPY-SPACING: [제목 간격·SHARE 복사 줄바꿈](changes/2026-12-07-heading-copy-spacing.md) — WebDAV h1~h6 앞뒤 BR·기존 BR 보존·Chrome 실제 HTML/plain 클립보드·웹 빌드 통과. 전체 앱/운영 사이트 미검증, Viewer 비교·미이식/Tauri 미실행.
 
 - MDPRO-20261207-SHARE-JENA-POSITION: [AI Jena 사용 시 Share 좌측 상단 배치](changes/2026-12-07-share-jena-position.md) — WebDAV 구현·Chrome 격리 5흐름·29검사·웹 빌드 통과. 실제 전체 앱 미검증. Viewer 기존 sidebar 배치 비교·미수정, 웹 이식/frontend/native/설치/배포 미실행.

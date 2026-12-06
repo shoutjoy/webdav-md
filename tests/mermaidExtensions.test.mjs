@@ -40,3 +40,22 @@ test('Markdown conversion changes only closed Mermaid fences and is idempotent',
     assert.equal(api.portableMarkdown(out), out);
     assert.equal(api.portableMarkdown('```mermaid\n' + code), '```mermaid\n' + code);
 });
+test('six plots with three legend labels retain line/bar pairing through portable roundtrip', () => {
+    const mixed = code + 'bar "변수 A" [4.2,1.5,3]\nbar "변수 B" [2.1,1.8,3.5]\nbar "변수 C" [3.8,1.2,2.5]\n%% legend ["변수 A","변수 B","변수 C"]\n%% points true\n%% bar-labels true\n%% bars grouped';
+    const p = api.prepare(mixed);
+    assert.deepEqual(p.series.map(s => s.name), ['변수 A','변수 B','변수 C','변수 A','변수 B','변수 C']);
+    assert.deepEqual(p.points, { radius: 4 }); assert.equal(p.bars, 'grouped');
+    assert.equal(p.barLabels, true); assert.match(p.source, /showDataLabelOutsideBar/);
+    assert.doesNotMatch(p.portable, /showDataLabel/);
+    assert.equal(api.prepare(p.portable).portable, p.portable);
+    assert.equal(api.prepare(p.source).portable, p.portable);
+});
+test('optional point settings are bounded and unknown options stay comments', () => {
+    const base = 'xychart-beta\nline [0,-2,1e2]';
+    assert.deepEqual(api.prepare(base + '\n%% points {"radius":6}').points, { radius: 6 });
+    for (const option of ['{"radius":0}', '{"radius":99}', '{"radius":"4"}', '{"radius":4,"onclick":"bad"}']) {
+        const p = api.prepare(base + '\n%% points ' + option);
+        assert.equal(p.points, false); assert.ok(p.portable.includes(option));
+    }
+    assert.equal(api.prepare(base + '\n%% points true\n%% points false').points, false);
+});

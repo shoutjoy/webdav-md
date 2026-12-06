@@ -680,6 +680,20 @@ kanban
     y-axis "Revenue (USD)" 0 --> 10000
     bar [5000, 6200, 7800, 5500, 8900, 9200]
     line [5000, 6200, 7800, 5500, 8900, 9200]`,
+  'xychart-combo': `xychart-beta
+    title "잠재 프로파일별 주요 변수 평균 비교"
+    x-axis [P1, P2, P3]
+    y-axis "평균 점수" 0 --> 5
+    bar [4.2, 1.5, 3.0]
+    bar [2.1, 1.8, 3.5]
+    bar [3.8, 1.2, 2.5]
+    line [4.2, 1.5, 3.0]
+    line [2.1, 1.8, 3.5]
+    line [3.8, 1.2, 2.5]
+%% legend ["변수 A", "변수 B", "변수 C"]
+%% points true
+%% bar-labels true
+%% bars grouped`,
   block: `block-beta
 columns 3
   Frontend:3
