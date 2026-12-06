@@ -6,17 +6,32 @@
     const TYPE = 'mermaid_style_snapshot';
     const ranges = {font:[4,200],stroke:[0,100],nodeStroke:[0,100],arrowSize:[.1,10],edgeLength:[.1,30],width:[.1,10],alpha:[0,1],pointSize:[.5,100],chartWidth:[.2,10],chartHeight:[.2,10],layoutSpacing:[.1,20]};
     const fontFamilies = ['Malgun Gothic', 'Noto Sans KR', 'Nanum Gothic', 'Arial', 'Georgia', 'Consolas', 'sans-serif', 'serif', 'monospace'];
+    const diagramDeclaration = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i;
+    function normalizedSource(source) { return String(source || '').replace(/\r\n?/g, '\n').trim(); }
+    function isDiagramSource(source) {
+        const body = normalizedSource(source).replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '')
+            .replace(/%%\{[\s\S]*?\}%%/g, '').replace(/^\s*%%[^\n]*(?:\n|$)/gm, '').trim();
+        return diagramDeclaration.test(body);
+    }
+    function fenceSource(code, indent) {
+        // CommonMark removes up to the opening fence's indentation from each line.
+        return code.replace(/^( *)/gm, spaces => spaces.slice(Math.min(spaces.length, indent.length)));
+    }
     function blocks(text) {
         const lines = text.match(/[^\n]*\n|[^\n]+$/g) || [];
         const result = [];
-        let fence = null, offset = 0;
+        let fence = null, offset = 0, taggedIndex = 0, implicitIndex = 0;
         for (const line of lines) {
             const clean = line.replace(/\r?\n$/, '');
             if (!fence) {
                 const m = clean.match(/^( {0,3})(`{3,}|~{3,})\s*([^\s]*)[^\r\n]*$/);
                 if (m) fence = { char: m[2][0], length: m[2].length, mermaid: m[3].toLowerCase() === 'mermaid', start: offset + line.length, indent: m[1] };
             } else if (new RegExp('^ {0,3}' + fence.char + '{' + fence.length + ',}\\s*$').test(clean)) {
-                if (fence.mermaid) result.push({ start: fence.start, end: offset, code: text.slice(fence.start, offset), indent: fence.indent });
+                const code = text.slice(fence.start, offset), source = fenceSource(code, fence.indent);
+                // Match View's declaration-based recognition, including untagged fences.
+                if (fence.mermaid || isDiagramSource(source)) result.push({ start: fence.start, end: offset, code, source, indent: fence.indent,
+                    // Preserve existing tagged-chart history indices; implicit charts use a separate range.
+                    index: fence.mermaid ? taggedIndex++ : --implicitIndex });
                 fence = null;
             }
             offset += line.length;
@@ -157,11 +172,12 @@
         if (!viewer || !viewer.contains(wrapper)) throw new Error('현재 문서 보기에서만 코드를 적용할 수 있습니다.');
         const base = root.MermaidAppearanceEditor.read();
         if (base.readOnly) throw new Error('읽기 전용 문서입니다.');
-        const source = String(wrapper.getAttribute('data-mermaid-original-source') || '').trim();
-        const matches = blocks(base.content).map((b, index) => ({ ...b, index })).filter(b => b.code.trim() === source);
-        const peers = Array.from(viewer.querySelectorAll('.trt-mermaid-wrapper')).filter(w => String(w.getAttribute('data-mermaid-original-source') || '').trim() === source);
-        if (!matches.length || matches.length !== peers.length) throw new Error('원본 도표 위치를 안전하게 찾지 못했습니다. 보기를 새로 열어 주세요.');
-        const block = matches[peers.indexOf(wrapper)];
+        const source = normalizedSource(wrapper.getAttribute('data-mermaid-original-source'));
+        const matches = blocks(base.content).filter(b => normalizedSource(b.source) === source);
+        const peers = Array.from(viewer.querySelectorAll('.trt-mermaid-wrapper')).filter(w => normalizedSource(w.getAttribute('data-mermaid-original-source')) === source);
+        if (!matches.length || (matches.length > 1 && matches.length !== peers.length)) throw new Error('원본 도표 위치를 안전하게 찾지 못했습니다. 보기를 새로 열어 주세요.');
+        // A single source is unambiguous even if View has presentation copies.
+        const block = matches.length === 1 ? matches[0] : matches[peers.indexOf(wrapper)];
         if (!block) throw new Error('현재 도표가 변경되었습니다.');
         return { base, block };
     }
@@ -182,7 +198,7 @@
     async function replace(wrapper, nextCode, reason, exact) {
         const { base, block } = target(wrapper);
         const nl = block.code.includes('\r\n') ? '\r\n' : '\n';
-        const replacement = exact ? nextCode : nextCode.replace(/\r\n/g, '\n').replace(/\n/g, nl) + nl;
+        const replacement = exact ? nextCode : nextCode.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(line => block.indent + line).join(nl) + nl;
         if (replacement === block.code) throw new Error('원본과 같은 코드입니다.');
         database();
         // Validate actual Mermaid syntax before saving or touching the document.
@@ -199,8 +215,8 @@
     async function apply(wrapper) {
         const { block } = target(wrapper);
         const nodes = Array.from(wrapper.querySelectorAll('svg .node')).map(node => (node.id.match(/flowchart-(.+)-\d+$/) || [])[1]);
-        const serialized = serialize(block.code, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length);
-        const record = serialized.trim() === block.code.trim() ? { unchanged: true } : await replace(wrapper, serialized, '스타일 코드 적용');
+        const serialized = serialize(block.source, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length);
+        const record = normalizedSource(serialized) === normalizedSource(block.source) ? { unchanged: true } : await replace(wrapper, serialized, '스타일 코드 적용');
         try { record.persistence = await root.MermaidAppearanceEditor.persist?.() || { saved: false }; }
         catch (error) { throw Error('코드는 적용되었지만 문서 저장에 실패했습니다: ' + error.message); }
         return record;
@@ -247,5 +263,5 @@
             return { count: list.length };
         } catch (error) { status.textContent = error.message; return { error: error.message }; }
     }
-    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, readAppearance, rebasePortable, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
+    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, isDiagramSource, readAppearance, rebasePortable, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
 })(window);

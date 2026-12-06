@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-MERMAID-APPLY-SOURCE: [코드 적용 위치 오류·스타일 메타데이터](changes/2026-12-07-mermaid-apply-source-metadata.md) — untagged/indent/CRLF 매핑·원문 보존·metadata 재열기, 30자동/Chrome 4입력·새 context·기존 history 회귀/웹 빌드 통과. 실제 NAS/Viewer/Tauri/배포 미실행.
+
 - MDPRO-20261207-STYLE-PERSISTENCE: [스타일 코드 적용·문서 저장·다른 환경 재열기](changes/2026-12-07-mermaid-style-persistence.md) — portable 변환 식별값 보존·저장 완료 확인/실패 재시도, 35자동/Chrome 실제 inDB 저장·MD 다운로드·새 컨텍스트 재열기/웹 빌드 통과. NAS 응답 모의·운영 미검증, Viewer 비교·미이식/frontend/native/설치·배포 미실행.
 
 - MDPRO-20261207-JENA-MATH-WINDOW: [Jena Math 텍스트 가져오기·수식창·우측 Dock](changes/2026-12-07-jena-math-window.md) — WebDAV Chrome 분수/행렬/dialog/Escape/분할/전체화면/390px·29검사·웹 빌드 통과. Viewer 가져오기 차이 읽기 비교·미이식, frontend/native/설치·배포 미실행.
