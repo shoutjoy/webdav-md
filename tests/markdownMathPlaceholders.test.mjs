@@ -101,6 +101,26 @@ test('significance legends preserve stars without changing emphasis, code, math 
   assert.doesNotMatch(html, /MATHSEG|MDPRO_OPAQUE/);
 });
 
+test('table probabilities keep paired bold while statistical suffixes stay literal on all entry points', async () => {
+  const root = await load();
+  const source = '| 사례 | P1 | P2 | P3 | 유의성 |\n| --- | --- | --- | --- | --- |\n'
+    + '| 1 | **0.92** | **0.80** | **0.85** | .42** |\n'
+    + '| 2 | **0.25** | **1** | ***-2.3*** | *** |\n'
+    + '| 3 | **p<.01** | **결과(중요)** | `**0.92**` | 1*** |';
+  for (const input of [source, root.MarkdownBold.preprocessBold(source)]) {
+    for (const html of [root.MathRender.renderMarkdownSync(root.marked, input), await root.MathRender.renderMarkdownSafe(root.marked, input), root.AIChatMarkdown.toHtml(input)]) {
+      for (const value of ['0.92', '0.80', '0.85', '0.25', '1', 'p&lt;.01', '결과(중요)']) {
+        assert.ok(html.includes('<b>' + value + '</b>') || html.includes('<strong>' + value + '</strong>'), html);
+      }
+      assert.match(html, /<(?:b|strong|i|em)><(?:b|strong|i|em)>-2\.3<\/(?:b|strong|i|em)><\/(?:b|strong|i|em)>/);
+      const literal = html.replace(/&#42;/g, '*');
+      for (const value of ['.42**', '***', '1***']) assert.ok(literal.includes('<td>' + value + '</td>'), html);
+      assert.match(html, /<code>\*\*0\.92\*\*<\/code>/);
+      assert.doesNotMatch(html, /MDPRO_STAT_BOLD|MDPRO_OPAQUE|MATHSEG/);
+    }
+  }
+});
+
 test('documents and Jena retain quoted placeholders and intentional deletion', async () => {
   const root = await load();
   const source = '시스템은 "~~와 관련성을 보일 가능성이 높다", "~~의 경향성을 시사한다". ~~취소선~~';

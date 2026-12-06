@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-TABLE-BOLD: [표 내부 숫자 볼드 복구](changes/2026-12-07-table-bold.md) — WebDAV 공통 별표 보호 수정·36검사/Chrome main·PV/웹 빌드 통과. Viewer HTML·링크 보호 차이 읽기 비교·미이식, frontend/native/설치·배포 미실행.
+
 - MDPRO-20261207-MERMAID-CODE-VIEW: [Mermaid 코드보기](changes/2026-12-07-mermaid-code-view.md) — 테마 우측 원본 코드 토글·Escape·도표별 독립·Chrome/390px/웹 빌드 통과. Viewer 읽기 비교·미이식, frontend/native/설치·배포 미실행.
 
 - MDPRO-20261207-JENA-MERMAID-MENTION: [AI Jena @mermaid 공통 스킬](changes/2026-12-07-ai-jena-mermaid-mention.md) — 동일 ME SKILL.md 로드·공통 공급자/이어쓰기 연결, 34자동/Chrome 입력·전송 검증. 실제 공급자 품질·Viewer/Tauri/배포 미검증·미실행.
