@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const root = path.resolve(__dirname, '../mdpro');
-const output = path.resolve(__dirname, '../artifacts/table-csv-20261126');
+const output = path.resolve(__dirname, '../artifacts/table-copy-20261207');
 
 (async () => {
     fs.mkdirSync(output, { recursive: true });
@@ -40,6 +40,7 @@ const output = path.resolve(__dirname, '../artifacts/table-csv-20261126');
             path: path.join(root, 'vendor/marked/marked.umd.js'), contentType: 'text/javascript'
         }));
         await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
+        await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
         await page.waitForFunction(() => window.testAppReady && window.InDbStorage?.getDatabase());
         await page.evaluate(() => document.fonts.ready);
         const button = page.locator('.md-table-csv');
@@ -93,6 +94,36 @@ const output = path.resolve(__dirname, '../artifacts/table-csv-20261126');
         await page.keyboard.press('Escape');
         assert.equal(await button.isVisible(), false);
         const before = await snapshot();
+        const copyButton = page.locator('.md-table-copy');
+        async function readTableClipboard() {
+            return page.evaluate(async () => {
+                const items = await navigator.clipboard.read();
+                return { html: await (await items[0].getType('text/html')).text(), text: await (await items[0].getType('text/plain')).text() };
+            });
+        }
+        await tables.first().hover();
+        await copyButton.click();
+        await page.waitForFunction(() => document.querySelector('.md-table-copy').textContent === '복사됨');
+        let copied = await readTableClipboard();
+        assert.equal(copied.text, '항목\t값\r\n평균\t-12.5\r\n표준편차\t3.2');
+        assert.match(copied.html, /<table/);
+        assert.match(copied.html, /<(strong|b)>평균<\/(strong|b)>/);
+        assert.doesNotMatch(copied.html, /md-table-copy|CSV 저장/);
+        assert.deepEqual(await snapshot(), before);
+        // Real execCommand clipboard fallback after the async API is denied.
+        await page.evaluate(() => {
+            window.originalClipboardWrite = navigator.clipboard.write;
+            navigator.clipboard.write = async () => { throw new Error('denied'); };
+        });
+        await tables.nth(1).hover();
+        await copyButton.click();
+        await page.waitForFunction(() => document.querySelector('.md-table-copy').textContent === '복사됨');
+        copied = await readTableClipboard();
+        assert.match(copied.html, /rowspan="2"/);
+        assert.match(copied.html, /colspan="2"/);
+        assert.equal(copied.text, '병합\t점수\t\r\n\tA\tB');
+        await page.evaluate(() => { navigator.clipboard.write = window.originalClipboardWrite; });
+        assert.deepEqual(await snapshot(), before);
         assert.equal(await downloadCsv(0, '한글 보고서-table-1.csv'), '"항목","값"\r\n"평균","-12.5"\r\n"표준편차","3.2"\r\n');
         assert.equal(await downloadCsv(1, '한글 보고서-table-2.csv'), '"병합","점수",""\r\n"","A","B"\r\n');
         assert.deepEqual(await snapshot(), before);
@@ -175,6 +206,7 @@ const output = path.resolve(__dirname, '../artifacts/table-csv-20261126');
             actualCsvDownloads: true, bomKoreanCrLfEscapingAndMultiline: true,
             mergedRaggedAndRowGroups: true, sourceDomFilenamePathSelectionPreserved: true,
             existingViewCopyVisible: true, noResizeOverlayFromCsvClick: true,
+            actualHtmlTsvClipboardAndFallback: true, mergedCellsAndBoldCopied: true,
             simulatedErrorCancelAndBusy: true, modeRerenderEscScroll: true,
             desktopMobileDarkFocus: true, touchSingleRow44pxDownload: true,
             printControlsHidden: true, pageErrors: errors

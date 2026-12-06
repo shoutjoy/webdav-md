@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-TABLE-COPY-RESTORE: [보기 표 복사 복구](changes/2026-12-07-table-copy-restore.md) — WebDAV HTML/TSV 실제 클립보드·fallback/CSV·Chrome/웹 빌드 통과. Viewer 기존 복사 코드 비교·미수정, Tauri frontend/native/설치·배포 미실행.
+
 - MDPRO-20261207-SHARE-JENA-POSITION: [AI Jena 사용 시 Share 좌측 상단 배치](changes/2026-12-07-share-jena-position.md) — WebDAV 구현·Chrome 격리 5흐름·29검사·웹 빌드 통과. 실제 전체 앱 미검증. Viewer 기존 sidebar 배치 비교·미수정, 웹 이식/frontend/native/설치/배포 미실행.
 
 - MDPRO-20261207-MERMAID-EXTENSIONS: [Mermaid 주석 기반 확장·기본 문법 호환](changes/2026-12-07-mermaid-portable-extensions.md) — WebDAV 구현·자동/Chrome/웹 빌드 검증. Viewer 웹 이식/frontend/native/설치·배포 미실행.

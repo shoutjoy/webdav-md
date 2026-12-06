@@ -3,7 +3,7 @@
 
     // Read the rendered table without inserting controls into the document.
     // A merged cell occupies its full grid area; only its top-left retains text.
-    function tableCsv(table) {
+    function tableGrid(table) {
         const grid = [];
         Array.from(table.rows).forEach((row, rowIndex) => {
             const values = grid[rowIndex] || (grid[rowIndex] = []);
@@ -21,9 +21,69 @@
             });
         });
         const width = grid.reduce((max, row) => Math.max(max, row.length), 0);
-        return '\uFEFF' + grid.map(row => Array.from({ length: width }, (_, column) =>
-            '"' + (row[column] || '').replace(/"/g, '""').replace(/\n/g, '\r\n') + '"'
+        return grid.map(row => Array.from({ length: width }, (_, column) => row[column] || ''));
+    }
+
+    function tableCsv(table) {
+        return '\uFEFF' + tableGrid(table).map(row => row.map(value =>
+            '"' + value.replace(/"/g, '""').replace(/\n/g, '\r\n') + '"'
         ).join(',')).join('\r\n') + '\r\n';
+    }
+
+    async function copyTable(table) {
+        const clone = table.cloneNode(true);
+        clone.querySelectorAll('script,button,.no-print').forEach(node => node.remove());
+        [clone, ...clone.querySelectorAll('*')].forEach(node => {
+            node.removeAttribute('id');
+            node.removeAttribute('contenteditable');
+            Array.from(node.attributes).forEach(attr => { if (/^on/i.test(attr.name)) node.removeAttribute(attr.name); });
+        });
+        clone.style.cssText = 'border-collapse:collapse;color:#000;background:#fff';
+        clone.querySelectorAll('th,td').forEach(cell => {
+            cell.style.border = '1px solid #808080';
+            cell.style.padding = '4px 8px';
+        });
+        const html = clone.outerHTML;
+        const text = tableGrid(table).map(row => row.map(value => /[\t\n"]/.test(value)
+            ? '"' + value.replace(/"/g, '""') + '"' : value).join('\t')).join('\r\n');
+        try {
+            if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+                await navigator.clipboard.write([new ClipboardItem({
+                    'text/html': new Blob([html], { type: 'text/html' }),
+                    'text/plain': new Blob([text], { type: 'text/plain' })
+                })]);
+                return;
+            }
+        } catch (_) { /* Older browsers and HTTP pages use the copy event. */ }
+        const selection = window.getSelection();
+        const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i).cloneRange()) : [];
+        const focused = document.activeElement;
+        const sandbox = document.createElement('div');
+        sandbox.contentEditable = 'true';
+        sandbox.style.cssText = 'position:fixed;left:-99999px;top:0';
+        sandbox.innerHTML = html;
+        let supplied = false;
+        const onCopy = event => {
+            if (!event.clipboardData) return;
+            event.clipboardData.setData('text/html', html);
+            event.clipboardData.setData('text/plain', text);
+            event.preventDefault();
+            supplied = true;
+        };
+        try {
+            document.body.appendChild(sandbox);
+            sandbox.focus({ preventScroll: true });
+            const range = document.createRange();
+            range.selectNodeContents(sandbox);
+            if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+            document.addEventListener('copy', onCopy);
+            if (!document.execCommand('copy') || !supplied) throw new Error('Clipboard unavailable');
+        } finally {
+            document.removeEventListener('copy', onCopy);
+            sandbox.remove();
+            if (focused && focused.focus) focused.focus({ preventScroll: true });
+            if (selection) { selection.removeAllRanges(); ranges.forEach(range => selection.addRange(range)); }
+        }
     }
 
     function setup() {
@@ -32,6 +92,13 @@
         const controls = document.createElement('div');
         controls.className = 'md-table-csv-actions no-print';
         controls.hidden = true;
+        const copyButton = document.createElement('button');
+        copyButton.type = 'button';
+        copyButton.className = 'md-table-copy';
+        copyButton.textContent = '복사';
+        copyButton.setAttribute('aria-label', '표 복사');
+        copyButton.setAttribute('aria-live', 'polite');
+        controls.appendChild(copyButton);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'md-table-csv';
@@ -62,6 +129,7 @@
             if (activeTable !== table) {
                 clearTimeout(resetTimer);
                 button.textContent = 'CSV 저장';
+                copyButton.textContent = '복사';
             }
             activeTable = table;
             // Set an initial visible position before measuring toolbar dimensions.
@@ -100,12 +168,32 @@
             .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
         button.addEventListener('pointerdown', event => event.preventDefault());
+        copyButton.addEventListener('pointerdown', event => event.preventDefault());
+        copyButton.addEventListener('click', async event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (busy || !isViewMode() || !activeTable || !viewer.contains(activeTable)) return;
+            busy = true;
+            button.disabled = copyButton.disabled = true;
+            clearTimeout(resetTimer);
+            try {
+                await copyTable(activeTable);
+                copyButton.textContent = '복사됨';
+            } catch (_) {
+                copyButton.textContent = '복사 실패';
+            } finally {
+                busy = false;
+                button.disabled = copyButton.disabled = false;
+                resetTimer = setTimeout(() => { copyButton.textContent = '복사'; }, 1800);
+                if (!isViewMode() || !activeTable || !viewer.contains(activeTable)) hide();
+            }
+        });
         button.addEventListener('click', async event => {
             event.preventDefault();
             event.stopPropagation();
             if (busy || !isViewMode() || !activeTable || !viewer.contains(activeTable)) return;
             busy = true;
-            button.disabled = true;
+            button.disabled = copyButton.disabled = true;
             try {
                 const name = String(typeof currentFileName !== 'undefined' ? currentFileName : 'document.md')
                     .replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'document';
@@ -118,7 +206,7 @@
                 button.textContent = '저장 실패';
             } finally {
                 busy = false;
-                button.disabled = false;
+                button.disabled = copyButton.disabled = false;
                 clearTimeout(resetTimer);
                 resetTimer = setTimeout(() => { button.textContent = 'CSV 저장'; }, 1800);
                 if (!isViewMode() || !activeTable || !viewer.contains(activeTable) ||
