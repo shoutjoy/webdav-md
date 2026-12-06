@@ -421,7 +421,7 @@
         const rawText = String(codeEl.textContent || '').trim();
         const className = String(codeEl.className || '').toLowerCase();
         const looksTagged = className.includes('mermaid') || className.includes('language-mermaid') || className.includes('lang-mermaid');
-        const looksLikeMermaid = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(rawText);
+        const looksLikeMermaid = typeof global.MermaidAppearanceSource?.isDiagramSource === 'function' ? global.MermaidAppearanceSource.isDiagramSource(rawText) : /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(rawText);
         if (!looksTagged && !looksLikeMermaid) return null;
         const prepared = preprocessMermaidSource(rawText);
         const source = prepared && prepared.source ? prepared.source : '';

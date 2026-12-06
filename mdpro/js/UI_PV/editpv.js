@@ -1162,7 +1162,7 @@ async function renderMermaidInPreviewPopup(root) {
     const codeNodes = Array.from(root.querySelectorAll('pre > code')).filter(function (code) {
         const tagged = /(?:^|\s)(?:language-|lang-)?mermaid(?:\s|$)/i.test(String(code.className || ''));
         const source = String(code.textContent || '').trim();
-        const declaration = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(source);
+        const declaration = typeof window.MermaidAppearanceSource?.isDiagramSource === 'function' ? window.MermaidAppearanceSource.isDiagramSource(source) : /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(source);
         return tagged || declaration;
     });
     if (!codeNodes.length) return;
