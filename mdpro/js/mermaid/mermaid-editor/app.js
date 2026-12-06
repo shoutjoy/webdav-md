@@ -154,6 +154,7 @@ async function renderRevisionPreview() {
     revisionPreview.innerHTML = result.svg;
     restoreSankeyAliasLabels(prepared.labelMap, revisionPreview);
     polishRenderedMermaidSvg(revisionPreview);
+    window.MermaidExtensions?.enhance(revisionPreview, snapshot);
     if (result.bindFunctions) result.bindFunctions(revisionPreview);
     updateRevisionPreviewZoom();
     revisionDownload.disabled = false;
@@ -1111,7 +1112,7 @@ function normalizeMermaidDiagramType(source) {
 }
 
 function preprocessMermaidSourceForRender(source) {
-  let src = normalizeMermaidDiagramType(source).trim();
+  let src = normalizeMermaidDiagramType(window.MermaidExtensions ? window.MermaidExtensions.prepare(source).source : source).trim();
   if (!/^sankey-beta\b/i.test(src) &&
       window.MermaidLabelSanitizer &&
       typeof window.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1304,6 +1305,7 @@ async function render() {
     renderDiv.innerHTML = svg;
     restoreSankeyAliasLabels(prepared && prepared.labelMap ? prepared.labelMap : null);
     polishRenderedMermaidSvg();
+    window.MermaidExtensions?.enhance(renderDiv, code);
 
     // Safety net: Mermaid may still emit an error-like SVG in some versions.
     const renderedText = (renderDiv.textContent || '').toLowerCase();
@@ -1333,6 +1335,7 @@ async function render() {
       }
       restoreSankeyAliasLabels(prepared && prepared.labelMap ? prepared.labelMap : null);
       polishRenderedMermaidSvg();
+      window.MermaidExtensions?.enhance(renderDiv, code);
       errorDiv.style.display = 'none';
       errorDiv.textContent = '';
       applyPreviewScale();
@@ -1583,7 +1586,7 @@ function insertEdgeByType() {
 
 async function copyCode() {
   try {
-    await navigator.clipboard.writeText(editor.value);
+    await navigator.clipboard.writeText(window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value).portable : editor.value);
     alert('\uCF54\uB4DC\uAC00 \uBCF5\uC0AC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.');
   } catch {
     alert('\uBCF5\uC0AC\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4.');
@@ -1591,7 +1594,7 @@ async function copyCode() {
 }
 
 function insertIntoDocument() {
-  const code = String(editor.value || '').trim();
+  const code = window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value.trim()).portable : editor.value.trim();
   if (!code) {
     alert('\uC0BD\uC785\uD560 \uCF54\uB4DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.');
     return;
@@ -1605,7 +1608,7 @@ function insertIntoDocument() {
 }
 
 function insertIntoDocumentAndClose() {
-  const code = String(editor.value || '').trim();
+  const code = window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value.trim()).portable : editor.value.trim();
   if (!code) {
     alert('문서에 삽입할 Mermaid 코드가 없습니다.');
     return;
