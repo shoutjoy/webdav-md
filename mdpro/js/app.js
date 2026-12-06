@@ -8023,6 +8023,33 @@ function fallbackCopyHtmlFromViewer(html) {
     return ok;
 }
 
+function prepareHeadingSpacingForCopy(html) {
+    const root = document.createElement('div');
+    root.innerHTML = String(html || '');
+    function adjacentContent(node, direction) {
+        let sibling = node[direction];
+        while (sibling && sibling.nodeType === 3 && !sibling.textContent.trim()) sibling = sibling[direction];
+        return sibling;
+    }
+    function isBreak(node, edge) {
+        if (!node || node.nodeType !== 1) return false;
+        if (node.tagName === 'BR') return true;
+        // Markdown renders a standalone <br> inside a paragraph.
+        return node.tagName === 'P' && !node.textContent.trim()
+            && node[edge] && node[edge].tagName === 'BR';
+    }
+    root.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(function (heading) {
+        if (heading.closest('pre,code')) return;
+        if (!isBreak(adjacentContent(heading, 'previousSibling'), 'lastElementChild')) {
+            heading.before(document.createElement('br'));
+        }
+        if (!isBreak(adjacentContent(heading, 'nextSibling'), 'firstElementChild')) {
+            heading.after(document.createElement('br'));
+        }
+    });
+    return root.innerHTML;
+}
+
 async function copyViewFormattedToClipboard() {
     const options = arguments[0] || {};
     if (isEditMode) toggleMode('view');
@@ -8037,6 +8064,14 @@ async function copyViewFormattedToClipboard() {
     if (options && typeof options.htmlTransform === 'function') {
         try { html = String(options.htmlTransform(html, viewer, sourceMarkdown) || html).trim(); } catch (_) {}
     }
+    html = prepareHeadingSpacingForCopy(html);
+    // Read the spaced copy with the browser's text serializer, including table tabs.
+    const copyTextRoot = document.createElement('div');
+    copyTextRoot.style.cssText = 'position:fixed;left:-99999px;top:0;pointer-events:none';
+    copyTextRoot.innerHTML = html;
+    document.body.appendChild(copyTextRoot);
+    try { text = copyTextRoot.innerText || text; }
+    finally { copyTextRoot.remove(); }
     if (options && typeof options.textTransform === 'function') {
         try { text = String(options.textTransform(text, viewer, html, sourceMarkdown) || text).trim(); } catch (_) {}
     }
