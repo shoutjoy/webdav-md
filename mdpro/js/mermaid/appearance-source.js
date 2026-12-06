@@ -54,6 +54,7 @@
             if (value.fontWeight != null) { if (![400, 700].includes(value.fontWeight)) return null; clean.fontWeight = value.fontWeight; }
             if (value.custom != null) { if (!root.MermaidAppearanceCustom) return null; clean.custom = root.MermaidAppearanceCustom.clean(value.custom); }
             if (value.custom2 != null) { if (!root.MermaidAppearanceCustom2) return null; clean.custom2 = root.MermaidAppearanceCustom2.clean(value.custom2); }
+            if (value.xy != null) { if (!root.MermaidAppearanceXY) return null; clean.xy = root.MermaidAppearanceXY.clean(value.xy); }
             return clean;
         } catch (_) { return null; }
     }
@@ -67,6 +68,7 @@
         const a = Object.assign({}, appearance || {}), config = {};
         if (a.custom != null) { if (!root.MermaidAppearanceCustom) throw Error('커스텀 모듈이 준비되지 않았습니다.'); a.custom=root.MermaidAppearanceCustom.clean(a.custom); }
         if (a.custom2 != null) { if (!root.MermaidAppearanceCustom2) throw Error('숫자 항목 모듈이 준비되지 않았습니다.'); a.custom2=root.MermaidAppearanceCustom2.clean(a.custom2); }
+        if (a.xy != null) { if (!root.MermaidAppearanceXY) throw Error('XY 모듈이 준비되지 않았습니다.'); a.xy = root.MermaidAppearanceXY.clean(a.xy); }
         // Keep handwritten config and its CSS; refuse ambiguous configuration rather than erase it.
         const isFlow = !root.MermaidAppearanceTypes || root.MermaidAppearanceTypes.flow(original);
         if (isFlow && /^\s*---(?:\r?\n)/.test(original)) throw new Error('YAML 설정 도표는 코드 적용을 지원하지 않습니다. 미리보기 조절은 사용할 수 있습니다.');

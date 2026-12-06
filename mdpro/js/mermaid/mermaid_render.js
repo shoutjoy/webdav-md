@@ -148,6 +148,7 @@
                     if (!custom || !Object.keys(custom).length) writeMermaidSvgCache(source, node.innerHTML, next);
                 }
                 global.MermaidExtensions?.enhance(wrapper, wrapper.getAttribute('data-mermaid-original-source') || storedSource);
+                global.MermaidAppearanceXY?.apply(node.querySelector('svg'), wrapper.getAttribute('data-mermaid-original-source') || storedSource, wrapper.__mdvMermaidAppearance?.xy);
                 if (wrapper.getAttribute('data-mermaid-mode') === 'fixed') applyFixedMermaidSize(wrapper);
                 else applyMermaidTransform(wrapper);
             } catch (error) {
@@ -1150,7 +1151,7 @@
             appearanceControls.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.stopPropagation(); if (global.MermaidAppearancePanel) global.MermaidAppearancePanel.setOpen(appearanceControls, appearanceToggle, false); else { appearanceControls.hidden = true; appearanceToggle.setAttribute('aria-expanded', 'false'); } appearanceToggle.focus(); }
             });
-            let customTools, custom2Tools;
+            let customTools, custom2Tools, xyTools;
             const status = document.createElement('span');
             status.setAttribute('role', 'status');
             function change(patch) {
@@ -1161,7 +1162,7 @@
                     update(); customTools?.refresh(); status.textContent = '';
                 }).catch(function (error) { status.textContent = '적용 실패: ' + error.message; }).finally(function () {
                     appearanceControls.querySelectorAll('button,input,select').forEach(el => { el.disabled = false; });
-                    custom2Tools?.refresh();
+                    custom2Tools?.refresh(); xyTools?.refresh();
                 });
             }
             const values = {}, fields = {}, directionButtons = [];
@@ -1170,6 +1171,7 @@
                 const legend = document.createElement('legend'); legend.textContent = title; group.append(legend); appearanceControls.append(group); return group;
             }
             const textGroup = category('글자'), edgeGroup = category('연결선·화살표'), nodeGroup = category('도형'), layoutGroup = category('배치');
+            // Attach after all original controls exist; insert directly below shapes.
             function pair(host, key, label, initial, step, min, max, unit) {
                 [min,max] = global.MermaidAppearanceSource?.ranges[key] || [min,max];
                 let boost = 1;
@@ -1238,7 +1240,7 @@
             const actions = category('적용과 기록');
             actions.appendChild(button('초기화', '도표 스타일을 원래대로 복원', () => {
                 color.value = '#64748b'; nodeColor.value = '#64748b';
-                change({ custom: null, custom2: null, pointSize: null, chartWidth: null, chartHeight: null, layoutSpacing: null, font: null, stroke: null, arrowSize: null, edgeLength: null, width: null, color: null, nodeStroke: null, nodeColor: null, fill: null, alpha: null, textColor: null, direction: null, fontFamily: null, fontWeight: null });
+                change({ custom: null, custom2: null, xy: null, pointSize: null, chartWidth: null, chartHeight: null, layoutSpacing: null, font: null, stroke: null, arrowSize: null, edgeLength: null, width: null, color: null, nodeStroke: null, nodeColor: null, fill: null, alpha: null, textColor: null, direction: null, fontFamily: null, fontWeight: null });
             }, 'trt-mermaid-fixed-fit'));
             actions.appendChild(button('코드에 적용', '조절한 스타일을 Mermaid 원본 코드에 적용하고 이전 코드를 inDB에 저장', async function (applyButton) {
                 applyButton.disabled = true;
@@ -1252,6 +1254,7 @@
                 if (global.MermaidAppearanceSource) global.MermaidAppearanceSource.showHistory(wrapper, appearanceControls);
                 else status.textContent = '기록 모듈이 준비되지 않았습니다.';
             }, 'trt-mermaid-fixed-fit'));
+            if (global.MermaidAppearanceXY) xyTools = global.MermaidAppearanceXY.attach(wrapper, layoutGroup, change);
             if (global.MermaidAppearanceCustom) customTools = global.MermaidAppearanceCustom.attach(wrapper, appearanceControls, change);
             if (global.MermaidAppearanceCustom2) custom2Tools = global.MermaidAppearanceCustom2.attach(wrapper, appearanceControls, change);
             appearanceControls.appendChild(status); controls.appendChild(appearanceControls); update();
@@ -1514,6 +1517,7 @@
         for (let i = 0; i < wrappers.length; i++) {
             upgradeExistingMermaidWrapper(wrappers[i]);
             global.MermaidExtensions?.enhance(wrappers[i], wrappers[i].getAttribute('data-mermaid-original-source') || wrappers[i].getAttribute('data-mermaid-source'));
+            global.MermaidAppearanceXY?.apply(wrappers[i].querySelector('svg'), wrappers[i].getAttribute('data-mermaid-original-source'), wrappers[i].__mdvMermaidAppearance?.xy);
         }
     }
 

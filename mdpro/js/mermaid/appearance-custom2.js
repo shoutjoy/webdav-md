@@ -7,7 +7,8 @@
     const bounds = { fontSize: [4, 120], distance: [0, 200], x: [-1000, 1000], y: [-1000, 1000], decimals: [-1, 6] };
 
     function parse(source) {
-        const code = root.MermaidAppearanceSource.baseSource(String(source));
+        const base = root.MermaidAppearanceSource.baseSource(String(source));
+        const code = root.MermaidExtensions ? root.MermaidExtensions.prepare(base).source : base;
         const body = code.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
             .replace(/%%\{[\s\S]*?\}%%/g, '').replace(/%%[^\n]*/g, '');
         const header = body.match(/^\s*xychart(?:-beta)?\b([^\n]*)/i);
