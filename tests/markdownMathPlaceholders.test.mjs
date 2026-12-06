@@ -270,3 +270,16 @@ test('range protection preserves deletion, code, math, escapes and URL tildes', 
   assert.ok(html.includes('title="a~b~c"'));
   assert.doesNotMatch(html, /MATHSEG/);
 });
+
+
+test('math edit source ranges preserve exact offsets and exclude opaque literals', async () => {
+  const root = await load();
+  const expressions = ['$x$', String.raw`\(x_1\)`, String.raw`\\[\\beta=1\\]`, '$$a&b$$'];
+  const source = '`$skip$`\n\n~~~tex\n$skip$\n~~~\n\n<code>$skip$</code><!-- $skip$ --> fit$eig ' + expressions.join(' / ') + ' ~range';
+  const result = root.MathRender.protectMathSegments(source);
+  assert.deepEqual(Array.from(result.sourceSegments, part => part.raw), expressions);
+  for (const part of result.sourceSegments) assert.equal(source.slice(part.start, part.end), part.raw);
+  const html = root.MathRender.renderMarkdownSync(root.marked, String.raw`before $x$ after \(y\)`, { annotateMath: true });
+  assert.equal((html.match(/class="mdpro-math-source"/g) || []).length, 2);
+  assert.ok(html.includes('data-math-source="$x$"'));
+});
