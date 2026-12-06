@@ -168,7 +168,7 @@
     '사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.'
   ].join(' ');
 // https://aistudio.google.com/rate-limit?timeRange=last-28-days
-  var MERMAID_GENERATION_RULE = 'Mermaid는 N1, N2 같은 단순 ID를 사용하고 라벨을 큰따옴표로 감싼다. 노드와 연결은 별도 줄에 선언한다. subgraph와 코드 블록을 닫고, 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';
+  var MERMAID_GENERATION_RULE = '먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';
   MERMAID_DARK_MODE_PROMPT_RULE += ' ' + MERMAID_GENERATION_RULE;
 
   function hasMermaidSkillMention(value) {
@@ -184,7 +184,8 @@
       throw new Error('Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.');
     }
     var revision = generationStopRevision;
-    var instruction = await root.MermaidAIQuality.getSystemInstruction(false);
+    var lastUser = (request.messages || []).filter(function (message) { return message.role === 'user'; }).slice(-1)[0];
+    var instruction = await root.MermaidAIQuality.getSystemInstruction(false, { prompt: lastUser && lastUser.content || '' });
     assertGenerationActive(revision);
     return Object.assign({}, request, {
       originalAnswer: false,
@@ -3493,6 +3494,20 @@
     request = await applyMermaidSkillRequest(request);
     if (!request.independent && reasoningControls) request = Object.assign({}, request, {reasoningSetting:reasoningControls.selection()});
     if (request.provider === 'openai-compatible') request = Object.assign({},request,{openAICompatibleProvider:storageGet('ss_openai_compatible_provider','orcarouter')});
+    if (request.mermaidSkillRequested && !request.independent) {
+      var revision = generationStopRevision;
+      if (!root.MermaidTRT || typeof root.MermaidTRT.loadMermaid !== 'function') throw new Error('Mermaid 파서 모듈이 준비되지 않았습니다.');
+      await root.MermaidTRT.loadMermaid();
+      assertGenerationActive(revision);
+      return root.MermaidAIQuality.completeWithValidation(request, {
+        complete: function (next) { return getBridge().complete(next); },
+        parse: function (code) {
+          if (!root.MermaidTRT || typeof root.MermaidTRT.validateSource !== 'function') throw new Error('Mermaid 파서 검증 모듈이 준비되지 않았습니다.');
+          return root.MermaidTRT.validateSource(code);
+        },
+        assertActive: function () { assertGenerationActive(revision); }
+      });
+    }
     return getBridge().complete(request);
   }
 
@@ -5202,7 +5217,8 @@
         maxOutputTokens: configuredModeOutputLimit('quick', false),
         academicSearch: academicSearch,
         continuation: true,
-        mermaidSkillRequested: hasMermaidSkillMention(sourceUser && sourceUser.content),
+        mermaidSkillRequested: isMermaidOutputRequest(sourceUser && sourceUser.content),
+        mermaidValidationPrefix: originalAnswer,
         splitAcademicResponse: splitAcademic,
         previousResponseId: null,
         messages: continuationMessages,
@@ -7609,7 +7625,7 @@
       var preserveImageIdentity = isActiveImageModel() && state.preserveImageIdentity;
       var baseRequest = {
         provider: state.provider,
-        mermaidSkillRequested: hasMermaidSkillMention(text),
+        mermaidSkillRequested: isMermaidOutputRequest(text),
         originalAnswer: state.generalAnswer,
         responseStyle: normalizeWritingStyle(state.writingStyle),
         model: activeProviderModel(),

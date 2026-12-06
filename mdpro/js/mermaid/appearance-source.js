@@ -187,7 +187,7 @@
     }
     async function showHistory(wrapper, host) {
         let panel = host.querySelector('.trt-mermaid-source-history');
-        if (panel) { panel.remove(); return; }
+        if (panel) { panel.remove(); return { closed: true }; }
         panel = document.createElement('section'); panel.className = 'trt-mermaid-source-history';
         panel.style.cssText = 'flex:1 0 100%;max-height:320px;overflow:auto;min-width:0;white-space:normal';
         panel.setAttribute('aria-label', 'Mermaid 코드 변경 기록'); host.append(panel);
@@ -224,7 +224,8 @@
                 const actions = document.createElement('div'); actions.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'; actions.append(restore, remove);
                 item.append(title, code, actions); panel.append(item);
             }
-        } catch (error) { status.textContent = error.message; }
+            return { count: list.length };
+        } catch (error) { status.textContent = error.message; return { error: error.message }; }
     }
     root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, readAppearance, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
 })(window);

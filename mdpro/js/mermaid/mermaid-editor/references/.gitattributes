@@ -1,0 +1,2 @@
+# Preserve the exact bytes used by the provenance SHA-256 manifest on every OS.
+* -text
