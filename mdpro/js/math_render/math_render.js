@@ -13,7 +13,7 @@
         }
     };
 
-    var DEFAULT_SCRIPT_URL = 'js/math_render/math_render.js?v=20261126-r-member-1';
+    var DEFAULT_SCRIPT_URL = 'js/math_render/math_render.js?v=20261207-table-bold-1';
     var DEFAULT_MATHJAX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js';
     var TYPESET_QUEUES = typeof WeakMap === 'function' ? new WeakMap() : null;
     var fallbackTypesetQueue = Promise.resolve();
@@ -341,7 +341,16 @@
         },
         protectStatisticalMarkers: function (text) {
             function literalStars(match) { return match.replace(/\*/g, '&#42;'); }
-            return String(text || '')
+            // Paired bold owns its closing stars (e.g. **0.92**). Shield it
+            // before looking for numeric significance suffixes. Never pair
+            // across table cells or lines: .42** | .51** are literal estimates.
+            var bold = [];
+            var source = String(text || '').replace(/(^|[^\\*])(\*{2,3})(?!\*)([^|\n]*?\S)\2(?!\*)/g, function (match, prefix) {
+                var token = '\uE000MDPRO_STAT_BOLD_' + bold.length + '\uE001';
+                bold.push(match.slice(prefix.length));
+                return prefix + token;
+            });
+            var output = source
                 // A cell containing only significance stars is not emphasis.
                 .replace(/(^|\|)[ \t]*\*{1,3}(?=[ \t]*\|)/gm, literalStars)
                 .replace(/\|[ \t]*\*{1,3}[ \t]*$/gm, literalStars)
@@ -349,6 +358,9 @@
                 .replace(/(^|[^\w*\\])(-?(?:\d+(?:\.\d+)?|\.\d+))\*{1,3}(?!\*)(?=$|[\s|.,;:!?)\]])/g, literalStars)
                 // Significance legends, including < which must remain text.
                 .replace(/(^|[\s(,;:])\*{1,3}(?=\s*p\s*(?:[<=>≤≥]|&lt;|&gt;))/gi, literalStars);
+            return output.replace(/\uE000MDPRO_STAT_BOLD_(\d+)\uE001/g, function (token, index) {
+                return bold[Number(index)];
+            });
         },
         protectMathSegments: function (md, options) {
             var src = String(md || '');
