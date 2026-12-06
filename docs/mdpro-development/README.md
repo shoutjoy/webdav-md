@@ -1,5 +1,9 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-IMAGE-PREVIEW-CLEAR: [미리보기 옆 이미지 지우기](changes/2026-12-07-image-preview-clear.md) — 우측 × 버튼·기존 초기화 재사용·Chrome 390px 삭제/재입력·웹 빌드 통과. Viewer 비교만·웹 이식/frontend/native/설치/배포 미실행.
+
+- MDPRO-20261207-IMAGE-LARGE-PREVIEW: [이미지 미리보기 새 창 확대](changes/2026-12-07-image-large-preview.md) — WebDAV Popup/Dock·실제 Chrome 줌/맞춤/키보드/닫기·10검사·웹 빌드 통과. Viewer 기존 dialog 비교만·미이식/frontend/native/설치/배포 미실행.
+
 - MDPRO-20261207-MATH-PREVIEW-SEND: [수식 미리보기 이미지삽입 보내기·보낸 후 닫기](changes/2026-12-07-math-preview-send.md) — 공통 CHTML→PNG 수신 검증 재사용·미리보기만 닫기·해제/실패 유지·옵션 저장, Chrome 모바일 검증. Viewer 미이식·frontend/native/설치/배포 미실행.
 
 - MDPRO-20261207-MATH-IMAGE-TRANSFER-CHTML: [실제 CHTML 수식 이미지 전달·성공 후 닫기](changes/2026-12-07-math-image-transfer-chtml.md) — bundled SVG iframe으로 화면 엔진과 분리·수신/decode 후 닫기·실패 유지, 실제 CHTML/SVG Chrome·문서저장/삽입/다운로드·웹 빌드 통과. Viewer 비교만·frontend/native/설치/배포 미실행.

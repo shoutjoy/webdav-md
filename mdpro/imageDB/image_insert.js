@@ -346,6 +346,61 @@ function setImageInsertPreview(dataUrl) {
     img.classList.remove('hidden');
 }
 
+function openImageInsertLargePreview() {
+    const preview = document.getElementById('img-insert-preview');
+    const source = preview && preview.getAttribute('src');
+    if (!source) return false;
+    const popup = window.open('', '_blank', 'popup,width=1100,height=760,resizable=yes,scrollbars=yes');
+    if (!popup) {
+        setImageInsertStatus('크게 보기 창을 열지 못했습니다. 브라우저의 팝업 차단을 해제하세요.', true);
+        return false;
+    }
+    // Construct the image through DOM properties: URLs and filenames are never HTML.
+    const doc = popup.document;
+    doc.title = '이미지 크게 보기';
+    doc.documentElement.lang = 'ko';
+    const style = doc.createElement('style');
+    style.textContent = 'html,body{margin:0;height:100%;font-family:system-ui;background:#182131;color:#f1f5f9}body{display:flex;flex-direction:column}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px}nav strong{margin-right:auto}button{padding:7px 12px;border:1px solid #64748b;border-radius:5px;background:#334155;color:inherit;cursor:pointer}main{flex:1;min-height:0;overflow:auto;background:#e2e8f0}main.fit{display:flex;align-items:center;justify-content:center}img{display:block;flex-shrink:0;background:white}main.fit img{max-width:100%;max-height:100%;width:auto;height:auto}';
+    doc.head.appendChild(style);
+    const toolbar = doc.createElement('nav');
+    toolbar.setAttribute('aria-label', '이미지 보기 도구');
+    const title = doc.createElement('strong');
+    title.textContent = '이미지 크게 보기';
+    toolbar.appendChild(title);
+    const area = doc.createElement('main');
+    const image = doc.createElement('img');
+    image.alt = imageInsertCurrentFileName || '확대 이미지';
+    image.src = source;
+    area.appendChild(image);
+    function fit() {
+        area.className = 'fit';
+        image.style.width = '';
+        area.scrollTo(0, 0);
+    }
+    function resize(width) {
+        area.className = '';
+        image.style.width = Math.max(24, Math.min(image.naturalWidth * 16, width)) + 'px';
+    }
+    function button(label, action) {
+        const control = doc.createElement('button');
+        control.type = 'button';
+        control.textContent = label;
+        control.onclick = action;
+        toolbar.appendChild(control);
+    }
+    button('축소 −', () => resize(image.getBoundingClientRect().width / 1.25));
+    button('확대 +', () => resize(image.getBoundingClientRect().width * 1.25));
+    button('화면 맞춤', fit);
+    button('100%', () => resize(image.naturalWidth));
+    button('닫기', () => popup.close());
+    doc.body.append(toolbar, area);
+    doc.addEventListener('keydown', event => { if (event.key === 'Escape') popup.close(); });
+    fit();
+    popup.opener = null;
+    popup.focus();
+    return true;
+}
+
 function applyImageInsertDataUrl(dataUrl, fileName) {
     const value = String(dataUrl || '');
     if (value.indexOf('data:image') !== 0) return false;
