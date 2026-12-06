@@ -11,9 +11,11 @@
             position: fixed;
             z-index: 45;
             max-width: 100vw;
+            display: flex;
+            gap: 4px;
         }
         .md-table-csv-actions[hidden], body:not(.viewer-view-mode) .md-table-csv-actions { display: none; }
-        .md-table-csv {
+        .md-table-csv, .md-table-copy {
             padding: 5px 10px;
             border: 1px solid #94a3b8;
             border-radius: 6px;
@@ -24,11 +26,11 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        .md-table-csv:hover { background: #eef2ff; }
-        .md-table-csv:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
-        .dark .md-table-csv { background: #1e293b; border-color: #64748b; color: #f1f5f9; }
-        .dark .md-table-csv:hover { background: #334155; }
-        @media (pointer: coarse) { .md-table-csv { min-height: 44px; } }
+        .md-table-csv:hover, .md-table-copy:hover { background: #eef2ff; }
+        .md-table-csv:focus-visible, .md-table-copy:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        .dark .md-table-csv, .dark .md-table-copy { background: #1e293b; border-color: #64748b; color: #f1f5f9; }
+        .dark .md-table-csv:hover, .dark .md-table-copy:hover { background: #334155; }
+        @media (pointer: coarse) { .md-table-csv, .md-table-copy { min-height: 44px; } }
         @media print { .md-table-csv-actions { display: none !important; } }
 
         /* 헤더 타이틀: 창 너비에 따라 글자 크기 자동 조절 */

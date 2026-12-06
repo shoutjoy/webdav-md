@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   './css/tailwind-static.css',
   './js/app.js',
   './js/mermaid/mermaid-extensions.js?v=20261207-1',
-  './js/viewmode/table-csv.js?v=20261126-1',
+  './js/viewmode/table-csv.js?v=20261207-1',
   './js/mermaid/appearance-panel.js?v=20261125-8',
   './js/mermaid/appearance-source.js?v=20261125-9',
   './js/mermaid/appearance-custom.js?v=20261125-11',
