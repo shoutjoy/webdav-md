@@ -843,8 +843,9 @@
         if (!panel) return;
         const rightMargin = 16;
         const top = 100;
+        const jenaOpen = !!(window.AIChat && typeof window.AIChat.isOpen === 'function' && window.AIChat.isOpen());
         panel.style.transform = 'none';
-        panel.style.left = Math.max(8, window.innerWidth - Math.min(panel.offsetWidth || 270, 280) - rightMargin) + 'px';
+        panel.style.left = (jenaOpen ? 16 : Math.max(8, window.innerWidth - Math.min(panel.offsetWidth || 270, 280) - rightMargin)) + 'px';
         panel.style.top = Math.max(8, top) + 'px';
     }
 

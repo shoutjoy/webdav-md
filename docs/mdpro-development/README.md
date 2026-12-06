@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-SHARE-JENA-POSITION: [AI Jena 사용 시 Share 좌측 상단 배치](changes/2026-12-07-share-jena-position.md) — WebDAV 구현·Chrome 격리 5흐름·29검사·웹 빌드 통과. 실제 전체 앱 미검증. Viewer 기존 sidebar 배치 비교·미수정, 웹 이식/frontend/native/설치/배포 미실행.
+
 - MDPRO-20261207-MERMAID-EXTENSIONS: [Mermaid 주석 기반 확장·기본 문법 호환](changes/2026-12-07-mermaid-portable-extensions.md) — WebDAV 구현·자동/Chrome/웹 빌드 검증. Viewer 웹 이식/frontend/native/설치·배포 미실행.
 
 - MDPRO-20261207-JENA-VIEW-STREAM: [AI Jena 보기 모드 실시간 문서 쓰기](changes/2026-12-07-jena-view-streaming.md) — 보기 유지·직렬 렌더·중지/완료 최종 반영, 55검사/Chrome 모의 스트림/웹 빌드 통과. Viewer 브리지 차이 확인·미이식, 실제 공급자/전체 main·PV 수식/배포/Tauri 미검증·미실행.
