@@ -6610,7 +6610,8 @@ async function resolveCurrentFilePathForSave() {
 }
 
 function downloadMarkdownFile(markdown, fileName) {
-    const content = markdown == null ? currentMarkdown : String(markdown);
+    const originalContent = markdown == null ? currentMarkdown : String(markdown);
+    const content = window.MermaidExtensions ? window.MermaidExtensions.portableMarkdown(originalContent) : originalContent;
     const name = String(fileName || currentFileName || 'document.md');
     const bom = '\uFEFF';
     const blob = new Blob([bom, content], { type: 'text/markdown;charset=utf-8' });

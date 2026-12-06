@@ -147,6 +147,7 @@
                     polishMermaidSvg(node);
                     if (!custom || !Object.keys(custom).length) writeMermaidSvgCache(source, node.innerHTML, next);
                 }
+                global.MermaidExtensions?.enhance(wrapper, wrapper.getAttribute('data-mermaid-original-source') || storedSource);
                 if (wrapper.getAttribute('data-mermaid-mode') === 'fixed') applyFixedMermaidSize(wrapper);
                 else applyMermaidTransform(wrapper);
             } catch (error) {
@@ -548,7 +549,7 @@
     }
 
     function preprocessMermaidSource(source) {
-        var src = normalizeMermaidDiagramType(source).trim();
+        var src = normalizeMermaidDiagramType(global.MermaidExtensions ? global.MermaidExtensions.prepare(source).source : source).trim();
         if (!src) return { source: src, labelMap: null };
         if (global.MermaidAppearanceTypes?.type(src) === 'sankey-beta' || /^sankey-beta\b/i.test(src)) return preprocessSankeyBetaSource(src);
         if (global.MermaidLabelSanitizer && typeof global.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1264,7 +1265,8 @@
     }
 
     function copyMermaidSource(wrapper) {
-        const source = String(wrapper && wrapper.getAttribute ? wrapper.getAttribute('data-mermaid-source') : '');
+        const original = String(wrapper && wrapper.getAttribute ? wrapper.getAttribute('data-mermaid-original-source') || wrapper.getAttribute('data-mermaid-source') : '');
+        const source = global.MermaidExtensions ? global.MermaidExtensions.prepare(original).portable : original;
         if (!source) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(source).catch(function () {});
@@ -1511,6 +1513,7 @@
         const wrappers = target.querySelectorAll ? target.querySelectorAll('.trt-mermaid-wrapper') : [];
         for (let i = 0; i < wrappers.length; i++) {
             upgradeExistingMermaidWrapper(wrappers[i]);
+            global.MermaidExtensions?.enhance(wrappers[i], wrappers[i].getAttribute('data-mermaid-original-source') || wrappers[i].getAttribute('data-mermaid-source'));
         }
     }
 

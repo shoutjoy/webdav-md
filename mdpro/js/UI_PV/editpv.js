@@ -741,7 +741,7 @@ function normalizePreviewPopupMermaidDiagramType(source) {
 }
 
 function preprocessPreviewPopupMermaidSource(source) {
-    let src = normalizePreviewPopupMermaidDiagramType(source).trim();
+    let src = normalizePreviewPopupMermaidDiagramType(window.MermaidExtensions ? window.MermaidExtensions.prepare(source).source : source).trim();
     if (!/^sankey-beta\b/i.test(src) &&
         window.MermaidLabelSanitizer &&
         typeof window.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1219,6 +1219,7 @@ async function renderMermaidInPreviewPopup(root) {
                 await win.mermaid.run({ nodes: [item.block] });
                 restorePreviewPopupSankeyLabels(item.wrapper);
                 polishPreviewPopupMermaidSvg(item.wrapper);
+                window.MermaidExtensions?.enhance(item.wrapper, item.wrapper.getAttribute('data-mermaid-original-source'));
                 addPreviewPopupMermaidControls(item.wrapper);
             } catch (e) {
                 item.wrapper.innerHTML = '';
