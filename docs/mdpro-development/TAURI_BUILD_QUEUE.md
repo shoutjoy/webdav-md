@@ -1,6 +1,9 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-JENA-MERMAID-MENTION: [AI Jena @mermaid 공통 스킬](changes/2026-12-07-ai-jena-mermaid-mention.md) — 동일 ME SKILL.md 로드·공통 공급자/이어쓰기 연결, 34자동/Chrome 입력·전송 검증. 실제 공급자 품질·Viewer/Tauri/배포 미검증·미실행.
+
 - MDPRO-20261207-HEADER-DEFAULT-ENV: [ENV 문서 헤더 기본 배율 90%](changes/2026-12-07-header-default-env.md) — WebDAV 저장/초기화/기본값 모의 검사·웹 빌드 통과, 실제 UI/배포 미검증. Viewer 읽기 비교·미이식, frontend/native/설치 검증 대기·빌드 미실행.
+
 
 - MDPRO-20261207-XY-PLOT-STYLE: [XY 막대·선그래프 스타일](changes/2026-12-07-xy-plot-style.md) — 도형 아래 계열/개별 막대색·테두리·선 패턴·데이터 점·값 글자·저장 복원, 15검사/Chrome/기존 커스텀 회귀/웹 빌드 통과. Viewer 대응 읽기 비교·미이식, Tauri frontend/native/설치·배포 미실행.
 
