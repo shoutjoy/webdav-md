@@ -1275,11 +1275,33 @@ function polishRenderedMermaidSvg(container = renderDiv) {
   svg.insertBefore(style, svg.firstChild);
 }
 
-async function render() {
+let activePreviewRender = null;
+let previewRenderRequested = false;
+function render() {
+  clearTimeout(renderTimer);
+  previewRenderRequested = true;
+  if (!activePreviewRender) {
+    activePreviewRender = Promise.resolve().then(async function () {
+      try {
+        // Keep at most one Mermaid operation active and one latest request.
+        while (previewRenderRequested) {
+          previewRenderRequested = false;
+          await renderLatestPreview();
+        }
+      } finally {
+        activePreviewRender = null;
+      }
+    });
+  }
+  return activePreviewRender;
+}
+
+async function renderLatestPreview() {
   const snapshot = editor.value;
+  const themeSnapshot = previewDarkMode;
   const repair = await MermaidAIQuality.repairSyntax(snapshot, source => mermaid.parse(preprocessMermaidSourceForRender(source).source, { suppressErrors: true }));
   // A user may keep typing while Mermaid's asynchronous parser is running.
-  if (editor.value !== snapshot) return;
+  if (editor.value !== snapshot || previewDarkMode !== themeSnapshot || previewRenderRequested) return;
   if (repair.changed) {
     pushEditorUndoState();
     const start = editor.selectionStart, end = editor.selectionEnd, scroll = editor.scrollTop;
@@ -1289,6 +1311,8 @@ async function render() {
     setMermaidImageStatus('라벨 인용부호 오류를 자동으로 수정했습니다.');
   }
   const code = editor.value.trim();
+  const currentSource = editor.value;
+  const isStale = () => editor.value !== currentSource || previewDarkMode !== themeSnapshot || previewRenderRequested;
   const prepared = preprocessMermaidSourceForRender(code);
   const renderCode = String(prepared && prepared.source ? prepared.source : code);
   removeMermaidErrorArtifacts();
@@ -1303,10 +1327,10 @@ async function render() {
     applyMermaidPreviewTheme();
     errorDiv.style.display = 'none';
     errorDiv.textContent = '';
-    renderDiv.innerHTML = '';
 
     const id = 'mermaid-' + Date.now() + '-' + (++renderSeq);
     const { svg } = await mermaid.render(id, renderCode);
+    if (isStale()) return;
 
     if (isErrorSvg(svg)) {
       renderDiv.innerHTML = '';
@@ -1334,6 +1358,7 @@ async function render() {
     applyPreviewScale();
     removeMermaidErrorArtifacts();
   } catch (e) {
+    if (isStale()) return;
     // Fallback path: some Mermaid versions fail in render() but succeed in run().
     try {
       renderDiv.innerHTML = '';
@@ -1342,6 +1367,7 @@ async function render() {
       block.textContent = renderCode;
       renderDiv.appendChild(block);
       await mermaid.run({ nodes: [block] });
+      if (isStale()) return;
       const renderedText = (renderDiv.textContent || '').toLowerCase();
       const hasInlineErrorIcon = !!renderDiv.querySelector('.error-icon, g.error-icon, svg[aria-roledescription="error"]');
       if (hasInlineErrorIcon || renderedText.includes('syntax error in text')) {
@@ -1356,6 +1382,7 @@ async function render() {
       removeMermaidErrorArtifacts();
       return;
     } catch (fallbackErr) {
+      if (isStale()) return;
       renderDiv.innerHTML = '';
       const primary = getMermaidErrorMessage(e, '');
       const secondary = getMermaidErrorMessage(fallbackErr, '');

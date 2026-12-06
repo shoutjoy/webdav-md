@@ -1725,8 +1725,14 @@
             if (!viewer.hasAttribute('data-mermaid-export-preparing')) renderIn(viewer).catch(function () {});
         }, 80);
 
-        const observer = new MutationObserver(function () {
-            run();
+        const observer = new MutationObserver(function (records) {
+            // SVG enhancement and style controls mutate their own DOM. Observing
+            // those writes as new Markdown creates a render/enhance feedback loop.
+            const hasSourceChange = records.some(function (record) {
+                const element = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+                return !element?.closest('.trt-mermaid-wrapper');
+            });
+            if (hasSourceChange) run();
         });
         observer.observe(viewer, { childList: true, subtree: true });
         run();

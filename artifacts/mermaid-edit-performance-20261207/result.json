@@ -1,0 +1,13 @@
+{
+  "idleEnhancements": 0,
+  "burst": {
+    "calls": 2,
+    "maxActive": 1,
+    "text": "A Last99"
+  },
+  "typingRenders": 1,
+  "styleEditSettled": true,
+  "newDiagramObserved": true,
+  "engine": "bundled test script",
+  "note": "Actual Chrome, local fixture engine; not production latency benchmark"
+}

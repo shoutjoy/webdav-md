@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-MERMAID-EDIT-PERFORMANCE: [Mermaid 편집 성능](changes/2026-12-07-mermaid-edit-performance.md) — observer 내부 mutation 반복 차단·ME 최신 요청 병합, 62자동/Chrome 전후 무입력 후처리14→0·100요청2회·100입력1회·스타일/신규도표·웹 빌드 통과. Viewer 읽기 비교·미이식, Tauri/운영 배포 미실행.
+
 - MDPRO-20261207-LOCAL-LOGIN-STORE: [로컬 앱 접속 정보 저장·자동 사용](changes/2026-12-07-local-login-store.md) — Windows DPAPI 설정 창·개발 전용 동일 origin bridge·기존 세션 보존. 9자동/5가짜 NAS Chrome/실제 native 암호화·설정 화면/웹 빌드 통과. 실제 사용자 정보·NAS 자동 접속·Viewer/Tauri 미실행.
 
 - MDPRO-20261207-WINDOWS-DEV-LAUNCHER: [WebDAV 메인 실행 BAT·EXE 앱](changes/2026-12-07-windows-dev-launcher.md) — 루트 WebDAV 메인 진입 수정·WebDAV-Launcher.exe/이전 EXE 호환·dist_exe 실행 앱·WebDAV 팔레트/사이드바/카드 재디자인·시작 메뉴/우클릭 등록·해제·작업 표시줄 수동 고정 안내. 실제 서버 HTTP·소유 프로세스 종료·등록 검사·화면 확인 통과. Viewer 미이식/Tauri 미실행.
