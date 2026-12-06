@@ -96,7 +96,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
     const script = frameDocument.createElement('script');
     script.id = 'webdav-host-bridge-script';
     frameDocument.addEventListener('keydown', event => { if (event.key === 'Escape') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261130-multi-window-ready-1`;
+    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261207-style-persist-1`;
     frameDocument.body.appendChild(script);
   };
 
@@ -156,15 +156,20 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
           }
         }
         if (event.data.type === 'webdav-save-document' || event.data.type === 'webdav-save-document-and-close') {
-          if (event.data.path !== documentRef.current.selectedFile?.remotePath) return;
-          Promise.resolve(callbacksRef.current.onSave(String(event.data.content ?? ''), event.data.path)).then((saved) => {
-            if (!saved) return;
+          const request = event.data;
+          const reply = (ok, error) => {
+            if (request.requestId) event.source?.postMessage({ type: 'webdav-document-save-result', requestId: request.requestId, path: request.path, content: String(request.content ?? ''), ok, error }, window.location.origin);
+          };
+          if (request.path !== documentRef.current.selectedFile?.remotePath) { reply(false, '열린 문서가 변경되었습니다.'); return; }
+          Promise.resolve().then(() => callbacksRef.current.onSave(String(request.content ?? ''), request.path)).then((saved) => {
+            if (!saved) { reply(false, '문서 저장에 실패했습니다. 연결과 쓰기 권한을 확인하세요.'); return; }
+            reply(true);
             mdproFrameRef.current?.contentWindow?.postMessage({ type: 'webdav-document-saved', path: event.data.path, content: String(event.data.content ?? '') }, window.location.origin);
             if (event.data.type === 'webdav-save-document-and-close') {
               callbacksRef.current.onClose?.({ skipConfirm: true });
               callbacksRef.current.onShowDocumentExplorer?.();
             }
-          });
+          }).catch(error => reply(false, error.message || String(error)));
         }
         if (event.data.type === 'webdav-save-document-as') callbacksRef.current.onSaveAs(String(event.data.content ?? ''), event.data.path);
         if (event.data.type === 'webdav-close-document') {

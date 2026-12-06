@@ -4,6 +4,17 @@
     if (!embedded) return;
     let savedDocumentText = '';
     let lastReportedDocumentText = '';
+    const styleSaves = new Map();
+    window.persistMermaidStylesToWebDav = function () {
+        const host = window.__webdavHostDocument;
+        if (!host?.path) return Promise.reject(Error('먼저 문서 저장 위치를 선택하세요.'));
+        const requestId = 'mermaid-style-' + crypto.randomUUID(), content = currentDocumentText();
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => { styleSaves.delete(requestId); reject(Error('WebDAV 저장 확인 시간이 초과되었습니다. 문서를 다시 저장하세요.')); }, 30000);
+            styleSaves.set(requestId, { resolve, reject, timer, path: host.path, content });
+            window.parent.postMessage({ type: 'webdav-save-document', requestId, path: host.path, fileName: host.fileName, content }, location.origin);
+        });
+    };
 
     // This synchronous hook also serves the shared main/PV/miniPV link handler.
     window.openWebdavDocumentLink = function (href) {
@@ -223,6 +234,14 @@
     window.addEventListener('message', function (event) {
         const data = event.data;
         if (event.source !== window.parent || event.origin !== location.origin) return;
+        if (data?.type === 'webdav-document-save-result' && styleSaves.has(data.requestId)) {
+            const pending = styleSaves.get(data.requestId);
+            if (data.path !== pending.path) return;
+            clearTimeout(pending.timer); styleSaves.delete(data.requestId);
+            if (data.ok === true && data.content === pending.content) pending.resolve({ saved: true, storage: 'WebDAV' });
+            else pending.reject(Error(data.error || 'WebDAV 문서를 저장하지 못했습니다.'));
+            return;
+        }
         if (data?.type === 'webdav-autosave-settings') {
             const enabled = document.getElementById('webdav-autosave-enabled');
             const minutes = document.getElementById('webdav-autosave-minutes');

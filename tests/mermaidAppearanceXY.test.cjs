@@ -22,6 +22,20 @@ test('reject malformed, duplicate, unbounded or executable plot settings', () =>
     }
     assert.throws(() => xy.clean({ ...config, series: [config.series[0], config.series[0]] }));
 });
+
+test('download/copy portable normalization retains matching style identity', () => {
+    const saved = source.serialize(code, { xy: config }, [], 0);
+    const portable = context.window.MermaidExtensions.prepare(saved).portable;
+    assert.equal(source.readAppearance(portable).xy.sourceKey, custom.sourceKey(portable));
+    assert.equal(context.window.MermaidExtensions.prepare(portable).portable, portable);
+    const md = context.window.MermaidExtensions.portableMarkdown('```mermaid\n' + saved + '\n```');
+    const reopened = source.blocks(md)[0].code;
+    assert.equal(source.readAppearance(reopened).xy.sourceKey, custom.sourceKey(reopened));
+    assert.equal(xy.parse(reopened).series[1].name, '추세');
+    const changed = saved.replace('[-3,0]', '[-3,9]');
+    const stale = context.window.MermaidExtensions.prepare(changed).portable;
+    assert.notEqual(source.readAppearance(stale).xy.sourceKey, custom.sourceKey(stale));
+});
 test('markers bind exactly to native vertices; incompatible paths are never sampled or guessed', () => {
     const path = d => ({ getAttribute: () => d });
     assert.equal(JSON.stringify(xy.vertices(path('M1,2L3,4L5,6'), 3)), JSON.stringify([{x:1,y:2},{x:3,y:4},{x:5,y:6}]));

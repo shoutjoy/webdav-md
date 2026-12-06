@@ -87,7 +87,8 @@
         if (points) features.push({ version: 1, feature: 'xy-points', options: points });
         if (bars === 'grouped') features.push({ version: 1, feature: 'xy-bars', mode: bars });
         if (barLabels) features.push({ version: 1, feature: 'xy-bar-labels', enabled: true });
-        const portable = base + features.map(value => '\n%% mdpro-extension ' + JSON.stringify(value)).join('');
+        const normalized = base + features.map(value => '\n%% mdpro-extension ' + JSON.stringify(value)).join('');
+        const portable = root.MermaidAppearanceSource?.rebasePortable?.(source, normalized) ?? normalized;
         const renderSource = barLabels ? portable.replace(/^([ \t]*xychart(?:-beta)?\b)/im, nativeBarLabels + '\n$1') : portable;
         return { source: renderSource, portable, series, legend, interactive, points, bars, barLabels,
             horizontal: /^\s*xychart(?:-beta)?[^\n]*\bhorizontal\b/im.test(body) };

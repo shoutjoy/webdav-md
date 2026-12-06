@@ -63,6 +63,22 @@
         if (direction !== '' && !['TD', 'TB', 'BT', 'LR', 'RL'].includes(direction)) throw new Error('잘못된 방향');
         return source.replace(/^([ \t]*(?:flowchart|graph))(?:[ \t]+(?:TD|TB|BT|LR|RL))?(?=[ \t;\r\n]|$)/m, '$1' + (direction ? ' ' + direction : ''));
     }
+    function rebasePortable(source, portable) {
+        if (!root.MermaidAppearanceCustom || source === portable) return portable;
+        const match = String(source).match(/^%% MDPRO appearance values (.+)\r?$/m);
+        if (!match) return portable;
+        try {
+            const value = JSON.parse(match[1]);
+            const before = root.MermaidAppearanceCustom.sourceKey(source);
+            const after = root.MermaidAppearanceCustom.sourceKey(portable);
+            let changed = false;
+            for (const key of ['xy', 'custom', 'custom2']) {
+                // Rebind only a known-equivalent normalization, never stale settings.
+                if (value?.[key]?.sourceKey === before) { value[key].sourceKey = after; changed = true; }
+            }
+            return changed ? portable.replace(/^%% MDPRO appearance values .+\r?$/m, () => '%% MDPRO appearance values ' + JSON.stringify(value).replace(/%/g, '\\u0025')) : portable;
+        } catch (_) { return portable; }
+    }
     function serialize(source, appearance, nodes, edgeCount) {
         let original = stripManaged(source).replace(/\r?\n$/, '');
         const a = Object.assign({}, appearance || {}), config = {};
@@ -183,7 +199,11 @@
     async function apply(wrapper) {
         const { block } = target(wrapper);
         const nodes = Array.from(wrapper.querySelectorAll('svg .node')).map(node => (node.id.match(/flowchart-(.+)-\d+$/) || [])[1]);
-        return replace(wrapper, serialize(block.code, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length), '스타일 코드 적용');
+        const serialized = serialize(block.code, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length);
+        const record = serialized.trim() === block.code.trim() ? { unchanged: true } : await replace(wrapper, serialized, '스타일 코드 적용');
+        try { record.persistence = await root.MermaidAppearanceEditor.persist?.() || { saved: false }; }
+        catch (error) { throw Error('코드는 적용되었지만 문서 저장에 실패했습니다: ' + error.message); }
+        return record;
     }
     async function showHistory(wrapper, host) {
         let panel = host.querySelector('.trt-mermaid-source-history');
@@ -227,5 +247,5 @@
             return { count: list.length };
         } catch (error) { status.textContent = error.message; return { error: error.message }; }
     }
-    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, readAppearance, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
+    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, readAppearance, rebasePortable, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
 })(window);

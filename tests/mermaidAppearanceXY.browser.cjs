@@ -93,10 +93,60 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         const svgText = decodeURIComponent(exported.svg.slice(exported.svg.indexOf(',') + 1));
         assert.match(svgText, /data-mdpro-xy-point/); assert.match(svgText, /data-mdpro-xy-label/);
         fs.writeFileSync(path.join(output, 'mixed.svg'), svgText); fs.writeFileSync(path.join(output, 'mixed.png'), Buffer.from(exported.png.split(',')[1], 'base64'));
+        const persistedDocId = await page.evaluate(async () => {
+            const doc = await MDPStorage.createDocument({id:crypto.randomUUID(),title:'스타일 저장 검사',content:editorTextarea.value,folderId:null,createdAt:Date.now(),updatedAt:Date.now()});
+            setCurrentDocumentRef(doc, getActiveStorageMode()); return doc.id;
+        });
         await page.locator('.trt-mermaid-appearance-panel').filter({has: panel}).getByRole('button', {name:'코드에 적용',exact:true}).click();
         await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('코드에 적용되었습니다'));
         const saved = await page.evaluate(() => editorTextarea.value);
         assert.match(saved, /"xy"/); assert.match(saved, /bar "Bars" \[-4,0,7\]/);
+        assert.equal(await page.evaluate(async id => (await MDPStorage.getDocument(id)).content, persistedDocId), saved);
+        await page.waitForFunction(() => document.querySelector('#viewer .trt-mermaid-wrapper')?.dataset.mermaidOriginalSource.includes('MDPRO appearance values'));
+        const retry = await wrapper.evaluate(async w => {
+            const persist=MermaidAppearanceEditor.persist;
+            MermaidAppearanceEditor.persist=async()=>{throw Error('검증용 저장 실패');};
+            let failure='';try{await MermaidAppearanceSource.apply(w);}catch(error){failure=error.message;}
+            finally{MermaidAppearanceEditor.persist=persist;}
+            const result=await MermaidAppearanceSource.apply(w);
+            return {failure,unchanged:result.unchanged,saved:result.persistence.saved};
+        });
+        assert.match(retry.failure,/코드는 적용되었지만 문서 저장에 실패/);
+        assert.equal(retry.unchanged,true); assert.equal(retry.saved,true);
+        // Actual MD download normalizes named series. Reopen it with no old IDB/cache.
+        const persistenceOutput = path.resolve(root, '../artifacts/mermaid-style-persistence-20261207');
+        fs.mkdirSync(persistenceOutput, {recursive:true});
+        const downloadEvent = page.waitForEvent('download');
+        await page.evaluate(saved => downloadMarkdownFile(saved, 'styled-chart.md'), saved);
+        const download = await downloadEvent;
+        const portablePath = path.join(persistenceOutput, 'styled-chart.md');
+        await download.saveAs(portablePath);
+        const portable = fs.readFileSync(portablePath, 'utf8');
+        assert.doesNotMatch(portable, /line "Trend"/);
+        const fresh = await browser.newPage({viewport:{width:1400,height:1000}});
+        await fresh.addInitScript(() => {
+            const p = Object.getOwnPropertyDescriptor(window,'onload');
+            Object.defineProperty(window,'onload',{configurable:true,get(){return p.get.call(window);},set(fn){p.set.call(window,async function(e){try{await fn.call(this,e);}finally{window.testAppReady=true;}});}});
+        });
+        await fresh.route('**/marked/marked.min.js', route => route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'vendor/marked/marked.umd.js'))}));
+        await fresh.route('**/dist/mermaid.min.js', route => route.fulfill({contentType:'text/javascript',body:fs.readFileSync(process.env.MERMAID_TEST_SCRIPT || path.resolve(root,'../../check/pv-mermaid-proof/mermaid.min.js'))}));
+        await fresh.goto('http://127.0.0.1:' + server.address().port);
+        await fresh.waitForFunction(() => window.testAppReady && window.MermaidAppearanceXY);
+        await fresh.evaluate(async portable => {
+            const file = new File([portable], '다른 위치.md', {type:'text/markdown'});
+            const text = await new Promise((resolve,reject) => {const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsText(file);});
+            loadFromExternalContent(text, file.name, {notebookLmSeparators:false}); if(isEditMode)toggleMode('view');
+        }, portable);
+        await fresh.waitForFunction(() => document.querySelectorAll('#viewer [data-mdpro-xy-point]').length === 3).catch(async error => {
+            console.log('Fresh restore diagnostic', await fresh.evaluate(() => ({content:editorTextarea.value, html:document.querySelector('#viewer')?.innerHTML.slice(0,900), appearance:document.querySelector('.trt-mermaid-wrapper')?.__mdvMermaidAppearance, key:document.querySelector('.trt-mermaid-wrapper') && MermaidAppearanceCustom.sourceKey(document.querySelector('.trt-mermaid-wrapper').dataset.mermaidOriginalSource)}))); throw error;
+        });
+        const restored = fresh.locator('#viewer .trt-mermaid-wrapper');
+        assert.equal(await restored.locator('.line-plot-1 path').evaluate(e => getComputedStyle(e).stroke), 'rgb(170, 85, 0)');
+        assert.equal(await restored.locator('.line-plot-1 path').evaluate(e => getComputedStyle(e).strokeWidth), '5px');
+        assert.deepEqual(await restored.locator('.line-plot-1 [data-mdpro-xy-label]').allTextContents(), ['2','6','-3']);
+        assert.equal(await restored.locator('.bar-plot-0 rect').nth(1).evaluate(e => getComputedStyle(e).fill), 'rgb(0, 204, 68)');
+        await fresh.screenshot({path:path.join(persistenceOutput,'fresh-context.png')});
+        await fresh.close();
         // Preview-style containers use the same renderer and must restore saved styles.
         await page.evaluate(async saved => {
             const host = document.createElement('div'); host.id = 'xy-preview-proof'; document.body.append(host);
@@ -106,7 +156,7 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         assert.equal(await page.locator('#xy-preview-proof [data-mdpro-xy-point]').count(), 3);
         assert.equal(await page.locator('#xy-preview-proof .line-plot-1 path').evaluate(e => getComputedStyle(e).stroke), 'rgb(170, 85, 0)');
         await page.reload(); await page.waitForFunction(() => window.testAppReady && window.InDbStorage?.getDatabase());
-        await page.evaluate(saved => { updateContent(saved); if (isEditMode) toggleMode('view'); }, saved);
+        await page.evaluate(async ({saved,id}) => { setCurrentDocumentRef(await MDPStorage.getDocument(id),getActiveStorageMode()); updateContent(saved); if (isEditMode) toggleMode('view'); }, {saved,id:persistedDocId});
         await page.waitForFunction(() => document.querySelectorAll('#viewer [data-mdpro-xy-point]').length === 3);
         assert.equal(await wrapper.locator('.bar-plot-0 rect').nth(1).evaluate(e => getComputedStyle(e).fill), 'rgb(0, 204, 68)');
         await wrapper.getByRole('button', { name: '도표 스타일 조절', exact: true }).click();
