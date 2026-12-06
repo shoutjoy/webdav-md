@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-LAUNCHER-SYSTEM-TRAY: [실행 앱 시스템 트레이 백그라운드 옵션](changes/2026-12-07-launcher-system-tray.md) — WebDAV WinForms 구현·두 EXE/12자동/실제 서버 smoke 통과. Viewer Rust window event 비교만, tray·설정·종료는 별도 native 적응 필요. Viewer 웹 이식/frontend 준비/native 빌드/설치 검증 미실행, 이번 요청은 WebDAV 런처 한정.
+
 - MDPRO-20261207-MERMAID-EDIT-PERFORMANCE: [Mermaid 편집 성능](changes/2026-12-07-mermaid-edit-performance.md) — observer 내부 mutation 반복 차단·ME 최신 요청 병합, 62자동/Chrome 전후 무입력 후처리14→0·100요청2회·100입력1회·스타일/신규도표·웹 빌드 통과. Viewer 읽기 비교·미이식, Tauri/운영 배포 미실행.
 
 - MDPRO-20261207-LOCAL-LOGIN-STORE: [로컬 앱 접속 정보 저장](changes/2026-12-07-local-login-store.md) — 원본 Windows 실행 앱/React/Vite 연동 완료. Viewer는 별도 Rust/native 저장 구조 확인 후 적응 필요. 웹 이식/대상 웹 검증/frontend/native Tauri 빌드/설치 검증 미실행. 이번 빌드는 WebDAV 런처 EXE와 웹 빌드에 한정.

@@ -37,9 +37,9 @@ internal sealed partial class Launcher
         var viewport = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = Padding.Empty, BackColor = Canvas }; shell.Controls.Add(viewport, 1, 0);
         var content = new TableLayoutPanel { Location = Point.Empty, Padding = new Padding(30, 20, 30, 24), RowCount = 7, ColumnCount = 1, Margin = Padding.Empty };
         viewport.Controls.Add(content);
-        viewport.SizeChanged += delegate { content.Size = new Size(viewport.ClientSize.Width, Math.Max(760, viewport.ClientSize.Height)); };
+        viewport.SizeChanged += delegate { content.Size = new Size(viewport.ClientSize.Width, Math.Max(852, viewport.ClientSize.Height)); };
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (int height in new int[] { 64, 200, 40, 176, 82, 82 }) content.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        foreach (int height in new int[] { 64, 242, 40, 176, 82, 82 }) content.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var heading = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty }; content.Controls.Add(heading, 0, 0);
@@ -56,6 +56,11 @@ internal sealed partial class Launcher
         ButtonAt(hero, "WebDAV 시작하기", "서버 시작 + 앱 열기", 27, 137, 180, 43, StartServer, true);
         ButtonAt(hero, "브라우저 열기", "브라우저 열기", 219, 137, 128, 43, delegate { if (!ready) throw new Exception("먼저 WebDAV를 시작하세요."); Open(Program.Url); }, false);
         ButtonAt(hero, "서버 중지", "서버 중지", 359, 137, 102, 43, StopServer, false);
+        backgroundToggle.SetBounds(28, 191, 560, 27);
+        backgroundToggle.Text = "창을 닫아도 시스템 트레이에서 백그라운드 실행";
+        backgroundToggle.AccessibleName = backgroundToggle.Text;
+        backgroundToggle.BackColor = Color.White; backgroundToggle.ForeColor = Ink;
+        hero.Controls.Add(backgroundToggle);
         var art = new DocumentArt { Size = new Size(170, 138), Anchor = AnchorStyles.Top | AnchorStyles.Right, BackColor = Color.White };
         hero.Controls.Add(art); hero.Resize += delegate { art.Location = new Point(hero.Width - 186, 28); };
 
@@ -86,14 +91,14 @@ internal sealed partial class Launcher
         endpoint.TextAlign = ContentAlignment.TopRight; endpoint.Anchor = AnchorStyles.Right | AnchorStyles.Top;
         log.Multiline = true; log.ReadOnly = true; log.BorderStyle = BorderStyle.None; log.ScrollBars = RichTextBoxScrollBars.Vertical;
         log.Font = new Font("Consolas", 9); log.BackColor = terminal.Fill; log.ForeColor = Color.FromArgb(148, 163, 184);
-        log.Text = "서버가 대기 중입니다. 시작하면 실행 기록이 여기에 표시됩니다.\r\n이 창을 닫으면 실행한 서버도 함께 종료됩니다."; log.AccessibleName = "서버 실행 로그";
+        log.Text = "서버가 대기 중입니다. 시작하면 실행 기록이 여기에 표시됩니다.\r\n백그라운드 실행이 켜져 있으면 창을 닫아도 서버가 유지됩니다. 완전 종료는 트레이 메뉴를 사용하세요."; log.AccessibleName = "서버 실행 로그";
         log.SetBounds(18, 45, 600, 100); log.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom; terminal.Controls.Add(log);
         terminal.Resize += delegate { endpoint.Left = terminal.Width - 190; log.Size = new Size(Math.Max(100, terminal.Width - 36), Math.Max(30, terminal.Height - 60)); };
         // These controls are positioned from their final card bounds. Initial
         // WinForms anchor distances are based on the pre-layout default size.
         foreach (Control control in new Control[] { badge, art, browse, location, endpoint, log }) control.Anchor = AnchorStyles.Left | AnchorStyles.Top;
         Shown += delegate {
-            content.Size = new Size(viewport.ClientSize.Width, Math.Max(760, viewport.ClientSize.Height));
+            content.Size = new Size(viewport.ClientSize.Width, Math.Max(852, viewport.ClientSize.Height));
             content.PerformLayout();
             loginButton.Left = loginCard.Width - 153;
             loginSummary.Width = Math.Max(100, loginCard.Width - 188);

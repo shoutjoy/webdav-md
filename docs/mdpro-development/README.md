@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-LAUNCHER-SYSTEM-TRAY: [실행 앱 시스템 트레이 백그라운드 옵션](changes/2026-12-07-launcher-system-tray.md) — 기본 켜짐·상태 저장·X 숨김/서버 유지·복원/완전 종료·중복 실행 복원. 두 EXE/12자동/실제 Vite smoke 통과. 실바탕화면 클릭은 도구 시간 초과로 미검증. Viewer 비교·미이식/Tauri 미실행.
+
 - MDPRO-20261207-MERMAID-EDIT-PERFORMANCE: [Mermaid 편집 성능](changes/2026-12-07-mermaid-edit-performance.md) — observer 내부 mutation 반복 차단·ME 최신 요청 병합, 62자동/Chrome 전후 무입력 후처리14→0·100요청2회·100입력1회·스타일/신규도표·웹 빌드 통과. Viewer 읽기 비교·미이식, Tauri/운영 배포 미실행.
 
 - MDPRO-20261207-LOCAL-LOGIN-STORE: [로컬 앱 접속 정보 저장·자동 사용](changes/2026-12-07-local-login-store.md) — Windows DPAPI 설정 창·개발 전용 동일 origin bridge·기존 세션 보존. 9자동/5가짜 NAS Chrome/실제 native 암호화·설정 화면/웹 빌드 통과. 실제 사용자 정보·NAS 자동 접속·Viewer/Tauri 미실행.

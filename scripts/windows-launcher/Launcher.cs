@@ -32,7 +32,7 @@ internal static class Program
             if (args.Length > 0 && args[0] == "--smoke-server") return Launcher.Smoke();
             bool created;
             using (Mutex mutex = new Mutex(true, "Local\\WebDAV.MDpro.DevLauncher", out created)) {
-                if (!created) { MessageBox.Show("실행 앱이 이미 열려 있습니다. 작업 표시줄에서 확인하세요.", AppName); return 0; }
+                if (!created) { Launcher.ActivateExisting(args.Length > 0 && args[0] == "--start"); return 0; }
                 Application.Run(new Launcher(args.Length > 0 && args[0] == "--start"));
             }
             return 0;
@@ -67,15 +67,16 @@ internal sealed partial class Launcher : Form
         return adjacent;
     }
     static bool ValidRoot(string path) { return File.Exists(Path.Combine(path, "package.json")) && File.Exists(Path.Combine(path, "start-dev.bat")); }
-    public Launcher(bool autoStart)
+    public Launcher(bool autoStart) : this(autoStart, Path.Combine(Path.GetDirectoryName(Config), "background-enabled.txt")) { }
+    internal Launcher(bool autoStart, string backgroundSettings)
     {
         root = FindRoot();
+        backgroundConfig = backgroundSettings;
         BuildDesign();
+        InitializeTray();
         Activated += delegate { UpdateLoginSummary(); };
         timer.Interval = 700; timer.Tick += Poll;
-        FormClosing += delegate(object sender, FormClosingEventArgs e) {
-            try { StopServer(); } catch (Exception ex) { e.Cancel = true; MessageBox.Show(this, "서버 종료 실패: " + ex.Message, Text); }
-        };
+        FormClosing += HandleClosing;
         Shown += delegate { if (autoStart) Safe(StartServer); };
     }
     void Safe(Action action) { try { action(); } catch (Exception ex) { Note("오류: " + ex.Message); } }
