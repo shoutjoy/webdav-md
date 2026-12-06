@@ -39,3 +39,10 @@ artifacts/mermaid-scoped-*
 
 # Local task staging files
 /.tmp/
+
+# Local launcher verification outputs and private screenshots
+/dist_exe/*-test.txt
+/dist_exe/diagnostic-error.txt
+/dist_exe/preview.png
+/dist_exe/*.dpapi
+/dist_exe/*.dpapi.*.tmp

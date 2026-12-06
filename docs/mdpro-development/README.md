@@ -1,5 +1,9 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-LOCAL-LOGIN-STORE: [로컬 앱 접속 정보 저장·자동 사용](changes/2026-12-07-local-login-store.md) — Windows DPAPI 설정 창·개발 전용 동일 origin bridge·기존 세션 보존. 9자동/5가짜 NAS Chrome/실제 native 암호화·설정 화면/웹 빌드 통과. 실제 사용자 정보·NAS 자동 접속·Viewer/Tauri 미실행.
+
+- MDPRO-20261207-WINDOWS-DEV-LAUNCHER: [WebDAV 메인 실행 BAT·EXE 앱](changes/2026-12-07-windows-dev-launcher.md) — 루트 WebDAV 메인 진입 수정·WebDAV-Launcher.exe/이전 EXE 호환·dist_exe 실행 앱·WebDAV 팔레트/사이드바/카드 재디자인·시작 메뉴/우클릭 등록·해제·작업 표시줄 수동 고정 안내. 실제 서버 HTTP·소유 프로세스 종료·등록 검사·화면 확인 통과. Viewer 미이식/Tauri 미실행.
+
 - MDPRO-20261207-SITES-AURAPASTE-V439: [Sites AuraPasteV439 기본 등록](changes/2026-12-07-sites-aurapaste-v439.md) — 신규/저장 목록 병합·중복 방지·기존 항목 보존·2계약/VM/웹 빌드 통과. 실제 클릭 미검증, Viewer 비교·미이식/Tauri 미실행.
 
 - MDPRO-20261207-DOCUMENT-SCROLLBAR: [문서 스크롤바 드래그](changes/2026-12-07-document-scrollbar-drag.md) — pointer capture·보기/편집/A4·좁은 화면 하단 메뉴 회피, Chrome 6화면·짧은 문서·웹 빌드 통과. Viewer 읽기 비교·미이식, Tauri/배포 미실행.

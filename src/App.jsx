@@ -20,6 +20,7 @@ import { getRefreshPaths, mergeDirectoryAdditions } from './webdavRefresh.js';
 import { createDirectoryVerified, deleteRemoteItemVerified, moveRemoteItemVerified, saveFileVerified } from './webdavMoveEngine.js';
 import { isDmergeFileName, readDmergeArchive } from './dmergeArchive.js';
 import { clearLoginSession, readLoginSession, writeLoginSession } from './loginSession.js';
+import { readLocalLogin, saveLocalLogin } from './localLogin.js';
 import ShareDialog from './components/ShareDialog.jsx';
 import { createNasShare } from './nasShareClient.js';
 import { internalDocumentUrl, snapshotShareUrl, readShareResponse, parseInternalDocumentLink } from './documentLinks.js';
@@ -334,6 +335,8 @@ export default function App() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [saveLoginInfo, setSaveLoginInfo] = useState(false);
+  const [localLoginAvailable, setLocalLoginAvailable] = useState(false);
+  const [localLoginNotice, setLocalLoginNotice] = useState('');
 
   const [isConnected, setIsConnected] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -783,6 +786,10 @@ export default function App() {
           localStorage.setItem(SAVED_LOGIN_KEY, JSON.stringify({ url: baseUrl, username: nextUsername }));
         } else if (rememberLogin === false) {
           localStorage.removeItem(SAVED_LOGIN_KEY);
+        }
+        if (localLoginAvailable && rememberLogin !== null) {
+          try { await saveLocalLogin(rememberLogin ? { url: baseUrl, username: nextUsername, password: nextPassword } : null); }
+          catch (storageError) { setError(storageError.message); }
         }
         updateHistoryPath('/', true);
         recentKeyRef.current = recentWorkKey(baseUrl, nextUsername);
@@ -2032,32 +2039,56 @@ export default function App() {
   };
 
   useEffect(() => {
-    let savedLogin = null;
-    try {
-      savedLogin = JSON.parse(localStorage.getItem(SAVED_LOGIN_KEY) || 'null');
-    } catch {
-      localStorage.removeItem(SAVED_LOGIN_KEY);
-    }
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
+    const restore = async () => {
+      try {
+        const local = await readLocalLogin({ signal: controller.signal });
+        if (cancelled) return;
+        setLocalLoginAvailable(local.available === true);
+        if (local.available) setLocalLoginNotice('저장을 선택하면 비밀번호까지 로컬 실행 앱에 암호화하여 보관합니다.');
+        if (local.credentials) {
+          const saved = local.credentials;
+          setUrl(saved.url); setUsername(saved.username); setPassword(saved.password); setSaveLoginInfo(true);
+          setLocalLoginNotice(saved.autoConnect !== false ? '로컬 앱에 저장된 접속 정보를 사용합니다.' : '로컬 앱의 저장 정보를 불러왔습니다. 접속하기를 눌러 주세요.');
+          if (saved.autoConnect !== false) connectWithCredentials({ nextUrl: saved.url, nextUsername: saved.username, nextPassword: saved.password });
+          return;
+        }
+      } catch (restoreError) {
+        if (cancelled) return;
+        setLocalLoginNotice(restoreError.name === 'AbortError' ? '로컬 저장소 응답이 늦어 수동 접속으로 전환했습니다.' : restoreError.message);
+      } finally { window.clearTimeout(timeout); }
+      if (cancelled) return;
+      let savedLogin = null;
+      try {
+        savedLogin = JSON.parse(localStorage.getItem(SAVED_LOGIN_KEY) || 'null');
+      } catch {
+        localStorage.removeItem(SAVED_LOGIN_KEY);
+      }
 
-    const activeSession = readLoginSession(sessionStorage);
-    if (activeSession) {
-      setUrl(activeSession.url);
-      setUsername(activeSession.username);
-      setPassword(activeSession.password);
-      setSaveLoginInfo(Boolean(savedLogin?.url || savedLogin?.username));
-      connectWithCredentials({
-        nextUrl: activeSession.url,
-        nextUsername: activeSession.username,
-        nextPassword: activeSession.password,
-      });
-      return;
-    }
+      const activeSession = readLoginSession(sessionStorage);
+      if (activeSession) {
+        setUrl(activeSession.url);
+        setUsername(activeSession.username);
+        setPassword(activeSession.password);
+        setSaveLoginInfo(Boolean(savedLogin?.url || savedLogin?.username));
+        connectWithCredentials({
+          nextUrl: activeSession.url,
+          nextUsername: activeSession.username,
+          nextPassword: activeSession.password,
+        });
+        return;
+      }
 
-    if (savedLogin?.url || savedLogin?.username) {
-      setUrl(savedLogin.url || 'https://webdav.freemath.synology.me');
-      setUsername(savedLogin.username || '');
-      setSaveLoginInfo(true);
-    }
+      if (savedLogin?.url || savedLogin?.username) {
+        setUrl(savedLogin.url || 'https://webdav.freemath.synology.me');
+        setUsername(savedLogin.username || '');
+        setSaveLoginInfo(true);
+      }
+    };
+    restore();
+    return () => { cancelled = true; controller.abort(); window.clearTimeout(timeout); };
     // 저장된 세션의 자동 접속은 앱이 처음 열릴 때 한 번만 수행한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2254,6 +2285,8 @@ export default function App() {
         username={username}
         password={password}
         saveLoginInfo={saveLoginInfo}
+        localLoginAvailable={localLoginAvailable}
+        localLoginNotice={localLoginNotice}
         loading={loading}
         error={error}
         onUrlChange={setUrl}

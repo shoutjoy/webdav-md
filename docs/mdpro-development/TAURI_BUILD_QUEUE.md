@@ -1,5 +1,9 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-LOCAL-LOGIN-STORE: [로컬 앱 접속 정보 저장](changes/2026-12-07-local-login-store.md) — 원본 Windows 실행 앱/React/Vite 연동 완료. Viewer는 별도 Rust/native 저장 구조 확인 후 적응 필요. 웹 이식/대상 웹 검증/frontend/native Tauri 빌드/설치 검증 미실행. 이번 빌드는 WebDAV 런처 EXE와 웹 빌드에 한정.
+
+- MDPRO-20261207-WINDOWS-DEV-LAUNCHER: [Windows 개발 서버 실행 앱](changes/2026-12-07-windows-dev-launcher.md) — WebDAV 전체 메인(/) 실행으로 정정·별도 WinForms EXE 빌드/실제 로그인 진입 확인 완료. Viewer 루트 dev 명령 없음/Tauri 구조 별도. Viewer 웹 이식·frontend 준비·native 빌드·설치 검증은 해당 없음·미실행. 작업 표시줄 실제 고정은 사용자 선택 대기.
+
 - MDPRO-20261207-SITES-AURAPASTE-V439: [Sites AuraPasteV439 기본 등록](changes/2026-12-07-sites-aurapaste-v439.md) — WebDAV 기본 목록·로더 쿼리 변경/검증 완료. Viewer visible·별도 마이그레이션 보존 후 이식 필요. 웹 이식/대상 웹 검증/frontend 준비/native 빌드/설치 검증 대기, 이번 빌드·배포 미실행.
 
 - MDPRO-20261207-DOCUMENT-SCROLLBAR: [문서 스크롤바 드래그](changes/2026-12-07-document-scrollbar-drag.md) — WebDAV 신규 CSS/JS·index/PWA 캐시 연결. Viewer 별도 A4 스크롤러 대응 필요. 웹 이식/대상 웹 검증/frontend 준비/native 빌드/설치 검증 대기, 이번 요청에서 빌드·배포 미실행.
