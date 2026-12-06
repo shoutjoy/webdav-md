@@ -9538,6 +9538,22 @@ function bindMermaidQuickMenuDismiss() {
 // of their own caret, scrolling, autosave, and preview updates.
 // Explicit Mermaid commands share WebDAV's editor/CM6 and snapshot undo paths.
 window.MermaidAppearanceEditor = {
+    persist: async function () {
+        if (window.__webdavHostDocument) {
+            if (typeof window.persistMermaidStylesToWebDav !== 'function') throw Error('WebDAV 저장 모듈을 새로고침하세요.');
+            return await window.persistMermaidStylesToWebDav();
+        }
+        if (currentLocalFileRef) {
+            if (!await saveCurrentLocalFile()) throw Error('로컬 문서 저장이 취소되었거나 실패했습니다.');
+            return { saved: true, storage: '로컬 파일' };
+        }
+        if (currentDocumentRef) {
+            performAutoSave({ force: true });
+            if (!await storageAutoSavePromise) throw Error('현재 저장소에 문서를 저장하지 못했습니다.');
+            return { saved: true, storage: getActiveStorageMode() };
+        }
+        return { saved: false };
+    },
     read: function () {
         if (!editorTextarea) throw new Error('편집 문서가 없습니다.');
         syncCurrentMarkdownFromEditor();

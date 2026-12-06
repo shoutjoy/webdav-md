@@ -1305,8 +1305,8 @@
                 applyButton.disabled = true;
                 try {
                     if (!global.MermaidAppearanceSource) throw new Error('코드 적용 모듈이 준비되지 않았습니다. 새로고침하세요.');
-                    await global.MermaidAppearanceSource.apply(wrapper);
-                    applyResult('코드에 적용되었습니다. 이전 코드는 변경 기록에 저장했습니다.');
+                    const applied = await global.MermaidAppearanceSource.apply(wrapper);
+                    applyResult(applied?.persistence?.saved ? '코드에 적용되었습니다. 문서 저장도 완료했습니다.' : '코드에 적용되었습니다. 다른 곳에서 열려면 문서를 저장하거나 MD 파일로 내보내세요.');
                 } catch (error) { status.textContent = '코드 적용 실패: ' + error.message; applyResult(status.textContent, true); }
                 finally { applyButton.disabled = false; }
             }, 'trt-mermaid-fixed-fit'));
