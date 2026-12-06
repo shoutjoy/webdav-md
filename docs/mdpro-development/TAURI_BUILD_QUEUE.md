@@ -1,8 +1,15 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-JENA-MATH-WINDOW: [Jena Math 텍스트 가져오기·수식창·우측 Dock](changes/2026-12-07-jena-math-window.md) — WebDAV Chrome 분수/행렬/dialog/Escape/분할/전체화면/390px·29검사·웹 빌드 통과. Viewer 가져오기 차이 읽기 비교·미이식, frontend/native/설치·배포 미실행.
+
+
 - MDPRO-20261207-TABLE-BOLD: [표 내부 숫자 볼드 복구](changes/2026-12-07-table-bold.md) — WebDAV 공통 별표 보호 수정·36검사/Chrome main·PV/웹 빌드 통과. Viewer HTML·링크 보호 차이 읽기 비교·미이식, frontend/native/설치·배포 미실행.
 
 - MDPRO-20261207-MERMAID-CODE-VIEW: [Mermaid 코드보기](changes/2026-12-07-mermaid-code-view.md) — 테마 우측 원본 코드 토글·Escape·도표별 독립·Chrome/390px/웹 빌드 통과. Viewer 읽기 비교·미이식, frontend/native/설치·배포 미실행.
+
+- MDPRO-20261207-MERMAID-OFFICIAL-GRAMMAR: [공식 Mermaid 문법 참조·생성 파서 검증](changes/2026-12-07-mermaid-official-grammar-validation.md) — 공식 11.14 문법26종·공통 참조·단1회 진단 교정·실패 미반영, 64자동/Chrome 파이프라인/26예제/웹 빌드 검증. 실제 공급자 품질·Viewer/Tauri/배포 미검증·미실행.
+
+- MDPRO-20261207-XY-LIVE-FEEDBACK: [값 글자 즉시 이동·초기화 버튼·적용 결과 알림](changes/2026-12-07-xy-live-offset-action-feedback.md) — WebDAV Chrome 좌표/입력 포커스/버튼/적용·기록 성공·실패/저장 회귀·26자동·웹 빌드 통과. 점 표시 변경 없음. Viewer 비교·미이식, frontend/native/설치·배포 미실행.
 
 - MDPRO-20261207-JENA-MERMAID-MENTION: [AI Jena @mermaid 공통 스킬](changes/2026-12-07-ai-jena-mermaid-mention.md) — 동일 ME SKILL.md 로드·공통 공급자/이어쓰기 연결, 34자동/Chrome 입력·전송 검증. 실제 공급자 품질·Viewer/Tauri/배포 미검증·미실행.
 

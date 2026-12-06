@@ -1277,7 +1277,7 @@ function polishRenderedMermaidSvg(container = renderDiv) {
 
 async function render() {
   const snapshot = editor.value;
-  const repair = await MermaidAIQuality.repairSyntax(snapshot, source => mermaid.parse(source, { suppressErrors: true }));
+  const repair = await MermaidAIQuality.repairSyntax(snapshot, source => mermaid.parse(preprocessMermaidSourceForRender(source).source, { suppressErrors: true }));
   // A user may keep typing while Mermaid's asynchronous parser is running.
   if (editor.value !== snapshot) return;
   if (repair.changed) {
@@ -2044,8 +2044,8 @@ window.addEventListener('message', async function (event) {
     const context = mermaidCodeRevisionContext;
     try {
       if (!code.trim()) throw new Error('빈 코드가 반환되었습니다.');
-      const repaired = await MermaidAIQuality.repairSyntax(code, value => mermaid.parse(value, { suppressErrors: true }));
-      if (await mermaid.parse(repaired.code, { suppressErrors: true }) === false) throw new Error('Mermaid 구문 검사를 통과하지 못했습니다.');
+      const repaired = await MermaidAIQuality.repairSyntax(code, value => mermaid.parse(preprocessMermaidSourceForRender(value).source, { suppressErrors: true }));
+      if (await mermaid.parse(preprocessMermaidSourceForRender(repaired.code).source, { suppressErrors: true }) === false) throw new Error('Mermaid 구문 검사를 통과하지 못했습니다.');
       if (mermaidImageRequestId || context !== mermaidCodeRevisionContext) return;
       revisionReadyCode = repaired.code;
       revisionSource.value = repaired.code; renderRevisionPreview();

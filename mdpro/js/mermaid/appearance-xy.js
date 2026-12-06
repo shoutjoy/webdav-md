@@ -138,6 +138,19 @@
                 if (type === 'checkbox') input.checked = s[key] ?? fallback; else input.value = s[key] ?? fallback;
                 if (type === 'number') { input.min = ranges[key][0]; input.max = ranges[key][1]; input.step = 'any'; input.style.width = '80px'; }
                 input.onchange = () => { if (type === 'number' && (input.value === '' || !input.checkValidity())) { refresh(); return; } return commit({ [key]: type === 'checkbox' ? input.checked : type === 'number' ? Number(input.value) : input.value }); };
+                if (key === 'x' || key === 'y') input.oninput = () => {
+                    if (input.value === '' || !input.checkValidity()) return;
+                    // Move while typing/spinning, without replacing the focused input.
+                    const config = current(), item = config.series.find(s => s.index === index);
+                    if (item) item[key] = Number(input.value);
+                    else config.series.push({ index, [key]: Number(input.value) });
+                    wrapper.__mdvMermaidAppearance = { ...wrapper.__mdvMermaidAppearance, xy: clean(config) };
+                    apply(wrapper.querySelector('svg'), wrapper.dataset.mermaidOriginalSource, config);
+                };
+                if (key === 'x' || key === 'y') input.onchange = () => {
+                    if (input.value === '' || !input.checkValidity()) { refresh(); return; }
+                    input.oninput();
+                };
                 label.append(input); fields.append(label);
             }
             field('color', entry.kind === 'bar' ? '막대 색' : '선 색', 'color', defaultColor);
@@ -158,7 +171,7 @@
             field('labels', '값 글자 표시', 'checkbox', false); field('textColor', '값 글자색', 'color', '#172033'); field('fontSize', '값 글자 크기', 'number', 14);
             field('position', '값 글자 위치', 'text', entry.kind === 'bar' && data.horizontal ? 'right' : 'above', [['above', '위'], ['below', '아래'], ['center', '가운데'], ['left', '왼쪽'], ['right', '오른쪽']]);
             field('x', '값 글자 가로 이동', 'number', 0); field('y', '값 글자 세로 이동', 'number', 0);
-            const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = '선택 계열 초기화'; reset.className = 'trt-mermaid-btn'; reset.onclick = () => commit(null); fields.append(reset);
+            const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = '선택 계열 초기화'; reset.className = 'trt-mermaid-btn trt-mermaid-xy-reset'; reset.style.cssText = 'width:auto;min-height:36px;padding:8px 14px;justify-self:start;white-space:nowrap;gap:6px'; reset.onclick = () => commit(null); fields.append(reset);
             status.textContent = '미리보기 조절 후 ‘코드에 적용’으로 저장합니다. 원래 데이터는 유지됩니다.';
         }
         select.onchange = refresh; refresh(); return { refresh };

@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
 const file = path.resolve(__dirname, '../mdpro/js/mermaid/mermaid-editor/ai-quality.js');
 const doc = fs.readFileSync(path.resolve(path.dirname(file), 'skills/xy-chart/SKILL.md'), 'utf8');
 function load(fetch) {
-  const root = { document: { currentScript: { src: 'https://app.example/mdpro/js/mermaid/mermaid-editor/ai-quality.js?v=test' } }, fetch };
+  const root = { document: { currentScript: { src: 'https://app.example/mdpro/js/mermaid/mermaid-editor/ai-quality.js?v=test' } }, fetch: async (url, options) => {
+    if (url.includes('/references/')) { const name = new URL(url).pathname.split('/').pop(); return { ok:true, text:async () => fs.readFileSync(path.resolve(path.dirname(file), 'references', name), 'utf8') }; }
+    return fetch(url, options);
+  } };
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), { window: root, URL });
   return root;
 }
@@ -15,7 +18,7 @@ test('generation and revision load the actual skill document once and keep exist
   root.document.currentScript = null;
   const [generation, revision] = await Promise.all([root.MermaidAIQuality.getSystemInstruction(false), root.MermaidAIQuality.getSystemInstruction(true)]);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], 'https://app.example/mdpro/js/mermaid/mermaid-editor/skills/xy-chart/SKILL.md?v=20261207-2');
+  assert.equal(calls[0][0], 'https://app.example/mdpro/js/mermaid/mermaid-editor/skills/xy-chart/SKILL.md?v=20261207-grammar-1');
   assert.equal(calls[0][1].credentials, 'same-origin');
   assert.ok(generation.startsWith(root.MermaidAIQuality.systemInstruction));
   assert.match(revision, /^You edit existing Mermaid code/);

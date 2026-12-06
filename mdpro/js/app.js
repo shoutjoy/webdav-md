@@ -158,7 +158,7 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&mermaidSkill=20261207-1',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&mermaidSkill=20261207-grammar-1',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -11448,7 +11448,9 @@ async function analyzeImageToMermaidForEditor(data, targetWindow) {
             if (!streamEvent || streamEvent.type !== 'message.delta' || !streamEvent.content || !targetWindow || targetWindow.closed) return;
             targetWindow.postMessage({ type: 'mdv-image-to-mermaid-stream', requestId: data.requestId, delta: String(streamEvent.content) }, '*');
         };
-        const result = await window.AIChatBridge.complete({
+        await window.MermaidTRT.loadMermaid();
+        controller.signal.throwIfAborted();
+        const result = await window.MermaidAIQuality.completeWithValidation({
             provider: selected.provider,
             model: selected.model,
             openAICompatibleProvider: selected.openAICompatibleProvider,
@@ -11461,7 +11463,11 @@ async function analyzeImageToMermaidForEditor(data, targetWindow) {
             maxOutputTokens: 4096,
             onStreamEvent: streamReply,
             messages: [{ role: 'user', content: (editing ? 'Modify the Mermaid source according to this instruction: ' + editPrompt + '\n\n[SOURCE_MERMAID]\n' + sourceCode + '\n[/SOURCE_MERMAID]' : (String(data.prompt || '').trim() || '참고 자료를 Mermaid 다이어그램으로 변환해 주세요.')) + (referenceText ? '\n\n참고 텍스트 (변환할 자료):\n' + referenceText : ''), attachments: hasImage ? [{ kind: 'image', name: image.name || 'diagram.png', type: image.type || 'image/png', size: image.size || 0, dataUrl: image.dataUrl }] : [] }],
-            systemInstruction: await window.MermaidAIQuality.getSystemInstruction(editing)
+            systemInstruction: await window.MermaidAIQuality.getSystemInstruction(editing, { source: sourceCode, prompt: editPrompt + '\n' + referenceText })
+        }, {
+            complete: request => window.AIChatBridge.complete(request),
+            parse: code => window.MermaidTRT.validateSource(code),
+            assertActive: () => controller.signal.throwIfAborted()
         });
         controller.signal.throwIfAborted();
         const generatedCode = String(result && result.text || '');

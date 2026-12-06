@@ -38,6 +38,34 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
             else { await input.fill(value); await input.dispatchEvent('change'); }
             await page.waitForFunction(() => !document.querySelector('.trt-mermaid-xy select').disabled);
         }
+        const bic = 'xychart-beta\n title "BIC 값에 따른 잠재 프로파일 수 탐색"\n x-axis "잠재 프로파일 수 (K)" 2 --> 6\n y-axis "BIC 값" 260 --> 330\n line [315.6,288.9,275.4,292.1,310.8]';
+        await show('---\nconfig:\n  xyChart:\n    showDataLabel: true\n---\n' + bic);
+        await set('값 글자 표시', true);
+        assert.equal(await wrapper.locator('[data-mdpro-xy-label]').count(), 5);
+        await set('데이터 점 표시', true); await set('데이터 점 크기', '8');
+        assert.equal(await wrapper.locator('[data-mdpro-xy-point]').count(), 5);
+        const positions = () => wrapper.locator('[data-mdpro-xy-label]').evaluateAll(es => es.map(e => [+e.getAttribute('x'), +e.getAttribute('y')]));
+        const beforeMove = await positions();
+        // Input must preview before blur/change, and keep focus for continued typing.
+        await panel.getByLabel('값 글자 가로 이동', { exact: true }).fill('6');
+        await panel.getByLabel('값 글자 세로 이동', { exact: true }).fill('17');
+        assert.deepEqual(await positions(), beforeMove.map(([x,y]) => [x+6,y+17]));
+        assert.equal(await panel.getByLabel('값 글자 세로 이동', { exact: true }).evaluate(e => e === document.activeElement), true);
+        await set('값 글자 가로 이동', '-12'); await set('값 글자 세로 이동', '-9');
+        assert.deepEqual(await positions(), beforeMove.map(([x,y]) => [x-12,y-9]));
+        await panel.getByRole('button', {name:'선택 계열 초기화', exact:true}).evaluate(e => {
+            const r = e.getBoundingClientRect(); if (r.width < 120 || r.height > 50) throw Error('Reset button wraps vertically');
+        });
+        await wrapper.locator('.trt-mermaid-canvas').screenshot({path:path.join(output, 'bic-fixed.png')});
+        const appearance = page.locator('.trt-mermaid-appearance-panel').filter({has: panel});
+        await appearance.getByRole('button', {name:'변경 기록',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('저장된 변경 기록이 없습니다'));
+        await appearance.getByRole('button', {name:'변경 기록',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('닫았습니다'));
+        await page.evaluate(() => { window.testRealApply = MermaidAppearanceSource.apply; MermaidAppearanceSource.apply = async () => {throw Error('검증용 적용 실패');}; });
+        await appearance.getByRole('button', {name:'코드에 적용',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('코드 적용 실패: 검증용 적용 실패'));
+        await page.evaluate(() => { MermaidAppearanceSource.apply = window.testRealApply; });
         await show(mixed);
         assert.equal(await panel.evaluate(e => e.previousElementSibling.querySelector('legend').textContent), '도형');
         await set('막대 색', '#2266aa'); await set('막대 테두리 색', '#aa2233'); await set('막대 테두리 두께', '3');
@@ -65,7 +93,9 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         const svgText = decodeURIComponent(exported.svg.slice(exported.svg.indexOf(',') + 1));
         assert.match(svgText, /data-mdpro-xy-point/); assert.match(svgText, /data-mdpro-xy-label/);
         fs.writeFileSync(path.join(output, 'mixed.svg'), svgText); fs.writeFileSync(path.join(output, 'mixed.png'), Buffer.from(exported.png.split(',')[1], 'base64'));
-        const saved = await wrapper.evaluate(async w => { await MermaidAppearanceSource.apply(w); return editorTextarea.value; });
+        await page.locator('.trt-mermaid-appearance-panel').filter({has: panel}).getByRole('button', {name:'코드에 적용',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('코드에 적용되었습니다'));
+        const saved = await page.evaluate(() => editorTextarea.value);
         assert.match(saved, /"xy"/); assert.match(saved, /bar "Bars" \[-4,0,7\]/);
         // Preview-style containers use the same renderer and must restore saved styles.
         await page.evaluate(async saved => {
@@ -80,6 +110,9 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         await page.waitForFunction(() => document.querySelectorAll('#viewer [data-mdpro-xy-point]').length === 3);
         assert.equal(await wrapper.locator('.bar-plot-0 rect').nth(1).evaluate(e => getComputedStyle(e).fill), 'rgb(0, 204, 68)');
         await wrapper.getByRole('button', { name: '도표 스타일 조절', exact: true }).click();
+        await page.locator('.trt-mermaid-appearance-panel').filter({has: panel}).getByRole('button', {name:'변경 기록',exact:true}).click();
+        await page.waitForFunction(() => /변경 기록 \d+건/.test(document.querySelector('#mdpro-mermaid-action-notice')?.textContent));
+        await page.screenshot({path:path.join(output, 'action-feedback.png')});
         await set('꾸밀 그래프 계열', '1'); await set('데이터 점 표시', false);
         assert.equal(await wrapper.locator('[data-mdpro-xy-point]').count(), 0);
         await panel.getByRole('button', { name: '선택 계열 초기화', exact: true }).click();
@@ -88,6 +121,7 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         assert.equal(await wrapper.locator('.bar-plot-0 rect').nth(1).evaluate(e => getComputedStyle(e).fill), 'rgb(0, 204, 68)');
         await page.setViewportSize({ width: 390, height: 844 }); await panel.scrollIntoViewIfNeeded();
         assert.ok(await panel.getByLabel('선 형태', {exact:true}).isVisible());
+        assert.equal(await panel.getByRole('button',{name:'선택 계열 초기화',exact:true}).evaluate(e => getComputedStyle(e).whiteSpace), 'nowrap');
         await page.screenshot({ path: path.join(output, 'mobile.png') });
         await page.setViewportSize({ width: 1500, height: 1050 });
         await show(mixed.replace('xychart-beta', 'xychart-beta horizontal'));
@@ -101,6 +135,8 @@ const code = 'xychart-beta\n title "Monthly Revenue"\n x-axis [Jan, Feb, Mar, Ap
         assert.equal(await wrapper.locator('.line-plot-1 circle').count(), 3);
         await set('선 색', '#cc2255'); await set('선 두께', '3'); await set('선 형태', 'dashed'); await set('데이터 점 표시', true); await set('값 글자 표시', true);
         await wrapper.locator('.trt-mermaid-canvas').screenshot({ path: path.join(output, 'profile.png') });
+        await page.locator('.trt-mermaid-appearance-panel').filter({has: panel}).getByRole('button',{name:'초기화',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('#mdpro-mermaid-action-notice')?.textContent.includes('도표 스타일을 초기화했습니다'));
         await show('flowchart LR\n A --> B'); assert.equal(await panel.count(), 0);
         console.log('PASS: panel order, series/bar colors, borders, line patterns/points, value text/positions, independence, SVG/PNG, save/reload, reset, horizontal, mobile, flowchart');
     } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
