@@ -35,7 +35,7 @@
     <script src="./js/md_notebooklm_equals_hr.js" charset="utf-8"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="./css/style.css?headingSpacing=20261207-1&amp;tableCsv=20261207-1&amp;editorShiftMode=20261125-3&amp;tablePromptFold=20261113-2&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;coverFold=20260908-input-fields-2&amp;v=20260908-purple-menu-hover-1&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;docxTableContrast=20260817-1&amp;tidyUi=20260811-1&amp;inline2refCss=20260822-2&amp;indbUi=20260812-3&amp;mermaidDisplay=20260810-1&amp;mermaidResize=20260810-1&amp;comment=20260810-3&amp;textStyle=20261023-modeless-selection-1&amp;sidebarControls=20260812-4&amp;miniToc=20260815-responsive-1&amp;crossrefResults=20260812-1&amp;mainHeaderBackground=20260815-1&amp;lightChrome=20260823-6&amp;verticalEditToolbar=20260823-5&amp;aiHeaderButtons=20260823-1&amp;featureKeyStyle=20260823-1&amp;documentTheme=20261022-document-only-2&amp;formatGutter=20260828-1&amp;miniPvResize=20260911-free-vertical-2&amp;img2MathCss=20261021-jena-table-preview-2&amp;editorShiftSize=20260909-7&amp;editorWheelContain=20260909-1&amp;mermaidEditorResize=20260911-1&amp;codeCopy=20260920-2&amp;printPdf=20261020-math-fit-1&amp;nonprinting=20260925-3&amp;featureToolNames=20261006-1&amp;lemonadeColor=20261019-1&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1&amp;panelMoveSettings=20261130-1" charset="utf-8">
+    <link rel="stylesheet" href="./css/style.css?jenaMathWindow=20261207-1&amp;headingSpacing=20261207-1&amp;tableCsv=20261207-1&amp;editorShiftMode=20261125-3&amp;tablePromptFold=20261113-2&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;coverFold=20260908-input-fields-2&amp;v=20260908-purple-menu-hover-1&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;docxTableContrast=20260817-1&amp;tidyUi=20260811-1&amp;inline2refCss=20260822-2&amp;indbUi=20260812-3&amp;mermaidDisplay=20260810-1&amp;mermaidResize=20260810-1&amp;comment=20260810-3&amp;textStyle=20261023-modeless-selection-1&amp;sidebarControls=20260812-4&amp;miniToc=20260815-responsive-1&amp;crossrefResults=20260812-1&amp;mainHeaderBackground=20260815-1&amp;lightChrome=20260823-6&amp;verticalEditToolbar=20260823-5&amp;aiHeaderButtons=20260823-1&amp;featureKeyStyle=20260823-1&amp;documentTheme=20261022-document-only-2&amp;formatGutter=20260828-1&amp;miniPvResize=20260911-free-vertical-2&amp;img2MathCss=20261021-jena-table-preview-2&amp;editorShiftSize=20260909-7&amp;editorWheelContain=20260909-1&amp;mermaidEditorResize=20260911-1&amp;codeCopy=20260920-2&amp;printPdf=20261020-math-fit-1&amp;nonprinting=20260925-3&amp;featureToolNames=20261006-1&amp;lemonadeColor=20261019-1&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1&amp;panelMoveSettings=20261130-1" charset="utf-8">
     <link rel="stylesheet" href="./MobileUI/mobile-ui.css?v=20261125-editor-shift-modes-2" charset="utf-8">
     <link rel="stylesheet" href="./js/inDB/inDB.css?v=20260823-ai-audit-3" charset="utf-8">
     <link rel="stylesheet" href="./sidebar_left/sidebar-resize.css?v=20260812-1" charset="utf-8">
@@ -1560,7 +1560,11 @@
                         <p id="img2math-description">이미지나 텍스트로 작성된 수식을 AI Jena가 LaTeX로 변환합니다.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeImg2MathPopup()" class="img2math-close" aria-label="Jena Math 닫기">닫기</button>
+                <div class="img2math-window-actions">
+                    <button id="img2math-fullscreen" type="button" class="img2math-close" aria-pressed="false">전체화면</button>
+                    <button id="img2math-dock" type="button" class="img2math-close" aria-pressed="false">Dock</button>
+                    <button type="button" onclick="closeImg2MathPopup()" class="img2math-close" aria-label="Jena Math 닫기">닫기</button>
+                </div>
             </header>
             <div class="img2math-body">
                 <section class="img2math-card img2math-image-card">
@@ -1615,9 +1619,10 @@
                     <section class="img2math-card img2math-result-card">
                         <div class="img2math-result-heading">
                             <label for="img2math-result"><span class="img2math-step">3</span>인식된 LaTeX <small>직접 수정 가능</small></label>
+                            <button id="img2math-import-result" type="button" class="img2math-close">선택 텍스트 가져오기</button>
                         </div>
                         <textarea id="img2math-result" rows="4" spellcheck="false" placeholder="인식된 LaTeX 수식이 여기에 표시됩니다."></textarea>
-                        <div class="img2math-preview-heading"><span class="img2math-step">4</span>수식 미리보기</div>
+                        <button id="img2math-preview-open" type="button" class="img2math-preview-heading" aria-haspopup="dialog"><span class="img2math-step">4</span>수식 미리보기 · 수식창 열기</button>
                         <div id="img2math-render">인식된 수식이 여기에 렌더링됩니다.</div>
                         <div class="img2math-insert-actions">
                             <button id="img2math-insert" type="button" class="img2math-insert">문서 커서 위치에 삽입</button>
@@ -1636,6 +1641,11 @@
             <div class="img2math-resize-handle is-nw" data-img2math-resize="nw" aria-hidden="true"></div>
         </div>
     </div>
+
+    <dialog id="img2math-preview-dialog" aria-labelledby="img2math-preview-title">
+        <header><strong id="img2math-preview-title">수식 미리보기</strong><button id="img2math-preview-close" type="button" class="img2math-close">닫기</button></header>
+        <div id="img2math-preview-content"></div>
+    </dialog>
 
     <div id="jena-table-popup" class="img2math-modal hidden no-print"
         role="dialog" aria-modal="false" aria-labelledby="jena-table-title" aria-describedby="jena-table-description">

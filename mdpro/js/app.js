@@ -14111,9 +14111,65 @@ function insertImg2MathResult() {
     showToast('인식한 수식을 문서에 삽입했습니다.');
 }
 
+// Keep floating geometry while switching between document split and fullscreen.
+let img2MathWindowMode = 'floating';
+function setImg2MathWindowMode(mode) {
+    const popup = document.getElementById('img2math-popup');
+    img2MathWindowMode = mode;
+    popup.dataset.windowMode = mode;
+    document.body.classList.toggle('img2math-docked', mode === 'dock' && !popup.classList.contains('hidden'));
+    const dock = document.getElementById('img2math-dock');
+    const fullscreen = document.getElementById('img2math-fullscreen');
+    dock.setAttribute('aria-pressed', String(mode === 'dock'));
+    dock.textContent = mode === 'dock' ? 'Dock 해제' : 'Dock';
+    fullscreen.setAttribute('aria-pressed', String(mode === 'fullscreen'));
+    fullscreen.textContent = mode === 'fullscreen' ? '전체화면 해제' : '전체화면';
+    updateImg2MathDockBounds();
+    if (mode === 'floating') constrainImg2MathFloatingWindow(false);
+    window.dispatchEvent(new Event('resize'));
+}
+function updateImg2MathDockBounds() {
+    if (img2MathWindowMode !== 'dock') return;
+    const rect = document.getElementById('drop-zone')?.getBoundingClientRect();
+    if (!rect) return;
+    const popup = document.getElementById('img2math-popup');
+    popup.style.setProperty('--math-dock-top', rect.top + 'px');
+    popup.style.setProperty('--math-dock-bottom', Math.max(0, window.innerHeight - rect.bottom) + 'px');
+}
+function openImg2MathPreviewWindow() {
+    const dialog = document.getElementById('img2math-preview-dialog');
+    const target = document.getElementById('img2math-render');
+    if (dialog.open) return;
+    target.__previewHome = { parent: target.parentNode, next: target.nextSibling };
+    document.getElementById('img2math-preview-content').appendChild(target);
+    dialog.showModal();
+    renderImg2MathPreview();
+}
+function restoreImg2MathPreview() {
+    const target = document.getElementById('img2math-render');
+    const home = target.__previewHome;
+    if (home) home.parent.insertBefore(target, home.next);
+    target.__previewHome = null;
+    document.getElementById('img2math-preview-open')?.focus();
+}
+function importSelectedLatexIntoImg2Math() {
+    const selected = getImg2MathSelectedDocumentText();
+    const status = document.getElementById('img2math-status');
+    if (!selected) {
+        if (status) status.textContent = '배경 문서에서 가져올 텍스트를 먼저 선택해 주세요.';
+        return;
+    }
+    img2MathLastDocumentSelection = selected;
+    const result = document.getElementById('img2math-result');
+    result.value = selected;
+    result.focus();
+    renderImg2MathPreview();
+    if (status) status.textContent = '선택한 텍스트를 인식된 LaTeX 입력창으로 가져왔습니다.';
+}
+
 function constrainImg2MathFloatingWindow(initialize) {
     const dialog = document.querySelector('#img2math-popup .img2math-dialog');
-    if (!dialog || dialog.offsetParent === null) return;
+    if (!dialog || dialog.offsetParent === null || img2MathWindowMode !== 'floating') return;
     const viewportWidth = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
     const viewportHeight = Math.max(360, window.innerHeight || document.documentElement.clientHeight || 720);
     const gap = viewportWidth <= 520 ? 6 : 12;
@@ -14186,7 +14242,7 @@ function bindImg2MathFloatingWindow() {
     };
 
     header.addEventListener('pointerdown', function (event) {
-        if (event.button !== 0 || event.target.closest('button, select, input, textarea, a')) return;
+        if (img2MathWindowMode !== 'floating' || event.button !== 0 || event.target.closest('button, select, input, textarea, a')) return;
         const rect = dialog.getBoundingClientRect();
         action = { type: 'move', startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
         document.body.classList.add('img2math-window-moving');
@@ -14194,7 +14250,7 @@ function bindImg2MathFloatingWindow() {
     });
     dialog.querySelectorAll('[data-img2math-resize]').forEach(function (handle) {
         handle.addEventListener('pointerdown', function (event) {
-            if (event.button !== 0) return;
+            if (img2MathWindowMode !== 'floating' || event.button !== 0) return;
             const rect = dialog.getBoundingClientRect();
             action = { type: 'resize', direction: handle.dataset.img2mathResize || 'se', startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
             document.body.classList.add('img2math-window-moving');
@@ -14217,6 +14273,15 @@ function bindImg2MathPopup() {
     if (!wrap || !drop || !file || !result) return;
     img2MathBound = true;
     bindImg2MathFloatingWindow();
+    document.getElementById('img2math-import-result').onclick = importSelectedLatexIntoImg2Math;
+    document.getElementById('img2math-preview-open').onclick = openImg2MathPreviewWindow;
+    const previewDialog = document.getElementById('img2math-preview-dialog');
+    document.getElementById('img2math-preview-close').onclick = function () { previewDialog.close(); };
+    previewDialog.addEventListener('close', restoreImg2MathPreview);
+    document.getElementById('img2math-dock').onclick = function () { setImg2MathWindowMode(img2MathWindowMode === 'dock' ? 'floating' : 'dock'); };
+    document.getElementById('img2math-fullscreen').onclick = function () { setImg2MathWindowMode(img2MathWindowMode === 'fullscreen' ? 'floating' : 'fullscreen'); };
+    window.addEventListener('resize', updateImg2MathDockBounds);
+    new ResizeObserver(updateImg2MathDockBounds).observe(document.getElementById('drop-zone'));
     document.getElementById('img2math-select').onclick = function (event) { event.stopPropagation(); file.click(); };
     document.getElementById('img2math-paste').onclick = function (event) { event.stopPropagation(); pasteImg2MathImage(); };
     document.getElementById('img2math-clear').onclick = function (event) { event.stopPropagation(); clearImg2MathImage(); };
@@ -14232,7 +14297,7 @@ function bindImg2MathPopup() {
     wrap.addEventListener('paste', function (event) { const image = Array.from(event.clipboardData && event.clipboardData.files || []).find(function (item) { return item.type.startsWith('image/'); }); if (image) { event.preventDefault(); setImg2MathImage(image); } });
     wrap.addEventListener('mousedown', function (event) { if (event.target === wrap) closeImg2MathPopup(); });
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !wrap.classList.contains('hidden')) closeImg2MathPopup();
+        if (event.key === 'Escape' && !wrap.classList.contains('hidden') && !previewDialog.open) closeImg2MathPopup();
     });
     document.addEventListener('selectionchange', captureImg2MathDocumentSelection);
     document.addEventListener('mouseup', function () { window.setTimeout(captureImg2MathDocumentSelection, 0); });
@@ -14248,6 +14313,7 @@ function openImg2MathPopup() {
     if (initialSelection) img2MathLastDocumentSelection = initialSelection;
     document.getElementById('math-quick-panel')?.classList.add('hidden');
     document.getElementById('img2math-popup')?.classList.remove('hidden');
+    setImg2MathWindowMode(img2MathWindowMode);
     constrainImg2MathFloatingWindow(!img2MathFloatingPositioned);
     updateImg2MathAiModelStatus();
     populateImg2MathModelSelect();
@@ -14255,6 +14321,8 @@ function openImg2MathPopup() {
 }
 
 function closeImg2MathPopup() {
+    document.getElementById('img2math-preview-dialog')?.close();
+    document.body.classList.remove('img2math-docked');
     window.JenaToolRuntime?.cancel('img2math');
     document.getElementById('img2math-popup')?.classList.add('hidden');
 }
