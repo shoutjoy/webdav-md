@@ -36,6 +36,8 @@
 
 ## 대기 기능
 
+- MDPRO-20261207-JENA-VIEW-STREAM: [AI Jena 보기 모드 실시간 문서 쓰기](changes/2026-12-07-jena-view-streaming.md) — WebDAV 55검사/Chrome 모의 스트림/웹 빌드 통과. Viewer 문서 스트림 브리지 선행 구현 필요, 웹 이식/frontend 준비/native 빌드/설치 검증 모두 대기. 이번 빌드 요청 없음.
+
 - MDPRO-20261126-R-MEMBER-MATH: [R 코드 수식 오인 방지](changes/2026-11-26-r-member-math.md) — WebDAV 구현·37회귀/웹 빌드 통과. Viewer에는 별도 R 보호 구현 존재, `tex2jax_ignore`와 MathJax 3 설정 비교·캐시·실제 웹 회귀 확인 필요. 상대 웹 수정/frontend/native/설치 검증 미실행, 빌드 요청 없음.
 
 - MDPRO-20261126-TABLE-CSV: [렌더링된 표 CSV 다운로드](changes/2026-11-26-table-csv.md) — Viewer 기존 CSV → WebDAV 선택 이식·Chrome 실제 다운로드/터치·16회귀/웹 빌드 통과. Viewer 원본은 미수정. 스크롤/터치/rowspan 보완 역이식은 별도 비교 필요, 이번 Viewer frontend/native/설치/배포 미실행.

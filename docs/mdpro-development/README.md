@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-JENA-VIEW-STREAM: [AI Jena 보기 모드 실시간 문서 쓰기](changes/2026-12-07-jena-view-streaming.md) — 보기 유지·직렬 렌더·중지/완료 최종 반영, 55검사/Chrome 모의 스트림/웹 빌드 통과. Viewer 브리지 차이 확인·미이식, 실제 공급자/전체 main·PV 수식/배포/Tauri 미검증·미실행.
+
 - MDPRO-20261130-NAS-SHARE-SERVICE: [NAS 공유 서버·MDpro 연동](../../pwShare/2026-11-30-nas-share-service.md) — 독립 HTTP/SQLite·비밀번호/만료/중지·원문 다운로드·수식/Mermaid·NAS 공유창 구현. [공유 문서 모음](../../pwShare/README.md). 로컬 API/Chrome 검증, Docker 실행/NAS/Viewer/Tauri 미검증·미실행.
 
 - MDPRO-20261130-WINDOW-CHROME: [창 제어·최소화 보관함](changes/2026-11-30-window-chrome-minimized-docks.md) — 시스템 사용량 접힘·최소화/전체화면/닫기·하단/좌우 세로 투명 보관함·WebDAV 복원. Chrome·웹 빌드 검증, 실제 NAS/메모리 회수·Viewer/Tauri/배포 미실행.

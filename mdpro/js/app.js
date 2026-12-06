@@ -20784,7 +20784,6 @@ document.addEventListener('selectionchange', function () {
 
 function startRealtimeDocStream(options) {
     if (!editorTextarea) throw new Error('문서 편집기를 찾지 못했습니다.');
-    if (!isEditMode) toggleMode('edit');
     const target = options && options.target === 'document-end' ? 'document-end' : 'cursor';
     const cmView = editorTextarea && editorTextarea.__mdCm6View;
     const raw = cmView && cmView.state && cmView.state.doc
@@ -20930,6 +20929,27 @@ function followRealtimeDocCaret(caret) {
     });
 }
 
+let realtimeDocViewRenderPending = false;
+let realtimeDocViewRenderBusy = false;
+function scheduleRealtimeDocViewRender() {
+    if (isEditMode) return;
+    realtimeDocViewRenderPending = true;
+    if (realtimeDocViewRenderBusy) return;
+    realtimeDocViewRenderBusy = true;
+    // Coalesce tokens and serialize the common renderer, including MathJax.
+    setTimeout(async function () {
+        realtimeDocViewRenderPending = false;
+        try {
+            if (!isEditMode) await renderMarkdown({ force: true });
+        } catch (error) {
+            console.warn('Realtime document view render failed:', error);
+        } finally {
+            realtimeDocViewRenderBusy = false;
+            if (realtimeDocViewRenderPending) scheduleRealtimeDocViewRender();
+        }
+    }, 80);
+}
+
 function applyRealtimeDocText(text) {
     if (!activeRealtimeDocStream) return;
     const session = activeRealtimeDocStream;
@@ -20949,7 +20969,7 @@ function applyRealtimeDocText(text) {
                 selection: { anchor: caret },
                 userEvent: 'input.aiJena'
             });
-            if (typeof cmView.scrollIntoView === 'function') {
+            if (isEditMode && typeof cmView.scrollIntoView === 'function') {
                 cmView.scrollIntoView(caret);
             }
         } catch (_) {}
@@ -20969,6 +20989,7 @@ function applyRealtimeDocText(text) {
     // A4 pages and previews listen to input on the source textarea. Updating
     // its value alone leaves those visible editors stale until completion.
     editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+    scheduleRealtimeDocViewRender();
     followRealtimeDocCaret(caret);
 }
 

@@ -17,7 +17,7 @@ test('streamed answer updates the visible document before completion and retains
   };
   const context = vm.createContext({
     editorTextarea: editor, isEditMode: true, activeRealtimeDocStream: null,
-    lastCapturedEditorSelection: null, currentMarkdown: editor.value, lastEditCaretPos: 6,
+    lastCapturedEditorSelection: null, importedEditorSelection: null, currentMarkdown: editor.value, lastEditCaretPos: 6,
     pushReplaceUndoSnapshot() {}, requestAnimationFrame(fn) { frames.push(fn); },
     Event, performAutoSave() {}, activeSidebarTab: '', renderTOC() {}
   });
@@ -46,4 +46,47 @@ test('streamed answer updates the visible document before completion and retains
   context.finishRealtimeDocStream(' continued');
   assert.equal(editor.value, 'Before\n\nFirst token next continuedAfter');
   assert.throws(() => context.startRealtimeDocStream({ continuationText: 'missing answer' }), /이전 답변/);
+});
+
+test('view mode paints coalesced chunks before completion and flushes cancellation without switching mode', async () => {
+  const frames = [], timers = [], painted = [];
+  let releaseRender;
+  const editor = {
+    value: 'Before', selectionStart: 6, selectionEnd: 6,
+    dispatchEvent() {}
+  };
+  const context = vm.createContext({
+    editorTextarea: editor, isEditMode: false, activeRealtimeDocStream: null,
+    lastCapturedEditorSelection: null, currentMarkdown: editor.value, lastEditCaretPos: 6,
+    pushReplaceUndoSnapshot() {}, requestAnimationFrame(fn) { frames.push(fn); },
+    setTimeout(fn) { timers.push(fn); },
+    renderMarkdown() {
+      painted.push(context.currentMarkdown);
+      return new Promise(resolve => { releaseRender = resolve; });
+    },
+    Event, performAutoSave() {}, activeSidebarTab: '', renderTOC() {}
+  });
+  vm.runInContext(streaming, context);
+  context.followRealtimeDocCaret = () => {};
+  context.startRealtimeDocStream({ target: 'document-end' });
+  context.writeRealtimeDocStreamChunk('First');
+  context.writeRealtimeDocStreamChunk(' token');
+  frames.shift()();
+  assert.equal(timers.length, 1);
+  const rendering = timers.shift()();
+  assert.deepEqual(painted, ['Before\n\nFirst token']);
+  assert.ok(context.activeRealtimeDocStream);
+  context.writeRealtimeDocStreamChunk(' last');
+  context.cancelRealtimeDocStream();
+  assert.equal(context.activeRealtimeDocStream, null);
+  assert.equal(context.isEditMode, false);
+  assert.equal(timers.length, 0, 'no overlapping Markdown render');
+  releaseRender();
+  await rendering;
+  assert.equal(timers.length, 1, 'pending final content gets a trailing render');
+  const finalRendering = timers.shift()();
+  assert.equal(painted.at(-1), 'Before\n\nFirst token last');
+  releaseRender();
+  await finalRendering;
+  assert.equal(editor.value, painted.at(-1));
 });
