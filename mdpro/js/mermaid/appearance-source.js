@@ -8,6 +8,12 @@
     const fontFamilies = ['Malgun Gothic', 'Noto Sans KR', 'Nanum Gothic', 'Arial', 'Georgia', 'Consolas', 'sans-serif', 'serif', 'monospace'];
     const diagramDeclaration = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i;
     function normalizedSource(source) { return String(source || '').replace(/\r\n?/g, '\n').trim(); }
+    function renderedSource(source) {
+        // View hides HTML comments even inside code fences. Compare the same
+        // projection, but keep the untouched token text for metadata/history.
+        return normalizedSource(typeof root.stripMarkdownCommentsForView === 'function'
+            ? root.stripMarkdownCommentsForView(source) : source);
+    }
     function isDiagramSource(source) {
         const body = normalizedSource(source).replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '')
             .replace(/%%\{[\s\S]*?\}%%/g, '').replace(/^\s*%%[^\n]*(?:\n|$)/gm, '').trim();
@@ -17,7 +23,7 @@
         // CommonMark removes up to the opening fence's indentation from each line.
         return code.replace(/^( *)/gm, spaces => spaces.slice(Math.min(spaces.length, indent.length)));
     }
-    function blocks(text) {
+    function plainBlocks(text) {
         const lines = text.match(/[^\n]*\n|[^\n]+$/g) || [];
         const result = [];
         let fence = null, offset = 0, taggedIndex = 0, implicitIndex = 0;
@@ -37,6 +43,92 @@
             offset += line.length;
         }
         return result;
+    }
+    function parsedBlocks(original) {
+        // Keep offsets in the untouched document while following the same lexer as View.
+        let text = ''; const map = [];
+        for (let i = 0; i < original.length; i++) {
+            map.push(i);
+            if (original[i] === '\r') { text += '\n'; if (original[i + 1] === '\n') i++; }
+            else text += original[i];
+        }
+        map.push(original.length);
+        const lineStart = position => Math.max(original.lastIndexOf('\n',position - 1),original.lastIndexOf('\r',position - 1)) + 1;
+        const result = [];
+        const slice = (region, start, end) => ({ text:region.text.slice(start,end), map:region.map.slice(start,end + 1) });
+        function hasDiagram(tokens) {
+            return (tokens || []).some(token => token.type === 'code'
+                ? String(token.lang || '').split(/\s/)[0].toLowerCase() === 'mermaid' || isDiagramSource(token.text)
+                : token.type === 'list' ? (token.items || []).some(item => hasDiagram(item.tokens))
+                : token.type === 'blockquote' && hasDiagram(token.tokens));
+        }
+        function project(region, child) {
+            const parentLines = region.text.split('\n'), childLines = child.split('\n');
+            let offset = 0, mapped = [];
+            for (let i = 0; i < childLines.length; i++) {
+                const line = parentLines[i], value = childLines[i];
+                // Container lexing removes prefixes, never diagram data. Require exact suffixes.
+                if (line == null || !line.endsWith(value)) throw Error('Markdown container mapping changed');
+                const start = offset + line.length - value.length;
+                for (let j = 0; j < value.length; j++) mapped.push(region.map[start + j]);
+                if (i < childLines.length - 1) mapped.push(region.map[offset + line.length]);
+                offset += line.length + 1;
+            }
+            mapped.push(region.map[Math.min(offset - 1, region.text.length)]);
+            return { text:child, map:mapped };
+        }
+        function walk(tokens, region) {
+            let cursor = 0;
+            for (const token of tokens || []) {
+                // Marked adds checkbox tokens after removing their raw text from
+                // list_item.text; they do not occupy this child source region.
+                if (token.type === 'checkbox') continue;
+                if (!token.raw) continue;
+                const at = region.text.indexOf(token.raw, cursor);
+                if (at < 0) throw Error('Markdown token mapping changed');
+                cursor = at + token.raw.length;
+                const part = slice(region, at, cursor);
+                if (token.type === 'code') {
+                    const opening = token.raw.match(/^( {0,3})(`{3,}|~{3,})[^\n]*\n/);
+                    if (!opening) continue;
+                    const closing = new RegExp('^ {0,3}' + opening[2][0] + '{' + opening[2].length + ',}[ \\t]*(?:\\n|$)', 'gm');
+                    closing.lastIndex = opening[0].length;
+                    const end = closing.exec(token.raw);
+                    const tagged = String(token.lang || '').split(/\s/)[0].toLowerCase() === 'mermaid';
+                    if (!end || (!tagged && !isDiagramSource(token.text))) continue;
+                    const first = opening[0].length;
+                    const stripped = Math.min(opening[1].length, (token.raw.slice(first).match(/^ */) || [''])[0].length);
+                    const from = part.map[first], to = part.map[end.index];
+                    const start = lineStart(from);
+                    const finish = lineStart(to);
+                    const indent = original.slice(start, part.map[first + stripped]);
+                    result.push({ start, end:finish, code:original.slice(start,finish), source:token.text, indent, tagged });
+                } else if (token.type === 'blockquote' && hasDiagram(token.tokens)) walk(token.tokens, project(part, token.text));
+                else if (token.type === 'list' && (token.items || []).some(item => hasDiagram(item.tokens))) {
+                    let itemCursor = 0;
+                    for (const item of token.items || []) {
+                        const offset = part.text.indexOf(item.raw, itemCursor);
+                        if (offset < 0) throw Error('Markdown list mapping changed');
+                        itemCursor = offset + item.raw.length;
+                        if (!hasDiagram(item.tokens)) continue;
+                        // In loose task lists Marked removes the checkbox from
+                        // item.text but retains it in the first paragraph.raw.
+                        const checkbox = item.task && item.loose && item.tokens?.[0]?.raw.match(/^\[[ xX]\] /);
+                        const child = checkbox ? checkbox[0] + item.text : item.text;
+                        walk(item.tokens, project(slice(part,offset,itemCursor),child));
+                    }
+                }
+            }
+        }
+        walk(root.marked.lexer(text), { text, map });
+        const legacy = new Map(plainBlocks(original).map(block => [block.start,block]));
+        let extraIndex = Math.min(0,...Array.from(legacy.values(),block => block.index)) - 1;
+        return result.map(block => ({ ...block, index:legacy.get(block.start)?.index ?? extraIndex-- }));
+    }
+    function blocks(text) {
+        if (typeof root.marked?.lexer !== 'function') return plainBlocks(text);
+        // Do not guess a different occurrence if a future lexer changes its mapping.
+        try { return parsedBlocks(text); } catch (_) { return []; }
     }
     function stripManaged(source) {
         const starts = source.match(/^%% MDPRO appearance start\r?$/gm) || [];
@@ -173,7 +265,7 @@
         const base = root.MermaidAppearanceEditor.read();
         if (base.readOnly) throw new Error('읽기 전용 문서입니다.');
         const source = normalizedSource(wrapper.getAttribute('data-mermaid-original-source'));
-        const matches = blocks(base.content).filter(b => normalizedSource(b.source) === source);
+        const matches = blocks(base.content).filter(b => renderedSource(b.source) === source);
         const peers = Array.from(viewer.querySelectorAll('.trt-mermaid-wrapper')).filter(w => normalizedSource(w.getAttribute('data-mermaid-original-source')) === source);
         if (!matches.length || (matches.length > 1 && matches.length !== peers.length)) throw new Error('원본 도표 위치를 안전하게 찾지 못했습니다. 보기를 새로 열어 주세요.');
         // A single source is unambiguous even if View has presentation copies.
@@ -197,12 +289,15 @@
     }
     async function replace(wrapper, nextCode, reason, exact) {
         const { base, block } = target(wrapper);
-        const nl = block.code.includes('\r\n') ? '\r\n' : '\n';
+        const nl = block.code.includes('\r\n') ? '\r\n' : block.code.includes('\r') ? '\r' : '\n';
         const replacement = exact ? nextCode : nextCode.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(line => block.indent + line).join(nl) + nl;
         if (replacement === block.code) throw new Error('원본과 같은 코드입니다.');
         database();
-        // Validate actual Mermaid syntax before saving or touching the document.
-        await root.MermaidTRT.validateSource(replacement);
+        // Validate the logical code after restoring its Markdown container, not quote/list markers.
+        const candidate = base.content.slice(0,block.start) + replacement + base.content.slice(block.end);
+        const updated = blocks(candidate).find(b => b.start === block.start);
+        if (!updated) throw new Error('도표의 Markdown 구조를 안전하게 유지하지 못했습니다.');
+        if (await root.MermaidTRT.validateSource(renderedSource(updated.source)) === false) throw new Error('Mermaid 구문 검사에 실패했습니다.');
         const record = { id: 'mermaid-style-' + crypto.randomUUID(), recordType: TYPE, createdAt: Date.now(), updatedAt: Date.now(),
             documentKey: base.documentKey, blockIndex: block.index, code: block.code, afterCode: replacement,
             prompt: reason, imageName: 'Mermaid 스타일 변경 전', reason };

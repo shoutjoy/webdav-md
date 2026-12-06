@@ -6,12 +6,15 @@
 
 - MDPRO-20261207-IMAGE-PREVIEW-CLEAR: [미리보기 옆 이미지 지우기](changes/2026-12-07-image-preview-clear.md) — 우측 × 버튼·기존 초기화 재사용·Chrome 390px 삭제/재입력·웹 빌드 통과. Viewer 비교만·웹 이식/frontend/native/설치/배포 미실행.
 
+- MDPRO-20261207-LINE-METADATA-CONTAINER: [선그래프 점·수치 저장/목록·인용문 원본 매핑](changes/2026-12-07-line-points-values-container.md) — 도표 포함 구간만 원본 매핑·목록/checkbox·CSS/HTML 주석 보존, 38자동/Chrome7입력+실제 전체 문서 전후 비교·적용/재열기 확인. Viewer/Tauri/운영 배포 미실행.
+
 - MDPRO-20261207-IMAGE-LARGE-PREVIEW: [이미지 미리보기 새 창 확대](changes/2026-12-07-image-large-preview.md) — WebDAV Popup/Dock·실제 Chrome 줌/맞춤/키보드/닫기·10검사·웹 빌드 통과. Viewer 기존 dialog 비교만·미이식/frontend/native/설치/배포 미실행.
 
 - MDPRO-20261207-MATH-PREVIEW-SEND: [수식 미리보기 이미지삽입 보내기·보낸 후 닫기](changes/2026-12-07-math-preview-send.md) — 공통 CHTML→PNG 수신 검증 재사용·미리보기만 닫기·해제/실패 유지·옵션 저장, Chrome 모바일 검증. Viewer 미이식·frontend/native/설치/배포 미실행.
 
 - MDPRO-20261207-MATH-IMAGE-TRANSFER-CHTML: [실제 CHTML 수식 이미지 전달·성공 후 닫기](changes/2026-12-07-math-image-transfer-chtml.md) — bundled SVG iframe으로 화면 엔진과 분리·수신/decode 후 닫기·실패 유지, 실제 CHTML/SVG Chrome·문서저장/삽입/다운로드·웹 빌드 통과. Viewer 비교만·frontend/native/설치/배포 미실행.
 
+통합 기술명세: [Mermaid 렌더링·편집·메타데이터](../MERMAID_RENDERING_TECHNICAL_GUIDE.md) — 기본/확장 구분, 렌더 큐·캐시, XY·스타일·원문 저장, AI 공식 문법 검증, 내보내기, 표면별 검증·한계와 이식 절차(2026-12-07).
 
 - MDPRO-20261207-MATH-IMAGE-INSERT: [수식 PNG 겹침·잘림 수정/입력 지우기/UI 크기](changes/2026-12-07-math-image-insert.md) — 실제 SVG→PNG·내부저장/삽입/다운로드·지우기·지연읽기 보호·Chrome 1440/800/390/dark Dock·웹 빌드 통과. 기존 Dock 재열기/별도 Mermaid 다운로드 검사 실패 기록. Viewer 비교만, frontend/native/설치/배포 미실행.
 
@@ -124,6 +127,8 @@ WebDAV MDpro와 MDproViewer의 기능 개발, 버그 수정, 리팩터링, 이�
 문서의 존재는 이식 완료가 아니다. 자동 검사 통과는 실제 UI·Word·설치 앱·OS 인쇄 검증과 구분한다. 실패한 검사, 미실행 검사, 미검증 항목을 누락하지 않는다. `Docs/`가 Git에서 무시되면 새 문서의 추적 여부도 확인하고, 필요한 경우 해당 문서 경로만 ignore 예외에 추가한다. 커밋·푸시는 별도 요청을 따른다.
 
 ## 기능 기술문서
+
+- [Mermaid 스타일 코드 적용·저장·복원 동작](MERMAID_STYLE_SOURCE_APPLY.md) — 원문/화면 source 분리·도표 포함 container 매핑·다중 계열 metadata·sourceKey·백업/undo/저장 ACK, 실제 전체 문서 수정 전후 비교·38자동/Chrome7시나리오 검증 범위와 이식 기준. 문서 전용.
 
 - [Mermaid 렌더 후 편집 도구 통합 명세·MDproViewer 이식](MERMAID_POST_RENDER_EDITOR_PORTING.md) — 2026-11-25 현재 코드/원본 커밋·SHA256 기준. UI/기본 플로팅·접힘·무선택, 유형/범위, 생성 도구·다중 선택·내용 추가/ME·schema·저장·대상 차이·수락 검사·재명령 프롬프트. 문서 전용, Viewer 코드/빌드 미실행.
 
