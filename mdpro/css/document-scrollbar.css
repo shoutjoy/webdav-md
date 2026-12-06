@@ -1,0 +1,39 @@
+/* Keep the existing horizontal scrollbar; replace only the vertical hit area. */
+.document-scroll-managed::-webkit-scrollbar { width: 0; }
+#document-scrollbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    z-index: 50;
+    background: #e2e8f0;
+    border-left: 1px solid #cbd5e1;
+    touch-action: none;
+    user-select: none;
+}
+#document-scrollbar[hidden] { display: none; }
+#document-scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    left: 2px;
+    right: 2px;
+    min-height: 40px;
+    border-radius: 999px;
+    background: #64748b;
+    cursor: grab;
+    touch-action: none;
+}
+#document-scrollbar-thumb:hover, #document-scrollbar-thumb:focus-visible { background: #475569; outline: 2px solid #818cf8; outline-offset: -2px; }
+#document-scrollbar.is-dragging, #document-scrollbar.is-dragging #document-scrollbar-thumb { cursor: grabbing; }
+.dark #document-scrollbar { background: #0f172a; border-color: #334155; }
+.dark #document-scrollbar-thumb { background: #94a3b8; }
+.dark #document-scrollbar-thumb:hover, .dark #document-scrollbar-thumb:focus-visible { background: #cbd5e1; }
+/* Keep both jump buttons clear of the full-width drag target. */
+.scroll-jump-rail { margin-right: 8px; }
+@media (max-width: 767px) {
+    body.mobile-ui-active #document-scrollbar {
+        bottom: calc(var(--mobile-ui-dock-height, 64px) + var(--mobile-ui-zoom-reserved-height, 44px) + var(--mobile-ui-safe-bottom, 0px));
+    }
+}
+@media print { #document-scrollbar { display: none !important; } }
