@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261207-SITES-AURAPASTE-V439: [Sites AuraPasteV439 기본 등록](changes/2026-12-07-sites-aurapaste-v439.md) — WebDAV 기본 목록·로더 쿼리 변경/검증 완료. Viewer visible·별도 마이그레이션 보존 후 이식 필요. 웹 이식/대상 웹 검증/frontend 준비/native 빌드/설치 검증 대기, 이번 빌드·배포 미실행.
+
 - MDPRO-20261207-DOCUMENT-SCROLLBAR: [문서 스크롤바 드래그](changes/2026-12-07-document-scrollbar-drag.md) — WebDAV 신규 CSS/JS·index/PWA 캐시 연결. Viewer 별도 A4 스크롤러 대응 필요. 웹 이식/대상 웹 검증/frontend 준비/native 빌드/설치 검증 대기, 이번 요청에서 빌드·배포 미실행.
 
 - MDPRO-20261207-IMAGE-PREVIEW-CLEAR: [미리보기 옆 이미지 지우기](changes/2026-12-07-image-preview-clear.md) — 우측 × 버튼·기존 초기화 재사용·Chrome 390px 삭제/재입력·웹 빌드 통과. Viewer 비교만·웹 이식/frontend/native/설치/배포 미실행.

@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-SITES-AURAPASTE-V439: [Sites AuraPasteV439 기본 등록](changes/2026-12-07-sites-aurapaste-v439.md) — 신규/저장 목록 병합·중복 방지·기존 항목 보존·2계약/VM/웹 빌드 통과. 실제 클릭 미검증, Viewer 비교·미이식/Tauri 미실행.
+
 - MDPRO-20261207-DOCUMENT-SCROLLBAR: [문서 스크롤바 드래그](changes/2026-12-07-document-scrollbar-drag.md) — pointer capture·보기/편집/A4·좁은 화면 하단 메뉴 회피, Chrome 6화면·짧은 문서·웹 빌드 통과. Viewer 읽기 비교·미이식, Tauri/배포 미실행.
 
 - MDPRO-20261207-IMAGE-PREVIEW-CLEAR: [미리보기 옆 이미지 지우기](changes/2026-12-07-image-preview-clear.md) — 우측 × 버튼·기존 초기화 재사용·Chrome 390px 삭제/재입력·웹 빌드 통과. Viewer 비교만·웹 이식/frontend/native/설치/배포 미실행.
