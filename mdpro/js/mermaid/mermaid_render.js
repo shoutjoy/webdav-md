@@ -235,6 +235,11 @@
             '.trt-mermaid-fixed-controls .trt-mermaid-fixed-fit{width:auto;min-width:42px;padding:0 8px;font-size:12px;}',
             '.trt-mermaid-fixed-controls .trt-mermaid-fixed-export{width:auto;min-width:40px;padding:0 7px;font-size:11px;}',
             '.trt-mermaid-theme-toggle{font-size:16px;font-weight:700;}',
+            '.trt-mermaid-fixed-controls .trt-mermaid-code-toggle{width:auto;padding:0 8px;font-size:12px;}',
+            '.trt-mermaid-code-panel{flex:1 0 100%;min-width:0;max-width:100%;text-align:left;}',
+            '.trt-mermaid-code-panel[hidden]{display:none !important;}',
+            '.trt-mermaid-code-panel pre{box-sizing:border-box;margin:0;padding:12px;max-height:320px;overflow:auto;white-space:pre;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;font:13px/1.6 monospace;user-select:text;}',
+            '.trt-mermaid-wrapper[data-mermaid-theme="dark"] .trt-mermaid-code-panel pre{background:#1e293b;color:#e2e8f0;border-color:#64748b;}',
             '.trt-mermaid-fixed-scale{min-width:46px;text-align:center;color:#475569;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}',
             '.dark .trt-mermaid-fixed-scale,.trt-mermaid-wrapper[data-mermaid-theme="dark"] .trt-mermaid-fixed-scale{color:#cbd5e1;}',
             '.dark .trt-mermaid-wrapper[data-mermaid-theme="light"] .trt-mermaid-fixed-scale,.trt-mermaid-wrapper[data-mermaid-theme="light"] .trt-mermaid-fixed-scale{color:#475569;}',
@@ -410,6 +415,7 @@
 
     function buildMermaidNodeFromCode(codeEl, options) {
         if (!codeEl) return null;
+        if (codeEl.closest('.trt-mermaid-code-panel')) return null;
         const pre = codeEl.parentElement;
         if (!pre || pre.tagName !== 'PRE') return null;
         const rawText = String(codeEl.textContent || '').trim();
@@ -1143,6 +1149,35 @@
             controls.appendChild(button('', '', function () {
                 toggleMermaidTheme(wrapper).catch(function (error) { console.error('Mermaid theme change failed:', error); });
             }, 'trt-mermaid-theme-toggle'));
+            const codePanel = document.createElement('section');
+            codePanel.className = 'trt-mermaid-code-panel';
+            codePanel.id = 'trt-mermaid-code-' + (++appearancePanelSequence);
+            codePanel.hidden = true;
+            codePanel.setAttribute('aria-label', 'Mermaid 원본 코드');
+            const codePre = document.createElement('pre');
+            codePre.tabIndex = 0;
+            const code = document.createElement('code');
+            codePre.appendChild(code);
+            codePanel.appendChild(codePre);
+            const codeToggle = button('코드보기', 'Mermaid 원본 코드 펼치기/접기', function () {
+                code.textContent = wrapper.getAttribute('data-mermaid-original-source') || wrapper.getAttribute('data-mermaid-source') || '';
+                codePanel.hidden = !codePanel.hidden;
+                codeToggle.textContent = codePanel.hidden ? '코드보기' : '코드접기';
+                codeToggle.setAttribute('aria-expanded', String(!codePanel.hidden));
+            }, 'trt-mermaid-code-toggle');
+            codeToggle.setAttribute('aria-expanded', 'false');
+            codeToggle.setAttribute('aria-controls', codePanel.id);
+            codePanel.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    codePanel.hidden = true;
+                    codeToggle.textContent = '코드보기';
+                    codeToggle.setAttribute('aria-expanded', 'false');
+                    codeToggle.focus();
+                }
+            });
+            controls.appendChild(codeToggle);
+            controls.appendChild(codePanel);
             const appearanceControls = document.createElement('section');
             appearanceControls.className = 'trt-mermaid-appearance trt-mermaid-appearance-panel';
             appearanceControls.hidden = true;
