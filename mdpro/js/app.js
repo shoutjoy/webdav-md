@@ -4244,7 +4244,7 @@ async function renderMarkdownSnapshotToHtml(snapshot, options) {
             return prepareHostedImageReferrers(String(await MathRender.renderMarkdownSafe(
                 (typeof marked !== 'undefined' && marked.parse) ? marked : null,
                 preprocessed,
-                { fallbackText: preprocessed }
+                { fallbackText: preprocessed, annotateMath: true }
             ) || ''));
         }
         if (typeof marked !== 'undefined' && marked.parse) {
@@ -5148,6 +5148,7 @@ async function renderMarkdown(options) {
     };
     function runPostRenderHooks() {
         if (!isCurrentRender()) return;
+        viewer.__mathEditDocument = raw;
         try { applyMarkdownImageSizeHints(viewer); } catch (e) {}
         try { applyDocumentLinkTargets(viewer); } catch (e) {}
         try { if (snapshot.features.hasDoiLinks) applyDoiLinkTargets(viewer); } catch (e) {}
@@ -13908,6 +13909,8 @@ async function renderImg2MathPreview() {
     const target = document.getElementById('img2math-render');
     const result = document.getElementById('img2math-result');
     if (!target || !result) return;
+    const source = document.getElementById('img2math-preview-source');
+    if (source && source.value !== result.value) source.value = result.value;
     const latex = cleanImg2MathLatex(result.value);
     const version = (target.__jenaMathVersion || 0) + 1;
     target.__jenaMathVersion = version;
@@ -13923,6 +13926,7 @@ async function renderImg2MathPreview() {
             if (window.MathJax && window.MathJax.typesetClear) window.MathJax.typesetClear([target]);
             target.textContent = latex ? '\\[' + latex + '\\]' : '인식된 수식이 여기에 렌더링됩니다.';
             if (latex) await window.MathJax.typesetPromise([target]);
+            fitImg2MathPreview();
         } catch (error) {
             if (target.__jenaMathVersion === version) target.textContent = '수식 렌더링 오류: ' + error.message;
         }
@@ -14127,6 +14131,124 @@ function insertImg2MathResult() {
     showToast('인식한 수식을 문서에 삽입했습니다.');
 }
 
+// Authored source ranges, never rendered HTML, own formula replacement.
+let img2MathEditTarget = null;
+function resetImg2MathEditTarget() {
+    img2MathEditTarget = null;
+    const button = document.getElementById('img2math-replace');
+    if (button) button.disabled = true;
+}
+function importImg2MathSourceText() {
+    document.getElementById('img2math-result').value = document.getElementById('img2math-source-text').value;
+    renderImg2MathPreview();
+    document.getElementById('img2math-result').focus();
+}
+function replaceImg2MathResult() {
+    const target = img2MathEditTarget;
+    const raw = String(editorTextarea?.value || '');
+    const status = document.getElementById('img2math-status');
+    if (!target) { if (status) status.textContent = '문서 수식의 편집 버튼으로 교체할 수식을 먼저 가져오세요.'; return; }
+    if (raw !== target.document || raw.slice(target.start, target.end) !== target.raw) {
+        if (status) status.textContent = '문서가 변경되었습니다. 수식의 편집 버튼을 다시 눌러 가져오세요.';
+        resetImg2MathEditTarget();
+        return;
+    }
+    const latex = cleanImg2MathLatex(document.getElementById('img2math-result').value);
+    if (!latex) { if (status) status.textContent = '교체할 수식을 입력해 주세요.'; return; }
+    const replacement = target.open + (target.display ? '\n' : '') + latex + (target.display ? '\n' : '') + target.close;
+    const cm = editorTextarea.__mdCm6View;
+    if (cm) cm.dispatch({ changes: { from: target.start, to: target.end, insert: replacement }, userEvent: 'input.mathReplace' });
+    editorTextarea.value = raw.slice(0, target.start) + replacement + raw.slice(target.end);
+    editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+    currentMarkdown = editorTextarea.value;
+    closeImg2MathPopup();
+    renderMarkdown({ force: true });
+    performAutoSave();
+    showToast('선택한 수식을 교체했습니다.');
+}
+function bindDocumentMathEditing() {
+    const root = document.getElementById('viewer');
+    if (!root || root.__mathEditingBound) return;
+    root.__mathEditingBound = true;
+    const button = document.createElement('button');
+    button.id = 'document-math-edit';
+    button.type = 'button';
+    button.className = 'no-print';
+    button.textContent = '편집';
+    button.hidden = true;
+    button.setAttribute('aria-label', '이 수식을 Jena Math에서 편집');
+    document.body.appendChild(button);
+    let active = null;
+    const hide = function () { button.hidden = true; active = null; };
+    const leave = function (event) {
+        if (active?.contains(event.relatedTarget) || event.relatedTarget === button) return;
+        hide();
+    };
+    const reveal = function (event) {
+        const node = event.target.closest?.('mjx-container');
+        if (!node || !root.contains(node) || node.closest('mjx-assistive-mml')) return;
+        active = node;
+        const rect = node.getBoundingClientRect();
+        button.hidden = false;
+        button.style.left = Math.max(4, Math.min(window.innerWidth - 64, rect.right - 4)) + 'px';
+        button.style.top = Math.max(4, Math.min(window.innerHeight - 36, rect.top + rect.height / 2 - 14)) + 'px';
+    };
+    root.addEventListener('pointerover', reveal);
+    root.addEventListener('focusin', reveal);
+    root.addEventListener('pointerout', leave);
+    root.addEventListener('focusout', leave);
+    button.addEventListener('pointerleave', leave);
+    button.addEventListener('blur', leave);
+    document.addEventListener('pointermove', event => {
+        if (active && !active.contains(event.target) && !button.contains(event.target)) hide();
+    });
+    window.addEventListener('scroll', () => {
+        if (!active || button.hidden) return;
+        const rect = active.getBoundingClientRect();
+        button.style.left = Math.max(4, Math.min(window.innerWidth - 64, rect.right - 4)) + 'px';
+        button.style.top = Math.max(4, Math.min(window.innerHeight - 36, rect.top + rect.height / 2 - 14)) + 'px';
+    }, true);
+    window.addEventListener('resize', hide);
+    const observer = new MutationObserver(() => {
+        root.querySelectorAll('mjx-container:not([tabindex])').forEach(node => node.setAttribute('tabindex', '0'));
+        if (active && !active.isConnected) hide();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    root.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && event.target.matches('mjx-container')) {
+            event.preventDefault(); reveal(event); button.click();
+        }
+    });
+    button.onclick = function () {
+        const node = active;
+        hide();
+        syncCurrentMarkdownFromEditor();
+        const raw = String(editorTextarea?.value || '');
+        // Keep the original TeX in the common rendering wrapper: MathJax can
+        // replace its internal TeX items with MathML during later typesetting.
+        const wrapper = node?.closest('.mdpro-math-source');
+        if (root.__mathEditDocument !== raw) { showToast('문서가 변경되었습니다. 수식 표시가 갱신된 뒤 다시 편집해 주세요.'); return; }
+        const segments = window.MathRender.protectMathSegments(raw).sourceSegments || [];
+        const body = text => text.replace(/^(?:\${1,2}|\\[\[(])/, '').replace(/(?:\${1,2}|\\[\])])$/, '').trim();
+        const key = text => body(text).replace(/\r\n?/g, '\n');
+        const tex = wrapper?.dataset.mathSource || '';
+        const peers = Array.from(root.querySelectorAll('.mdpro-math-source')).filter(part => key(part.dataset.mathSource) === key(tex));
+        const occurrence = peers.indexOf(wrapper);
+        const chosen = occurrence < 0 ? null : segments.filter(part => key(part.normalized) === key(tex))[occurrence];
+        if (!chosen) { showToast('수식 원문 위치를 확인하지 못했습니다. 문서를 새로고침한 뒤 다시 시도해 주세요.'); return; }
+        const pair = chosen.raw.match(/^(\${1,2}|\\{1,2}[\[(])/)[0];
+        const close = pair.includes('[') ? pair.replace('[', ']') : pair.includes('(') ? pair.replace('(', ')') : pair;
+        openImg2MathPopup();
+        img2MathEditTarget = { ...chosen, document: raw, open: pair, close, display: pair === '$$' || pair.includes('[') };
+        document.getElementById('img2math-result').value = body(chosen.normalized);
+        document.getElementById('img2math-replace').disabled = false;
+        renderImg2MathPreview();
+        document.getElementById('img2math-result').focus();
+        document.getElementById('img2math-status').textContent = '문서 수식을 가져왔습니다. 수정 후 교체하기를 누르세요.';
+    };
+}
+document.addEventListener('DOMContentLoaded', bindDocumentMathEditing);
+
 // Keep floating geometry while switching between document split and fullscreen.
 let img2MathWindowMode = 'floating';
 function setImg2MathWindowMode(mode) {
@@ -14152,13 +14274,160 @@ function updateImg2MathDockBounds() {
     popup.style.setProperty('--math-dock-top', rect.top + 'px');
     popup.style.setProperty('--math-dock-bottom', Math.max(0, window.innerHeight - rect.bottom) + 'px');
 }
+function fitImg2MathPreview() {
+    const dialog = document.getElementById('img2math-preview-dialog');
+    const pane = document.getElementById('img2math-preview-content');
+    const target = document.getElementById('img2math-render');
+    if (!dialog?.open || !pane.clientWidth || !pane.contains(target)) return;
+    target.style.fontSize = '18px';
+    const formula = target.querySelector('mjx-container > svg, mjx-container > mjx-math');
+    if (!formula) return;
+    const width = formula.getBoundingClientRect().width;
+    const available = Math.max(1, pane.clientWidth - 28);
+    const height = formula.getBoundingClientRect().height;
+    target.style.fontSize = Math.min(18, 18 * available / Math.max(width, 1), 18 * Math.max(1, pane.clientHeight - 28) / Math.max(height, 1)) + 'px';
+}
+function setImg2MathPreviewLayout(layout) {
+    const dialog = document.getElementById('img2math-preview-dialog');
+    dialog.dataset.layout = layout;
+    dialog.querySelectorAll('[data-math-preview-layout]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.mathPreviewLayout === layout));
+    });
+    document.getElementById('img2math-preview-divider').setAttribute('aria-orientation', layout === 'vertical' ? 'horizontal' : 'vertical');
+    requestAnimationFrame(fitImg2MathPreview);
+}
+function setImg2MathPreviewView(mode) {
+    const dialog = document.getElementById('img2math-preview-dialog');
+    dialog.dataset.view = mode;
+    document.getElementById('img2math-preview-layouts').hidden = mode !== 'both';
+    requestAnimationFrame(fitImg2MathPreview);
+    dialog.querySelectorAll('[data-math-preview-view]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.mathPreviewView === mode));
+    });
+}
+function bindImg2MathPreviewControls() {
+    const dialog = document.getElementById('img2math-preview-dialog');
+    const target = document.getElementById('img2math-render');
+    target.addEventListener('click', openImg2MathPreviewWindow);
+    target.addEventListener('keydown', event => {
+        if (event.target === target && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault(); openImg2MathPreviewWindow();
+        }
+    });
+    dialog.querySelectorAll('[data-math-preview-view]').forEach(button => {
+        button.onclick = () => setImg2MathPreviewView(button.dataset.mathPreviewView);
+    });
+    document.getElementById('img2math-preview-source').addEventListener('input', event => {
+        document.getElementById('img2math-result').value = event.target.value;
+        renderImg2MathPreview();
+    });
+    dialog.querySelectorAll('[data-math-preview-layout]').forEach(button => {
+        button.onclick = () => setImg2MathPreviewLayout(button.dataset.mathPreviewLayout);
+    });
+    const panes = document.getElementById('img2math-preview-panes');
+    const divider = document.getElementById('img2math-preview-divider');
+    let splitting = false;
+    const setRatio = value => {
+        const ratio = Math.max(15, Math.min(85, value));
+        panes.style.setProperty('--math-preview-first', ratio + 'fr');
+        panes.style.setProperty('--math-preview-second', (100 - ratio) + 'fr');
+        divider.setAttribute('aria-valuenow', String(Math.round(ratio)));
+        requestAnimationFrame(fitImg2MathPreview);
+    };
+    divider.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        splitting = true; divider.setPointerCapture(event.pointerId); event.preventDefault();
+    });
+    divider.addEventListener('pointermove', event => {
+        if (!splitting) return;
+        const rect = panes.getBoundingClientRect();
+        setRatio(dialog.dataset.layout === 'horizontal'
+            ? (event.clientX - rect.left) / rect.width * 100
+            : (event.clientY - rect.top) / rect.height * 100);
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(name => divider.addEventListener(name, () => { splitting = false; }));
+    divider.addEventListener('keydown', event => {
+        const keys = dialog.dataset.layout === 'horizontal' ? ['ArrowLeft','ArrowRight'] : ['ArrowUp','ArrowDown'];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        setRatio(Number(divider.getAttribute('aria-valuenow')) + (event.key === keys[0] ? -5 : 5));
+    });
+    new ResizeObserver(() => requestAnimationFrame(fitImg2MathPreview)).observe(document.getElementById('img2math-preview-content'));
+    let action = null;
+    const applyBounds = (left, top, width, height) => {
+        const gap = 12;
+        width = Math.max(Math.min(360, innerWidth - gap * 2), Math.min(innerWidth - gap * 2, width));
+        height = Math.max(Math.min(240, innerHeight - gap * 2), Math.min(innerHeight - gap * 2, height));
+        dialog.style.width = width + 'px'; dialog.style.height = height + 'px';
+        dialog.style.left = Math.max(gap, Math.min(innerWidth - gap - width, left)) + 'px';
+        dialog.style.top = Math.max(gap, Math.min(innerHeight - gap - height, top)) + 'px';
+    };
+    const start = (event, direction) => {
+        if (event.button !== 0) return;
+        const rect = dialog.getBoundingClientRect();
+        action = { direction, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    };
+    const move = event => {
+        if (!action) return;
+        const dx = event.clientX - action.x, dy = event.clientY - action.y;
+        if (action.direction === 'move') { applyBounds(action.left + dx, action.top + dy, action.width, action.height); return; }
+        let left = action.left, top = action.top, right = left + action.width, bottom = top + action.height;
+        const minW = Math.min(360, innerWidth - 24), minH = Math.min(240, innerHeight - 24);
+        if (action.direction.includes('e')) right = Math.min(innerWidth - 12, Math.max(left + minW, right + dx));
+        if (action.direction.includes('s')) bottom = Math.min(innerHeight - 12, Math.max(top + minH, bottom + dy));
+        if (action.direction.includes('w')) left = Math.max(12, Math.min(right - minW, left + dx));
+        if (action.direction.includes('n')) top = Math.max(12, Math.min(bottom - minH, top + dy));
+        applyBounds(left, top, right - left, bottom - top);
+    };
+    const bindDrag = (element, direction) => {
+        element.addEventListener('pointerdown', event => {
+            if (direction === 'move' && event.target.closest('button,input,textarea,select,a')) return;
+            start(event, direction);
+        });
+        element.addEventListener('pointermove', move);
+        ['pointerup','pointercancel','lostpointercapture'].forEach(name => element.addEventListener(name, () => { action = null; }));
+    };
+    bindDrag(dialog.querySelector('header'), 'move');
+    dialog.querySelectorAll('[data-math-preview-resize]').forEach(handle => {
+        bindDrag(handle, handle.dataset.mathPreviewResize);
+        handle.addEventListener('keydown', event => {
+            if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            const rect = dialog.getBoundingClientRect();
+            const dx = event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0;
+            const dy = event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0;
+            const dir = handle.dataset.mathPreviewResize;
+            applyBounds(rect.left + (dir.includes('w') ? dx : 0), rect.top + (dir.includes('n') ? dy : 0),
+                rect.width + (dir.includes('w') ? -dx : dir.includes('e') ? dx : 0),
+                rect.height + (dir.includes('n') ? -dy : dir.includes('s') ? dy : 0));
+        });
+    });
+    window.addEventListener('resize', () => {
+        if (!dialog.open) return;
+        const rect = dialog.getBoundingClientRect(); applyBounds(rect.left, rect.top, rect.width, rect.height);
+    });
+}
+
 function openImg2MathPreviewWindow() {
     const dialog = document.getElementById('img2math-preview-dialog');
     const target = document.getElementById('img2math-render');
     if (dialog.open) return;
     target.__previewHome = { parent: target.parentNode, next: target.nextSibling };
     document.getElementById('img2math-preview-content').appendChild(target);
+    const width = Math.min(parseFloat(dialog.style.width) || 700, innerWidth - 24);
+    const height = Math.min(parseFloat(dialog.style.height) || 340, innerHeight - 24);
+    const left = dialog.style.left ? parseFloat(dialog.style.left) : (innerWidth - width) / 2;
+    const top = dialog.style.top ? parseFloat(dialog.style.top) : (innerHeight - height) / 2;
+    dialog.style.width = width + 'px'; dialog.style.height = height + 'px';
+    dialog.style.left = Math.max(12, Math.min(innerWidth - 12 - width, left)) + 'px';
+    dialog.style.top = Math.max(12, Math.min(innerHeight - 12 - height, top)) + 'px';
     dialog.showModal();
+    target.removeAttribute('role');
+    target.removeAttribute('tabindex');
+    target.removeAttribute('aria-haspopup');
+    target.removeAttribute('aria-label');
     renderImg2MathPreview();
 }
 function restoreImg2MathPreview() {
@@ -14166,7 +14435,12 @@ function restoreImg2MathPreview() {
     const home = target.__previewHome;
     if (home) home.parent.insertBefore(target, home.next);
     target.__previewHome = null;
-    document.getElementById('img2math-preview-open')?.focus();
+    target.style.removeProperty('font-size');
+    target.setAttribute('role', 'button');
+    target.setAttribute('tabindex', '0');
+    target.setAttribute('aria-haspopup', 'dialog');
+    target.setAttribute('aria-label', '수식창 열기');
+    target.focus();
 }
 function importSelectedLatexIntoImg2Math() {
     const selected = getImg2MathSelectedDocumentText();
@@ -14289,9 +14563,12 @@ function bindImg2MathPopup() {
     if (!wrap || !drop || !file || !result) return;
     img2MathBound = true;
     bindImg2MathFloatingWindow();
+    document.getElementById('img2math-import-source').onclick = importImg2MathSourceText;
+    document.getElementById('img2math-replace').onclick = replaceImg2MathResult;
     document.getElementById('img2math-import-result').onclick = importSelectedLatexIntoImg2Math;
     document.getElementById('img2math-preview-open').onclick = openImg2MathPreviewWindow;
     const previewDialog = document.getElementById('img2math-preview-dialog');
+    bindImg2MathPreviewControls();
     document.getElementById('img2math-preview-close').onclick = function () { previewDialog.close(); };
     previewDialog.addEventListener('close', restoreImg2MathPreview);
     document.getElementById('img2math-dock').onclick = function () { setImg2MathWindowMode(img2MathWindowMode === 'dock' ? 'floating' : 'dock'); };
@@ -14322,7 +14599,8 @@ function bindImg2MathPopup() {
 }
 
 function openImg2MathPopup() {
-    if (!isEditMode || !editorTextarea) { showToast('편집 모드에서 사용해 주세요.'); return; }
+    if (!editorTextarea) return;
+    resetImg2MathEditTarget();
     img2MathSelection = { start: editorTextarea.selectionStart || 0, end: editorTextarea.selectionEnd || editorTextarea.selectionStart || 0 };
     bindImg2MathPopup();
     const initialSelection = String(editorTextarea.value || '').slice(img2MathSelection.start, img2MathSelection.end).trim();
@@ -14337,6 +14615,7 @@ function openImg2MathPopup() {
 }
 
 function closeImg2MathPopup() {
+    resetImg2MathEditTarget();
     document.getElementById('img2math-preview-dialog')?.close();
     document.body.classList.remove('img2math-docked');
     window.JenaToolRuntime?.cancel('img2math');
