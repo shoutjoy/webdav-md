@@ -4904,3 +4904,30 @@ body.img2math-docked #drop-zone { padding-right: var(--math-dock-width); box-siz
 #img2math-hwp-result { width: 100%; min-height: 92px; resize: vertical; padding: 10px 12px; border: 1px solid #375766; border-radius: 8px; background: #071923; color: #e7f5f6; font: 12px/1.6 monospace; }
 #img2math-popup .img2math-close-option { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #b9dce3; font-size: 12px; cursor: pointer; }
 #img2math-close-after-insert { width: 16px; height: 16px; accent-color: #0d9488; }
+
+/* Match image insertion controls to the compact MDpro tool windows. */
+#image-insert-panel { font-size: 12px; line-height: 1.5; }
+#image-insert-panel h3 { font-size: 14px; line-height: 1.4; }
+#image-insert-panel button, #image-insert-panel label, #image-insert-panel input, #image-insert-panel select { font-size: 12px; line-height: 1.4; }
+#image-insert-header button { min-height: 30px; padding: 5px 9px; }
+#image-insert-panel .image-insert-scroll-content { padding: 16px; }
+#image-insert-panel #img-insert-upload-zone, #image-insert-panel #img-insert-paste-zone { min-height: 90px; height: 100px; }
+#image-insert-panel #img-insert-upload-zone > div, #image-insert-panel #img-insert-paste-zone > div { font-size: 12px; }
+#image-insert-panel #img-insert-upload-zone > div:nth-last-child(-n+2) { font-size: 10px; }
+#image-insert-panel .image-insert-scroll-content > .flex:has(#img-insert-crop-btn) > button { font-size: 11px; min-height: 32px; padding: 6px 8px; }
+#image-insert-panel #img-insert-url { font-size: 12px; padding: 8px 10px; min-width: 0; }
+#image-insert-panel .image-insert-scroll-content > div:has(> #img-insert-url) > div:first-child { font-size: 12px; }
+#image-insert-panel .image-insert-output { gap: 6px !important; }
+#image-insert-panel #img-insert-status { font-size: 11px; overflow-wrap: anywhere; }
+#image-insert-panel #img-insert-preview { width: 100%; height: auto; max-height: 200px; object-fit: contain; background: #fff; }
+#img-insert-clear:hover { background: #e2e8f0; }
+.dark #img-insert-clear:hover { background: #334155; }
+
+#image-insert-panel #img-insert-screen-capture { background: #334155; border-color: #475569; color: #f8fafc; }
+
+#img2math-preview-dialog .img2math-preview-send-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-top: 1px solid #375766; background: #0b1b29; }
+#img2math-preview-send-image { background: #0f766e; border-color: #2dd4bf; }
+#img2math-preview-dialog .img2math-preview-send-actions label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+#img2math-preview-close-after-send { width: 15px; height: 15px; accent-color: #0d9488; }
+#img2math-preview-send-status { font-size: 11px; color: #a7f3e8; overflow-wrap: anywhere; }
+@media (max-width: 520px) { #img2math-preview-dialog .img2math-preview-send-actions { padding: 8px; gap: 6px; } }

@@ -1,6 +1,24 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261207-MATH-PREVIEW-SEND: [수식 미리보기 이미지삽입 보내기·보낸 후 닫기](changes/2026-12-07-math-preview-send.md) — 공통 CHTML→PNG 수신 검증 재사용·미리보기만 닫기·해제/실패 유지·옵션 저장, Chrome 모바일 검증. Viewer 미이식·frontend/native/설치/배포 미실행.
+
+- MDPRO-20261207-MATH-IMAGE-TRANSFER-CHTML: [실제 CHTML 수식 이미지 전달·성공 후 닫기](changes/2026-12-07-math-image-transfer-chtml.md) — bundled SVG iframe으로 화면 엔진과 분리·수신/decode 후 닫기·실패 유지, 실제 CHTML/SVG Chrome·문서저장/삽입/다운로드·웹 빌드 통과. Viewer 비교만·frontend/native/설치/배포 미실행.
+
+
+- MDPRO-20261207-MATH-IMAGE-INSERT: [수식 PNG 겹침·잘림 수정/입력 지우기/UI 크기](changes/2026-12-07-math-image-insert.md) — 실제 SVG→PNG·내부저장/삽입/다운로드·지우기·지연읽기 보호·Chrome 1440/800/390/dark Dock·웹 빌드 통과. 기존 Dock 재열기/별도 Mermaid 다운로드 검사 실패 기록. Viewer 비교만, frontend/native/설치/배포 미실행.
+
+- MDPRO-20261207-JENA-MATH-HWP-CLOSE: [HWP LaTeX 변환·복사·삽입 후 닫기](changes/2026-12-07-jena-math-hwp-close.md) — Viewer 변환기/결과 UI 이식·옵션 저장/연속 삽입, Chrome·HWP/HWPX 재열기·main/PV·32자동·웹 빌드 통과. Viewer 옵션 미이식/frontend/native/설치·운영 배포·설치 한글 미검증·미실행.
+
+- MDPRO-20261207-JENA-MATH-SPLIT-GEOMETRY: [수식 hover 즉시 해제·상하/좌우 분할·창 이동/8방향 조절](changes/2026-12-07-jena-math-preview-split-geometry.md) — WebDAV Chrome 즉시 숨김/확률행렬 전체/700×340/이동/8방향/divider/390px·29검사·웹 빌드 통과. Viewer 읽기 비교·미이식, CHTML 실엔진/frontend/native/설치·배포 미검증·미실행.
+
+
 - MDPRO-20261207-MERMAID-APPLY-SOURCE: [코드 적용 위치 오류·스타일 메타데이터](changes/2026-12-07-mermaid-apply-source-metadata.md) — untagged/indent/CRLF 매핑·원문 보존·metadata 재열기, 30자동/Chrome 4입력·새 context·기존 history 회귀/웹 빌드 통과. 실제 NAS/Viewer/Tauri/배포 미실행.
+
+- MDPRO-20261207-JENA-MATH-PREVIEW-MODES: [수식 클릭·창 크기·렌더링/수식/같이 보기·하단 한 줄](changes/2026-12-07-jena-math-preview-modes.md) — WebDAV Chrome 클릭/코드 동기화/resize/3모드/390px·기존 편집/Dock·29검사·웹 빌드 통과. Viewer popup 구조 읽기 비교·미이식, frontend/native/설치·배포 미실행.
+
+
+- MDPRO-20261207-JENA-MATH-INLINE-EDIT: [문서 수식 hover 편집·교체·수식화 텍스트 가져오기](changes/2026-12-07-jena-math-inline-edit.md) — WebDAV Chrome 중복 수식/행렬/교체 보호·main/PV·51검사·웹 빌드 통과. Viewer 읽기 비교·미이식, frontend/native/설치·배포 미실행.
+
 
 - MDPRO-20261207-STYLE-PERSISTENCE: [스타일 코드 적용·문서 저장·다른 환경 재열기](changes/2026-12-07-mermaid-style-persistence.md) — portable 변환 식별값 보존·저장 완료 확인/실패 재시도, 35자동/Chrome 실제 inDB 저장·MD 다운로드·새 컨텍스트 재열기/웹 빌드 통과. NAS 응답 모의·운영 미검증, Viewer 비교·미이식/frontend/native/설치·배포 미실행.
 

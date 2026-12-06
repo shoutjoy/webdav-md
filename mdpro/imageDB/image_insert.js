@@ -315,6 +315,25 @@ function setImageUploadProgress(pct, active) {
     else if (safe >= 100 || safe <= 0) setTimeout(function () { wrap.classList.add('hidden'); }, 700);
 }
 
+let imageInsertInputRevision = 0;
+function clearImageInsertInput() {
+    ++imageInsertInputRevision;
+    imageInsertCurrentDataUrl = '';
+    imageInsertCurrentFileName = '';
+    imageInsertCropWindow = null;
+    if (typeof setImageUploadProgress === 'function') setImageUploadProgress(0, false);
+    imageInsertChangedByCrop = false;
+    clearImageInsertInternalSavedState();
+    const input = document.getElementById('img-insert-url');
+    const file = document.getElementById('img-insert-file');
+    if (input) input.value = '';
+    if (file) file.value = '';
+    setImageInsertPreview('');
+    renderImageInsertInternalInfo();
+    setImageInsertStatus('입력 이미지를 지웠습니다. 새 이미지를 선택하거나 붙여넣으세요.', false);
+}
+window.clearImageInsertInput = clearImageInsertInput;
+
 function setImageInsertPreview(dataUrl) {
     const img = document.getElementById('img-insert-preview');
     if (!img) return;
@@ -330,6 +349,7 @@ function setImageInsertPreview(dataUrl) {
 function applyImageInsertDataUrl(dataUrl, fileName) {
     const value = String(dataUrl || '');
     if (value.indexOf('data:image') !== 0) return false;
+    ++imageInsertInputRevision;
     imageInsertCurrentDataUrl = value;
     imageInsertCurrentFileName = fileName || ('sketch_' + Date.now() + '.png');
     clearImageInsertInternalSavedState();
@@ -836,6 +856,7 @@ function openImageInsertModal() {
                 return;
             }
             if (ev.data.type === 'aiimg-cropped' && ev.data.dataUrl) {
+                if (!imageInsertCurrentDataUrl) return;
                 imageInsertCurrentDataUrl = String(ev.data.dataUrl);
                 imageInsertCurrentFileName = 'cropped_' + Date.now() + '.png';
                 resetImageInsertForNewImage(true);
@@ -957,7 +978,8 @@ function bindImageInsertModalDrag() {
 }
 
 function focusImageInsertPasteZone() {
-    setImageInsertStatus('Image pasted. Click [imgBB] Upload to continue.', false);
+    document.getElementById('img-insert-paste-zone')?.focus();
+    setImageInsertStatus('Ctrl+V로 이미지를 붙여넣으세요.', false);
 }
 
 function handleImageInsertFile(event) {
@@ -972,8 +994,10 @@ function readImageFileForInsertModal(file) {
         setImageInsertStatus('Please select an image file.', true);
         return;
     }
+    const ticket = ++imageInsertInputRevision;
     const reader = new FileReader();
     reader.onload = function () {
+        if (ticket !== imageInsertInputRevision) return;
         imageInsertCurrentDataUrl = String(reader.result || '');
         imageInsertCurrentFileName = file.name || ('upload_' + Date.now() + '.png');
         clearImageInsertInternalSavedState();
@@ -1274,6 +1298,7 @@ async function uploadImageInsertToImgbb() {
         setImageInsertStatus('imgBB API key is missing. Please save it in settings first.', true);
         return;
     }
+    const ticket = imageInsertInputRevision;
     setImageInsertStatus('Uploading to imgBB...', false);
     setImageUploadProgress(0, true);
     try {
@@ -1311,6 +1336,7 @@ async function uploadImageInsertToImgbb() {
             xhr.send(form);
         });
 
+        if (ticket !== imageInsertInputRevision) return;
         const data = payload.data || {};
         const directUrl = data.url || (data.image && data.image.url) || data.display_url || '';
         const catalogItem = saveImageInsertImgbbCatalogItem(data, imageInsertCurrentFileName);
@@ -1324,6 +1350,7 @@ async function uploadImageInsertToImgbb() {
             ? ('Upload complete. imgBB gallery saved: ' + directUrl)
             : 'Upload complete.', false);
     } catch (e) {
+        if (ticket !== imageInsertInputRevision) return;
         setImageUploadProgress(0, false);
         setImageInsertStatus('imgBB upload failed: ' + (e && e.message ? e.message : e), true);
     }
@@ -1342,6 +1369,7 @@ async function saveImageInsertToInternalDb() {
         setImageInsertStatus('Select or paste an image before saving internally.', true);
         return;
     }
+    const ticket = imageInsertInputRevision;
     const nowFingerprint = getImageInsertFingerprint(imageInsertCurrentDataUrl);
     if (imageInsertSavedInternalUrl) {
         if (imageInsertSavedFingerprint === nowFingerprint) {
@@ -1361,6 +1389,7 @@ async function saveImageInsertToInternalDb() {
             name: imageInsertCurrentFileName || ('internal_' + Date.now() + '.png')
         });
         const input = document.getElementById('img-insert-url');
+        if (ticket !== imageInsertInputRevision) return;
         if (input) input.value = saved.url;
         imageInsertSavedInternalId = saved.id;
         imageInsertSavedInternalUrl = saved.url;
@@ -1371,6 +1400,7 @@ async function saveImageInsertToInternalDb() {
         refreshImageInsertGallery();
         showToast('Image saved to internal DB.');
     } catch (e) {
+        if (ticket !== imageInsertInputRevision) return;
         setImageInsertStatus('Failed to save image internally: ' + (e && e.message ? e.message : e), true);
     }
 }

@@ -3520,17 +3520,7 @@ window.onload = async () => {
             if (items[i].type.indexOf('image') >= 0) {
                 const file = items[i].getAsFile();
                 if (!file) continue;
-                const reader = new FileReader();
-                reader.onload = function () {
-                    imageInsertCurrentDataUrl = String(reader.result || '');
-                    imageInsertCurrentFileName = file.name || ('pasted_' + Date.now() + '.png');
-                    clearImageInsertInternalSavedState();
-                    imageInsertChangedByCrop = false;
-                    setImageInsertPreview(imageInsertCurrentDataUrl);
-                    renderImageInsertInternalInfo();
-                    setImageInsertStatus('Image pasted. Click [imgBB] Upload to continue.', false);
-                };
-                reader.readAsDataURL(file);
+                readImageFileForInsertModal(file);
                 e.preventDefault();
                 break;
             }
@@ -13912,6 +13902,7 @@ async function renderImg2MathPreview() {
     const source = document.getElementById('img2math-preview-source');
     if (source && source.value !== result.value) source.value = result.value;
     const latex = cleanImg2MathLatex(result.value);
+    window.JenaMathResult?.update(latex);
     const version = (target.__jenaMathVersion || 0) + 1;
     target.__jenaMathVersion = version;
     const render = async function () {
@@ -14077,38 +14068,137 @@ function importSelectedTextIntoImg2Math() {
     if (status) status.textContent = '선택한 텍스트를 수식화할 입력으로 가져왔습니다. 인식 실행을 눌러 LaTeX로 변환하세요.';
 }
 
-async function insertImg2MathPreviewAsImage() {
-    const status = document.getElementById('img2math-status');
-    const button = document.getElementById('img2math-insert-image');
+let img2MathImageRendererPromise;
+function ensureImg2MathImageRenderer() {
+    if (img2MathImageRendererPromise) return img2MathImageRendererPromise;
+    img2MathImageRendererPromise = new Promise(function (resolve, reject) {
+        const frame = document.createElement('iframe');
+        frame.id = 'img2math-image-renderer';
+        frame.title = '수식 이미지 변환';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        frame.style.cssText = 'position:fixed;left:-100000px;top:0;width:2048px;height:1024px;visibility:hidden;pointer-events:none;border:0;';
+        const timer = setTimeout(function () { fail(new Error('수식 이미지 변환기를 불러오지 못했습니다.')); }, 15000);
+        function fail(error) { clearTimeout(timer); frame.remove(); img2MathImageRendererPromise = null; reject(error); }
+        frame.onerror = function () { fail(new Error('수식 이미지 변환기 로드 실패')); };
+        frame.onload = async function () {
+            try {
+                const mj = frame.contentWindow.MathJax;
+                if (!mj?.startup?.promise) throw new Error('수식 이미지 엔진을 불러오지 못했습니다.');
+                await mj.startup.promise;
+                if (typeof mj.tex2svgPromise !== 'function') throw new Error('SVG 변환 엔진이 준비되지 않았습니다.');
+                clearTimeout(timer);
+                resolve(frame);
+            } catch (error) { fail(error); }
+        };
+        frame.src = './js/math_render/math-image-renderer.html?v=20261207-1';
+        document.body.appendChild(frame);
+    });
+    return img2MathImageRendererPromise;
+}
+
+async function createImg2MathPng(latex) {
+    const frame = await ensureImg2MathImageRenderer();
+    const node = await frame.contentWindow.MathJax.tex2svgPromise(latex, { display: true, em: 18, ex: 9, containerWidth: 100000 });
+    if (node.querySelector('[data-mjx-error], merror')) throw new Error('수식 문법을 확인해 주세요. 이미지로 변환할 수 없습니다.');
+    const host = frame.contentDocument.getElementById('formula');
+    host.replaceChildren(node);
+    try { return await rasterizeImg2MathSvg(host); }
+    finally { host.replaceChildren(); }
+}
+
+// Rasterize only the MathJax SVG: DOM screenshots can capture assistive MathML
+// and clip wide formulas to the scroll viewport.
+async function rasterizeImg2MathSvg(preview) {
+    const original = preview.querySelector('mjx-container > svg');
+    if (!original) throw new Error('SVG 수식 미리보기를 찾지 못했습니다.');
+    const svg = original.cloneNode(true);
+    const rect = original.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) throw new Error('수식 이미지 크기를 확인하지 못했습니다.');
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    svg.setAttribute('width', String(rect.width));
+    svg.setAttribute('height', String(rect.height));
+    svg.style.cssText = 'color:#0f172a;background:transparent;';
+    // MathJax may reference a document-level font cache. Embed those glyphs so
+    // the serialized image is independent of the app and of other formulas.
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const copied = new Set();
+    function embedReferences(root) {
+        root.querySelectorAll('use').forEach(function (use) {
+            const href = use.getAttribute('href') || use.getAttribute('xlink:href') || '';
+            if (!href.startsWith('#') || copied.has(href)) return;
+            copied.add(href);
+            if (Array.from(svg.querySelectorAll('[id]')).some(node => node.id === href.slice(1))) return;
+            const glyph = document.getElementById(href.slice(1));
+            if (!glyph) throw new Error('수식 글리프를 찾지 못했습니다: ' + href);
+            const clone = glyph.cloneNode(true);
+            defs.appendChild(clone);
+            embedReferences(clone);
+        });
+    }
+    embedReferences(svg);
+    svg.prepend(defs);
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const padding = 12;
+        const scale = Math.min(2, 16384 / (rect.width + padding * 2), 16384 / (rect.height + padding * 2), Math.sqrt(32000000 / ((rect.width + padding * 2) * (rect.height + padding * 2))));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.ceil((rect.width + padding * 2) * scale));
+        canvas.height = Math.max(1, Math.ceil((rect.height + padding * 2) * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('이미지 변환 캔버스를 만들지 못했습니다.');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
+        ctx.drawImage(image, padding, padding, rect.width, rect.height);
+        return canvas.toDataURL('image/png');
+    } finally { URL.revokeObjectURL(url); }
+}
+
+let img2MathImageSending = false;
+async function insertImg2MathPreviewAsImage(options) {
+    if (img2MathImageSending) return;
+    const fromPreview = options?.fromPreview === true;
+    const status = document.getElementById(fromPreview ? 'img2math-preview-send-status' : 'img2math-status');
+    const buttons = ['img2math-insert-image', 'img2math-preview-send-image'].map(id => document.getElementById(id));
     const output = document.getElementById('img2math-result');
     const latex = cleanImg2MathLatex(output && output.value);
-    if (!latex) { showToast('이미지로 삽입할 수식이 없습니다.'); return; }
+    if (!latex) {
+        if (status) status.textContent = '이미지로 삽입할 수식이 없습니다.';
+        showToast('이미지로 삽입할 수식이 없습니다.'); return;
+    }
+    img2MathImageSending = true;
     try {
-        if (button) button.disabled = true;
+        buttons.forEach(button => { if (button) button.disabled = true; });
         if (status) status.textContent = '수식 미리보기를 PNG 이미지로 변환하고 있습니다.';
-        await renderImg2MathPreview();
-        const preview = document.getElementById('img2math-render');
-        if (!preview || !preview.querySelector('mjx-container')) throw new Error('렌더링된 수식 미리보기를 찾지 못했습니다.');
-        await loadOptionalScript('html2canvas', function () { return typeof window.html2canvas === 'function'; });
-        const canvas = await window.html2canvas(preview, {
-            backgroundColor: '#ffffff',
-            scale: Math.max(2, Math.min(3, window.devicePixelRatio || 1)),
-            logging: false,
-            useCORS: true
-        });
-        const dataUrl = canvas.toDataURL('image/png');
+        const dataUrl = await createImg2MathPng(latex);
         if (typeof window.openImageInsertModal !== 'function' || typeof window.applyImageInsertDataUrl !== 'function') {
             throw new Error('이미지 삽입 모듈을 불러오지 못했습니다.');
         }
-        closeImg2MathPopup();
         window.openImageInsertModal();
-        window.applyImageInsertDataUrl(dataUrl, 'img2math-formula-' + Date.now() + '.png');
+        const accepted = await window.applyImageInsertDataUrl(dataUrl, 'img2math-formula-' + Date.now() + '.png');
+        if (accepted === false) throw new Error('이미지 삽입창이 수식 이미지를 받지 못했습니다.');
+        const received = document.getElementById('img-insert-preview');
+        if (!received || received.getAttribute('src') !== dataUrl) throw new Error('이미지 삽입창에 이미지가 전달되지 않았습니다.');
+        await received.decode();
+        if (!(received.naturalWidth > 0)) throw new Error('전달한 이미지를 표시하지 못했습니다.');
+        if (fromPreview) {
+            if (document.getElementById('img2math-preview-close-after-send')?.checked !== false) document.getElementById('img2math-preview-dialog').close();
+        } else if (document.getElementById('img2math-close-after-insert')?.checked !== false) closeImg2MathPopup();
+        if (status) status.textContent = '이미지 삽입창으로 보냈습니다.';
         setImageInsertStatus('수식 미리보기를 PNG로 가져왔습니다. 문서내부저장 또는 imgBB 업로드 후 삽입하세요.', false);
         showToast('수식 미리보기를 이미지 삽입창으로 옮겼습니다.');
     } catch (error) {
-        if (status) status.textContent = '이미지 변환 실패: ' + (error && error.message ? error.message : String(error));
+        const message = '이미지 전달 실패: ' + (error && error.message ? error.message : String(error));
+        if (status) status.textContent = message;
+        showToast(message);
     } finally {
-        if (button) button.disabled = false;
+        img2MathImageSending = false;
+        buttons.forEach(button => { if (button) button.disabled = false; });
     }
 }
 
@@ -14123,7 +14213,10 @@ function insertImg2MathResult() {
     const block = '$$\n' + latex + '\n$$';
     editorTextarea.value = raw.slice(0, start) + block + raw.slice(end);
     currentMarkdown = editorTextarea.value;
-    closeImg2MathPopup();
+    const cursor = start + block.length;
+    img2MathSelection = { start: cursor, end: cursor };
+    resetImg2MathEditTarget();
+    if (document.getElementById('img2math-close-after-insert')?.checked !== false) closeImg2MathPopup();
     editorTextarea.focus();
     editorTextarea.setSelectionRange(start + block.length, start + block.length);
     renderMarkdown();
@@ -14308,6 +14401,12 @@ function setImg2MathPreviewView(mode) {
 function bindImg2MathPreviewControls() {
     const dialog = document.getElementById('img2math-preview-dialog');
     const target = document.getElementById('img2math-render');
+    document.getElementById('img2math-preview-send-image').onclick = () => insertImg2MathPreviewAsImage({ fromPreview: true });
+    const closeAfterSend = document.getElementById('img2math-preview-close-after-send');
+    try { closeAfterSend.checked = localStorage.getItem('jenaMathPreviewCloseAfterSend') !== 'false'; } catch (_) { }
+    closeAfterSend.addEventListener('change', function () {
+        try { localStorage.setItem('jenaMathPreviewCloseAfterSend', String(closeAfterSend.checked)); } catch (_) { }
+    });
     target.addEventListener('click', openImg2MathPreviewWindow);
     target.addEventListener('keydown', event => {
         if (event.target === target && (event.key === 'Enter' || event.key === ' ')) {
@@ -14563,6 +14662,15 @@ function bindImg2MathPopup() {
     if (!wrap || !drop || !file || !result) return;
     img2MathBound = true;
     bindImg2MathFloatingWindow();
+    window.JenaMathResult?.bind({
+        getLatex: function () { return cleanImg2MathLatex(result.value); },
+        fallbackCopy: fallbackCopyCodeBlockText
+    });
+    const closeAfterInsert = document.getElementById('img2math-close-after-insert');
+    try { closeAfterInsert.checked = localStorage.getItem('jenaMathCloseAfterInsert') !== 'false'; } catch (_) { }
+    closeAfterInsert.addEventListener('change', function () {
+        try { localStorage.setItem('jenaMathCloseAfterInsert', String(closeAfterInsert.checked)); } catch (_) { }
+    });
     document.getElementById('img2math-import-source').onclick = importImg2MathSourceText;
     document.getElementById('img2math-replace').onclick = replaceImg2MathResult;
     document.getElementById('img2math-import-result').onclick = importSelectedLatexIntoImg2Math;

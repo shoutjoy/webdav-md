@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261207-source-apply-1';
+const CACHE_VERSION = '20261207-math-preview-send-1';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
@@ -11,6 +11,13 @@ const CORE_ASSETS = [
   './css/style.css',
   './css/tailwind-static.css',
   './js/app.js',
+  './js/math_render/math-image-renderer.html?v=20261207-1',
+  './vendor/mathjax/tex-mml-svg.min.js',
+  './imageDB/image_insert.js?v=20261207-image-clear-1',
+  './js/jena-math-result.js?v=20261207-hwp-1',
+  './rHwp/tex-equation.mjs?v=20261207-hwp-1',
+  './rHwp/tex-equation.mjs',
+  './rHwp/vendor/katex/katex.mjs',
   './js/mermaid/mermaid-extensions.js?v=20261207-3',
   './js/mermaid/mermaid-editor/ai-quality.js?v=20261207-grammar-1',
   './js/mermaid/mermaid-editor/skills/xy-chart/SKILL.md?v=20261207-grammar-1',
