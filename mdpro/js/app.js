@@ -554,8 +554,11 @@ let isEditMode = true;
 let pageScale = 1.0;
 let fontSize = 16;
 document.documentElement.style.setProperty('--md-app-font-size', `${fontSize}px`);
-let headerScale = 0.7;
+const MAIN_HEADER_SCALE_DEFAULT_KEY = 'md_viewer_main_header_scale_default_v1';
+const MAIN_HEADER_SCALE_DEFAULT = 0.9;
+let headerScale = getMainHeaderScaleDefault();
 document.documentElement.style.setProperty('--md-header-scale', `${headerScale}`);
+adjustHeaderScale(0);
 let mainHeaderBackgroundRemoved = false;
 try {
     mainHeaderBackgroundRemoved = localStorage.getItem(MAIN_HEADER_BACKGROUND_REMOVED_KEY) === '1';
@@ -3079,6 +3082,8 @@ function organizeSettingsDashboard() {
     }
     if (googleCalendar) appendToColumn(generalColumn, googleCalendar);
     if (codeColors) appendToColumn(generalColumn, codeColors);
+    const mainHeaderSettings = document.getElementById('main-header-settings-card');
+    if (mainHeaderSettings) appendToColumn(generalColumn, mainHeaderSettings);
     if (pvHeaderSettings) appendToColumn(generalColumn, pvHeaderSettings);
     if (mermaidDisplay) appendToColumn(generalColumn, mermaidDisplay);
     if (shortcuts) appendToColumn(generalColumn, shortcuts);
@@ -11623,6 +11628,33 @@ function adjustFontSize(delta) {
     }));
 }
 
+function getMainHeaderScaleDefault() {
+    try {
+        const raw = localStorage.getItem(MAIN_HEADER_SCALE_DEFAULT_KEY);
+        if (raw === null || raw.trim() === '') return MAIN_HEADER_SCALE_DEFAULT;
+        const value = Number(raw);
+        if (Number.isFinite(value) && value >= 0.55 && value <= 1.5) return Math.round(value * 100) / 100;
+    } catch (_) {}
+    return MAIN_HEADER_SCALE_DEFAULT;
+}
+
+function syncMainHeaderScaleSettingsUi() {
+    const percent = Math.round(getMainHeaderScaleDefault() * 100);
+    const range = document.getElementById('main-header-scale-default-setting');
+    const value = document.getElementById('main-header-scale-default-value');
+    if (range) range.value = String(percent);
+    if (value) value.textContent = `${percent}%`;
+}
+
+function setMainHeaderScaleDefaultPercent(percent) {
+    const value = Number(percent);
+    if (!Number.isFinite(value)) return;
+    headerScale = Math.max(0.55, Math.min(1.5, Math.round(value) / 100));
+    try { localStorage.setItem(MAIN_HEADER_SCALE_DEFAULT_KEY, String(headerScale)); } catch (_) {}
+    adjustHeaderScale(0);
+    syncMainHeaderScaleSettingsUi();
+}
+
 function adjustHeaderScale(delta) {
     headerScale = Math.max(0.55, Math.min(1.5, Math.round((headerScale + Number(delta || 0)) * 100) / 100));
     document.documentElement.style.setProperty('--md-header-scale', `${headerScale}`);
@@ -12042,6 +12074,7 @@ function initSettings() {
     applyGoogleCalendarVisibility(calendarEnabled);
     loadGoogleCalendarOptionsUI();
     syncMermaidDisplayModeUI();
+    syncMainHeaderScaleSettingsUi();
     if (typeof syncPreviewPopupHeaderSettingsUi === 'function') syncPreviewPopupHeaderSettingsUi();
 }
 
@@ -13218,6 +13251,7 @@ function initializeSettingsContainerFolds() {
     enhanceSettingsCardFold('ai-user-settings-card', ':scope > p:first-child', '', '', '사용자 정보');
     enhanceSettingsCardFold('google-calendar-settings-card', ':scope > div:first-child', '', '', 'Google 캘린더');
     enhanceSettingsCardFold('code-color-settings-card', ':scope > h4:first-child', '', '', '코드 색상');
+    enhanceSettingsCardFold('main-header-settings-card', ':scope > div:first-child', '', '', '문서 헤더 기본값');
     enhanceSettingsCardFold('pv-header-settings-card', ':scope > div:first-child', '', '', 'PV 헤더 표시');
     enhanceSettingsCardFold('mermaid-display-settings-card', ':scope > h4:first-child', '', '', 'Mermaid 표시');
     enhanceSettingsCardFold(
@@ -17392,6 +17426,7 @@ const SETTINGS_EXPORT_LOCAL_KEYS = [
     SETTINGS_CONTAINER_FOLD_STATE_KEY,
     FILE_DOWNLOAD_PREFIX_KEY,
     MAIN_HEADER_BACKGROUND_REMOVED_KEY,
+    MAIN_HEADER_SCALE_DEFAULT_KEY,
     AI_USE_FOLD_KEY,
     AI_CHAT_SETTINGS_FOLD_KEY,
     SCHOLAR_LM_SETTINGS_FOLD_KEY,
@@ -22935,6 +22970,7 @@ function openSettingsModal() {
     applySettingsModalFullscreenUI();
     updateSettingsModalResponsiveLayout();
     initializeSettingsContainerFolds();
+    syncMainHeaderScaleSettingsUi();
     if (typeof syncPreviewPopupHeaderSettingsUi === 'function') syncPreviewPopupHeaderSettingsUi();
     applySettingsShortcutsFold(getSettingsShortcutsFoldedFromLocal());
     syncFileDownloadPrefixSettingUI();
@@ -24074,6 +24110,7 @@ window.toggleInputModalImagePanel = toggleInputModalImagePanel;
 window.setInputModalImagePanelToggleState = setInputModalImagePanelToggleState;
 window.adjustPageScale = adjustPageScale;
 window.adjustFontSize = adjustFontSize;
+window.setMainHeaderScaleDefaultPercent = setMainHeaderScaleDefaultPercent;
 window.adjustHeaderScale = adjustHeaderScale;
 window.setMainHeaderBackgroundRemoved = setMainHeaderBackgroundRemoved;
 window.adjustEditorHorizontalShift = adjustEditorHorizontalShift;
