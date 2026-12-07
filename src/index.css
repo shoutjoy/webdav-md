@@ -320,6 +320,11 @@ body { margin: 0; background: #e9edf3; }
 .panel-resize-handle.is-top-right span, .panel-resize-handle.is-bottom-right span { width:9px; height:9px; border-right:3px solid #6366f1; border-radius:1px; background:transparent; box-shadow:none; }
 .panel-resize-handle.is-top-right span { border-top:3px solid #6366f1; }
 .panel-resize-handle.is-bottom-right span { border-bottom:3px solid #6366f1; }
+/* Keep the iframe's scrollbars inside the panel resize hit areas. */
+.mdpro-stage:has(> .panel-resize-handle):not(.is-app-fullscreen) > .mdpro-workspace {
+    box-sizing:border-box;
+    padding:0 18px 18px 12px;
+}
 .is-panel-holding .webdav-explorer-bar, .is-panel-holding .mdpro-stage-bar { animation:panel-hold var(--panel-hold-duration, 2s) linear forwards; cursor:progress; }
 .is-panel-ready .webdav-explorer-bar, .is-panel-ready .mdpro-stage-bar { box-shadow:inset 0 -3px #6366f1; }
 @keyframes panel-hold { from { box-shadow:inset 0 -3px #6366f100; } to { box-shadow:inset 0 -3px #6366f1; } }
