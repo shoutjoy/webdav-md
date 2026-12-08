@@ -1,0 +1,5 @@
+{
+  "script": "x = - {3} over {4} + sqrt {{a}_{1}^{2} + beta}",
+  "examples": 6,
+  "errors": []
+}

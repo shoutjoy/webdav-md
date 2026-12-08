@@ -13,7 +13,7 @@
         }
     };
 
-    var DEFAULT_SCRIPT_URL = 'js/math_render/math_render.js?v=20261126-r-member-1';
+    var DEFAULT_SCRIPT_URL = 'js/math_render/math_render.js?v=20261207-math-edit-1';
     var DEFAULT_MATHJAX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js';
     var TYPESET_QUEUES = typeof WeakMap === 'function' ? new WeakMap() : null;
     var fallbackTypesetQueue = Promise.resolve();
@@ -213,12 +213,12 @@
                 });
             }).join('');
         },
-        createMarkedInput: function (raw) {
-            return this.protectMathSegments(this.prepareMarkdown(raw));
+        createMarkedInput: function (raw, options) {
+            return this.protectMathSegments(this.prepareMarkdown(raw), options);
         },
-        renderMarkdown: function (markdownParser, raw) {
+        renderMarkdown: function (markdownParser, raw, options) {
             var parse = getMarkdownParser(markdownParser);
-            var prepared = this.createMarkedInput(raw);
+            var prepared = this.createMarkedInput(raw, options);
             if (!parse) return Promise.resolve(prepared.restoreHtml(prepared.text));
             try {
                 return Promise.resolve(parse(prepared.text)).then(function (html) {
@@ -228,9 +228,9 @@
                 return Promise.reject(err);
             }
         },
-        renderMarkdownSync: function (markdownParser, raw) {
+        renderMarkdownSync: function (markdownParser, raw, options) {
             var parse = getMarkdownParser(markdownParser);
-            var prepared = this.createMarkedInput(raw);
+            var prepared = this.createMarkedInput(raw, options);
             if (!parse) return prepared.restoreHtml(prepared.text);
             var html = parse(prepared.text);
             if (html != null && typeof html.then === 'function') {
@@ -246,7 +246,7 @@
                 fallbackHtml = '<p>' + escapeHtml(fallbackText).replace(/\n/g, '<br>') + '</p>';
             }
             if (!markdownParser) return Promise.resolve(fallbackHtml);
-            return this.renderMarkdown(markdownParser, raw).catch(function () {
+            return this.renderMarkdown(markdownParser, raw, opts).catch(function () {
                 return fallbackHtml;
             });
         },
@@ -259,7 +259,7 @@
             }
             if (!markdownParser) return fallbackHtml;
             try {
-                return this.renderMarkdownSync(markdownParser, raw);
+                return this.renderMarkdownSync(markdownParser, raw, opts);
             } catch (_) {
                 return fallbackHtml;
             }
@@ -341,7 +341,16 @@
         },
         protectStatisticalMarkers: function (text) {
             function literalStars(match) { return match.replace(/\*/g, '&#42;'); }
-            return String(text || '')
+            // Paired bold owns its closing stars (e.g. **0.92**). Shield it
+            // before looking for numeric significance suffixes. Never pair
+            // across table cells or lines: .42** | .51** are literal estimates.
+            var bold = [];
+            var source = String(text || '').replace(/(^|[^\\*])(\*{2,3})(?!\*)([^|\n]*?\S)\2(?!\*)/g, function (match, prefix) {
+                var token = '\uE000MDPRO_STAT_BOLD_' + bold.length + '\uE001';
+                bold.push(match.slice(prefix.length));
+                return prefix + token;
+            });
+            var output = source
                 // A cell containing only significance stars is not emphasis.
                 .replace(/(^|\|)[ \t]*\*{1,3}(?=[ \t]*\|)/gm, literalStars)
                 .replace(/\|[ \t]*\*{1,3}[ \t]*$/gm, literalStars)
@@ -349,6 +358,9 @@
                 .replace(/(^|[^\w*\\])(-?(?:\d+(?:\.\d+)?|\.\d+))\*{1,3}(?!\*)(?=$|[\s|.,;:!?)\]])/g, literalStars)
                 // Significance legends, including < which must remain text.
                 .replace(/(^|[\s(,;:])\*{1,3}(?=\s*p\s*(?:[<=>≤≥]|&lt;|&gt;))/gi, literalStars);
+            return output.replace(/\uE000MDPRO_STAT_BOLD_(\d+)\uE001/g, function (token, index) {
+                return bold[Number(index)];
+            });
         },
         protectMathSegments: function (md, options) {
             var src = String(md || '');
@@ -357,6 +369,7 @@
             var codePattern = /`{3,}[^\n]*\n[\s\S]*?\n`{3,}|~{3,}[^\n]*\n[\s\S]*?\n~{3,}|(`+)(?!`)[\s\S]*?\1(?!`)/g;
             var slots = [];
             var literalSlots = [];
+            var sourceSegments = [];
 
             function escapeHtml(value) {
                 return String(value || '')
@@ -427,11 +440,19 @@
                 out.push(token);
             }
 
-            function protectChunk(text) {
+            function protectChunk(text, sourceOffset) {
                 var s = String(text || '');
                 var out = [];
                 var i = 0;
                 var end = -1;
+                // Metadata describes authored ranges only; rendering remains unchanged.
+                function captureSlot(out, seg) {
+                    var slot = slots.length;
+                    pushSlot(out, seg);
+                    if (literalSlots.indexOf(slot) < 0 && /^(?:\$|\\{1,2}[\[(])/.test(seg)) {
+                        sourceSegments.push({ slot: slot, start: sourceOffset + i, end: sourceOffset + i + seg.length, raw: seg, normalized: slots[slot] });
+                    }
+                }
 
                 while (i < s.length) {
                     // Keep attributes and explicitly literal HTML opaque while
@@ -451,7 +472,7 @@
                         var member = s.slice(i).match(/^(?:[A-Za-z]|\.(?!\d))[\w.]*(?:\$(?:[A-Za-z]|\.(?!\d))[\w.]*)+/);
                         if (member) {
                             literalSlots.push(slots.length);
-                            pushSlot(out, member[0]);
+                            captureSlot(out, member[0]);
                             i += member[0].length;
                             continue;
                         }
@@ -461,7 +482,7 @@
                         var doubledClose = s.slice(i, i + 3) === '\\\\(' ? '\\\\)' : '\\\\]';
                         end = s.indexOf(doubledClose, i + 3);
                         if (end >= 0) {
-                            pushSlot(out, s.slice(i, end + 3));
+                            captureSlot(out, s.slice(i, end + 3));
                             i = end + 3;
                             continue;
                         }
@@ -470,7 +491,7 @@
                     if (s[i] === '\\' && s[i + 1] === '[') {
                         end = s.indexOf('\\]', i + 2);
                         if (end >= 0) {
-                            pushSlot(out, s.slice(i, end + 2));
+                            captureSlot(out, s.slice(i, end + 2));
                             i = end + 2;
                             continue;
                         }
@@ -479,7 +500,7 @@
                     if (s[i] === '\\' && s[i + 1] === '(') {
                         end = s.indexOf('\\)', i + 2);
                         if (end >= 0) {
-                            pushSlot(out, s.slice(i, end + 2));
+                            captureSlot(out, s.slice(i, end + 2));
                             i = end + 2;
                             continue;
                         }
@@ -494,7 +515,7 @@
                             }
                         }
                         if (end >= 0) {
-                            pushSlot(out, s.slice(i, end + 2));
+                            captureSlot(out, s.slice(i, end + 2));
                             i = end + 2;
                             continue;
                         }
@@ -509,7 +530,7 @@
                             }
                         }
                         if (end >= 0) {
-                            pushSlot(out, s.slice(i, end + 1));
+                            captureSlot(out, s.slice(i, end + 1));
                             i = end + 1;
                             continue;
                         }
@@ -524,7 +545,7 @@
                         var backslashes = 0;
                         for (var b = i - 1; b >= 0 && s[b] === '\\'; b -= 1) backslashes += 1;
                         if (backslashes % 2 === 0) {
-                            pushSlot(out, '~');
+                            captureSlot(out, '~');
                             i += 1;
                             continue;
                         }
@@ -540,14 +561,15 @@
             var cursor = 0;
             var protectedText = '';
             src.replace(codePattern, function (code, ticks, offset) {
-                protectedText += protectChunk(src.slice(cursor, offset)) + code;
+                protectedText += protectChunk(src.slice(cursor, offset), cursor) + code;
                 cursor = offset + code.length;
                 return code;
             });
-            protectedText += protectChunk(src.slice(cursor));
+            protectedText += protectChunk(src.slice(cursor), cursor);
 
             return {
                 text: protectedText,
+                sourceSegments: sourceSegments,
                 restoreHtml: function (html) {
                     var out = String(html || '');
                     for (var i = 0; i < slots.length; i += 1) {
@@ -555,6 +577,9 @@
                         // Entities alone become dollar text nodes again in the
                         // DOM. MathJax must also skip these literal R spans.
                         if (literalSlots.indexOf(i) >= 0) restored = '<span class="mathjax_ignore">' + restored + '</span>';
+                        if (options && options.annotateMath && sourceSegments.some(function (part) { return part.slot === i; })) {
+                            restored = '<span class="mdpro-math-source" data-math-source="' + escAttr(slots[i]) + '">' + restored + '</span>';
+                        }
                         out = out.split('@@MATHSEG_' + i + '@@').join(restored);
                     }
                     return out;

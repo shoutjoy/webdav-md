@@ -12,6 +12,7 @@ import { createLocalLlmProxyMiddleware } from './src/localLlmProxy.js';
 import { createLemonadeProxyMiddleware } from './src/lemonadeProxy.js';
 import { createSystemUsageMiddleware } from './src/systemUsageServer.js';
 import { createMdproScriptMiddleware } from './src/mdproScriptServer.js';
+import { createLocalLoginMiddleware } from './src/localLoginServer.js';
 
 const WEB_DAV_PROXY_PATH = '/__webdav_proxy';
 const WEB_DAV_TARGET = 'https://webdav.freemath.synology.me';
@@ -34,6 +35,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      { name: 'launcher-local-login', configureServer(server) { server.middlewares.use(createLocalLoginMiddleware()); } },
       react(),
       tailwindcss(),
       {

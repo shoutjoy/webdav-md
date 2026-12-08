@@ -1,0 +1,18 @@
+{
+  "browser": "158.0.8127.108",
+  "parser": "local vendor Marked at CDN URL (test only)",
+  "actualCsvDownloads": true,
+  "bomKoreanCrLfEscapingAndMultiline": true,
+  "mergedRaggedAndRowGroups": true,
+  "sourceDomFilenamePathSelectionPreserved": true,
+  "existingViewCopyVisible": true,
+  "noResizeOverlayFromCsvClick": true,
+  "actualHtmlTsvClipboardAndFallback": true,
+  "mergedCellsAndBoldCopied": true,
+  "simulatedErrorCancelAndBusy": true,
+  "modeRerenderEscScroll": true,
+  "desktopMobileDarkFocus": true,
+  "touchSingleRow44pxDownload": true,
+  "printControlsHidden": true,
+  "pageErrors": []
+}

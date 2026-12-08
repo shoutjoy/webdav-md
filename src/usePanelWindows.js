@@ -1,5 +1,11 @@
 import { useEffect } from 'react';
 
+const MOVE_MODE_KEY = 'mdpro-panel-move-mode';
+const readMoveMode = () => {
+  try { return localStorage.getItem(MOVE_MODE_KEY) === 'hold' ? 'hold' : 'immediate'; }
+  catch { return 'immediate'; }
+};
+
 // Keep the initial split layout until the user moves or resizes a panel.
 export default function usePanelWindows({ mdpro = true, explorer = true } = {}) {
   useEffect(() => {
@@ -24,15 +30,19 @@ export default function usePanelWindows({ mdpro = true, explorer = true } = {}) 
       const bar = event.target.closest('.webdav-explorer-bar, .mdpro-stage-bar');
       if (!handle && (!bar || event.target.closest('button, input, a, select'))) return;
       const panel = event.target.closest(selector);
-      if (!panel || panel.classList.contains('is-app-fullscreen')) return;
+      if (!panel || (panel.classList.contains('is-app-fullscreen') || panel.classList.contains('is-window-fullscreen'))) return;
       event.preventDefault();
       const rect = panel.getBoundingClientRect();
       const capture = handle || bar;
       capture.setPointerCapture(event.pointerId);
-      interaction = { panel, edge: handle?.dataset.panelEdge, x: event.clientX, y: event.clientY, rect, capture, pointerId: event.pointerId, active: Boolean(handle) };
-      if (handle) {
+      const isMdpro = panel.classList.contains('mdpro-stage');
+      const immediate = isMdpro && readMoveMode() === 'immediate';
+      const holdMs = isMdpro ? 3000 : 2000;
+      interaction = { panel, edge: handle?.dataset.panelEdge, x: event.clientX, y: event.clientY, rect, capture, pointerId: event.pointerId, active: Boolean(handle) || immediate };
+      if (handle || immediate) {
         document.body.classList.add('is-panel-moving');
       } else {
+        panel.style.setProperty('--panel-hold-duration', `${holdMs}ms`);
         panel.classList.add('is-panel-holding');
         holdTimer = setTimeout(() => {
           if (!interaction) return;
@@ -40,7 +50,7 @@ export default function usePanelWindows({ mdpro = true, explorer = true } = {}) 
           panel.classList.remove('is-panel-holding');
           panel.classList.add('is-panel-ready');
           document.body.classList.add('is-panel-moving');
-        }, 2000);
+        }, holdMs);
       }
     };
     const move = (event) => {
@@ -84,13 +94,14 @@ export default function usePanelWindows({ mdpro = true, explorer = true } = {}) 
     const restore = (event) => {
       if (!event.target.closest('.webdav-explorer-bar, .mdpro-stage-bar') || event.target.closest('button, input, a, select')) return;
       const panel = event.target.closest(selector);
-      if (!panel || panel.classList.contains('is-app-fullscreen')) return;
+      if (!panel || (panel.classList.contains('is-app-fullscreen') || panel.classList.contains('is-window-fullscreen'))) return;
       panel.classList.remove('is-floating-panel');
       for (const key of ['left', 'top', 'width', 'height']) panel.style[key] = '';
     };
     const fit = () => {
       document.querySelectorAll('.is-floating-panel').forEach(panel => {
-        if (panel.classList.contains('is-app-fullscreen')) return;
+        if (panel.classList.contains('is-window-minimized')) return;
+        if ((panel.classList.contains('is-app-fullscreen') || panel.classList.contains('is-window-fullscreen'))) return;
         const rect = panel.getBoundingClientRect();
         const width = Math.min(rect.width, window.innerWidth);
         const height = Math.min(rect.height, window.innerHeight);
@@ -110,6 +121,17 @@ export default function usePanelWindows({ mdpro = true, explorer = true } = {}) 
     const release = (event) => {
       if (event.pointerId === interaction?.pointerId) finish();
     };
+    const syncMoveMode = (event) => {
+      if (event?.type === 'storage' && event.key !== MOVE_MODE_KEY && event.key !== null) return;
+      finish();
+      const title = readMoveMode() === 'hold'
+        ? '3초 이상 누른 뒤 드래그하여 MDPRO 창 이동 · 더블클릭으로 원위치'
+        : '즉시 드래그하여 MDPRO 창 이동 · 더블클릭으로 원위치';
+      document.querySelectorAll('.mdpro-stage-bar').forEach(bar => { bar.title = title; });
+    };
+    syncMoveMode();
+    window.addEventListener('storage', syncMoveMode);
+    window.addEventListener('mdpro-panel-move-mode-change', syncMoveMode);
     document.addEventListener('pointerdown', down);
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', release);
@@ -121,6 +143,8 @@ export default function usePanelWindows({ mdpro = true, explorer = true } = {}) 
     window.addEventListener('resize', fit);
     return () => {
       finish();
+      window.removeEventListener('storage', syncMoveMode);
+      window.removeEventListener('mdpro-panel-move-mode-change', syncMoveMode);
       document.removeEventListener('pointerdown', down);
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', release);

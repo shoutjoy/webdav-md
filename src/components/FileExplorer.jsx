@@ -63,7 +63,7 @@ function TreeItem({ item, depth, expandedPaths, selectedFolderPath, activeFilePa
         <button type="button" onClick={(event) => { event.stopPropagation(); onCreateFolder(item.remotePath); }} disabled={loading} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-700" title={`${item.name}에 폴더 생성`} aria-label={`${item.name} 폴더에 폴더 생성`}><FolderPlus size={14}/></button>
       </div>}
       {fileToolsMode !== 'hidden' && <div className={`ml-1 shrink-0 items-center gap-0.5 ${fileToolsMode === 'always' ? 'flex' : 'hidden group-hover:flex group-focus-within:flex'}`}>
-        {!item.isArchiveEntry && (item.isDirectory ? <button type="button" onClick={() => onCopyUrl(item.remotePath, itemKey)} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-700" title="폴더 원본 URL 복사">{copiedKey === itemKey ? <Check size={14} className="text-green-500"/> : <Copy size={14}/>}</button> : <button type="button" onClick={() => onShareFile(item)} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-700" title="pwShare / openShare 링크 만들기"><Share2 size={14}/></button>)}
+        {!item.isArchiveEntry && (item.isDirectory ? <button type="button" onClick={() => onCopyUrl(item.remotePath, itemKey)} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-700" title="폴더 원본 URL 복사">{copiedKey === itemKey ? <Check size={14} className="text-green-500"/> : <Copy size={14}/>}</button> : <button type="button" onClick={() => onShareFile(item)} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-700" title="pwShare / innerShare / 내부 링크 만들기"><Share2 size={14}/></button>)}
         {!item.isDirectory && !item.isArchive && <button type="button" onClick={() => onOpenFile(item)} disabled={editorLoading} className="rounded p-1 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-40 dark:hover:bg-slate-700" title="열기 (이미지는 FMA)"><Eye size={14}/></button>}
         {!item.isDirectory && !item.isArchiveEntry && <button type="button" onClick={() => onDownload(item.name)} disabled={loading} className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" title="다운로드"><Download size={14}/></button>}
         {!item.isArchiveEntry && <button type="button" onClick={() => onRename(item)} disabled={loading} className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700" title="이름 변경"><Edit size={14}/></button>}
@@ -75,7 +75,7 @@ function TreeItem({ item, depth, expandedPaths, selectedFolderPath, activeFilePa
   </>;
 }
 
-export default function FileExplorer({ files, directoryTree, activeFilePath, loading, refreshing, onRefresh, moveProgress, editorLoading, copiedKey, isDragging, explorerWidth, compact, folderSelectionMode, formatBytes, onDragEnter, onDragLeave, onDragOver, onDrop, onOpenDirectory, onOpenArchive, onCopyUrl, onShareFile, onOpenFile, onDownload, onRename, onMove, onMoveSelected, onDelete, onCreateFile, onCreateFolder, onRequestCreateFile, onRequestCreateFolder, onToggleCompact, showHiddenItems, onShowHiddenItemsChange, defaultSharePassword, onDefaultSharePasswordChange, backupCredentials }) {
+export default function FileExplorer({ files, directoryTree, activeFilePath, loading, refreshing, onRefresh, moveProgress, editorLoading, copiedKey, isDragging, explorerWidth, compact, folderSelectionMode, formatBytes, onDragEnter, onDragLeave, onDragOver, onDrop, onOpenDirectory, onOpenArchive, onCopyUrl, onShareFile, onOpenFile, onDownload, onRename, onMove, onMoveSelected, onDelete, onCreateFile, onCreateFolder, onRequestCreateFile, onRequestCreateFolder, onToggleCompact, onMinimize, showHiddenItems, onShowHiddenItemsChange, defaultSharePassword, onDefaultSharePasswordChange, backupCredentials }) {
   const [expandedPaths, setExpandedPaths] = useState(() => new Set(['/']));
   const [selectedFolderPath, setSelectedFolderPath] = useState('/');
   const [selectionMode, setSelectionMode] = useState(false);
@@ -255,6 +255,7 @@ export default function FileExplorer({ files, directoryTree, activeFilePath, loa
       <PanelLeftOpen size={18}/>
     </button>
     <strong className="webdav-compact-label">WebDAV</strong>
+    {onMinimize && <button type="button" onClick={onMinimize} aria-label="WebDAV 닫아 보관함에 넣기" title="WebDAV 닫아 보관함에 넣기">×</button>}
   </aside>;
 
   return <div className="webdav-explorer-root relative min-h-0 max-h-[calc(100vh-2rem)] min-w-[100px] overflow-auto overscroll-contain rounded-xl border border-slate-200 bg-white text-slate-800 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" style={{ flexBasis: `${explorerWidth}%` }} onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop} role="tree" aria-label="WebDAV 폴더 트리">
@@ -272,6 +273,7 @@ export default function FileExplorer({ files, directoryTree, activeFilePath, loa
         <button type="button" onClick={() => setSettingsOpen(true)} title="WebDAV 설정" aria-label="WebDAV 설정 열기"><Settings size={16}/></button>
         <button type="button" onClick={toggleAllFolders} disabled={directoryPaths.size === 0} className={allFoldersExpanded ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-100' : ''} title={allFoldersExpanded ? '모든 폴더 닫기' : '모든 폴더 열기'} aria-label={allFoldersExpanded ? '모든 폴더 닫기' : '모든 폴더 열기'} aria-pressed={allFoldersExpanded}><ChevronDown size={16} className={`transition-transform ${allFoldersExpanded ? 'rotate-180' : ''}`}/></button>
       </div>
+      {onMinimize && <button type="button" className="webdav-collapse-button" onClick={onMinimize} aria-label="WebDAV 닫아 보관함에 넣기" title="연결을 유지하고 오른쪽 보관함에 넣기">×</button>}
       <button type="button" className="webdav-collapse-button" onClick={onToggleCompact} title="WebDAV를 한 줄 띠로 접기" aria-label="WebDAV를 한 줄 띠로 접기"><PanelLeftClose size={16}/></button>
     </div>
     {isDragging && <div className="absolute inset-0 z-20 flex items-center justify-center border-2 border-dashed border-indigo-400 bg-indigo-50/90 text-indigo-600 pointer-events-none dark:bg-slate-900/90"><Upload size={20} className="mr-2"/>파일/폴더를 여기에 놓으세요</div>}

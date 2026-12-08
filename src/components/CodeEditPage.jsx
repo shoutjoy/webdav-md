@@ -1,3 +1,5 @@
+import WindowControls from './WindowControls.jsx';
+import SystemUsage from './SystemUsage.jsx';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import CodeMirror from 'codemirror';
 import 'codemirror/lib/codemirror.css';
@@ -125,6 +127,7 @@ function zoomReducer(state, action) {
 }
 
 export default function CodeEditPage({
+  windowChrome,
   selectedFile,
   editorContent,
   editorLoading,
@@ -265,7 +268,7 @@ export default function CodeEditPage({
 
   return (
     <div
-      className="code-editor-stage flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+      className={`code-editor-stage flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm ${windowChrome?.state !== 'open' && windowChrome ? 'is-window-minimized' : ''} ${windowChrome?.fullscreen && window.parent === window ? 'is-window-fullscreen' : ''}`}
       style={{ flexBasis: `${100 - explorerWidth}%` }}
     >
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2">
@@ -302,6 +305,8 @@ export default function CodeEditPage({
             <Save size={18} />
           </button>
         )}
+        <SystemUsage />
+        {windowChrome && <WindowControls {...windowChrome} label="MDPRO" />}
         {/* Zoom Controls - always show */}
         {showZoomControls && (
           <>

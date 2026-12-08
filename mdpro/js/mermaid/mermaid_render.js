@@ -147,6 +147,8 @@
                     polishMermaidSvg(node);
                     if (!custom || !Object.keys(custom).length) writeMermaidSvgCache(source, node.innerHTML, next);
                 }
+                global.MermaidExtensions?.enhance(wrapper, wrapper.getAttribute('data-mermaid-original-source') || storedSource);
+                global.MermaidAppearanceXY?.apply(node.querySelector('svg'), wrapper.getAttribute('data-mermaid-original-source') || storedSource, wrapper.__mdvMermaidAppearance?.xy);
                 if (wrapper.getAttribute('data-mermaid-mode') === 'fixed') applyFixedMermaidSize(wrapper);
                 else applyMermaidTransform(wrapper);
             } catch (error) {
@@ -233,6 +235,11 @@
             '.trt-mermaid-fixed-controls .trt-mermaid-fixed-fit{width:auto;min-width:42px;padding:0 8px;font-size:12px;}',
             '.trt-mermaid-fixed-controls .trt-mermaid-fixed-export{width:auto;min-width:40px;padding:0 7px;font-size:11px;}',
             '.trt-mermaid-theme-toggle{font-size:16px;font-weight:700;}',
+            '.trt-mermaid-fixed-controls .trt-mermaid-code-toggle{width:auto;padding:0 8px;font-size:12px;}',
+            '.trt-mermaid-code-panel{flex:1 0 100%;min-width:0;max-width:100%;text-align:left;}',
+            '.trt-mermaid-code-panel[hidden]{display:none !important;}',
+            '.trt-mermaid-code-panel pre{box-sizing:border-box;margin:0;padding:12px;max-height:320px;overflow:auto;white-space:pre;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;font:13px/1.6 monospace;user-select:text;}',
+            '.trt-mermaid-wrapper[data-mermaid-theme="dark"] .trt-mermaid-code-panel pre{background:#1e293b;color:#e2e8f0;border-color:#64748b;}',
             '.trt-mermaid-fixed-scale{min-width:46px;text-align:center;color:#475569;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}',
             '.dark .trt-mermaid-fixed-scale,.trt-mermaid-wrapper[data-mermaid-theme="dark"] .trt-mermaid-fixed-scale{color:#cbd5e1;}',
             '.dark .trt-mermaid-wrapper[data-mermaid-theme="light"] .trt-mermaid-fixed-scale,.trt-mermaid-wrapper[data-mermaid-theme="light"] .trt-mermaid-fixed-scale{color:#475569;}',
@@ -408,12 +415,13 @@
 
     function buildMermaidNodeFromCode(codeEl, options) {
         if (!codeEl) return null;
+        if (codeEl.closest('.trt-mermaid-code-panel')) return null;
         const pre = codeEl.parentElement;
         if (!pre || pre.tagName !== 'PRE') return null;
         const rawText = String(codeEl.textContent || '').trim();
         const className = String(codeEl.className || '').toLowerCase();
         const looksTagged = className.includes('mermaid') || className.includes('language-mermaid') || className.includes('lang-mermaid');
-        const looksLikeMermaid = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(rawText);
+        const looksLikeMermaid = typeof global.MermaidAppearanceSource?.isDiagramSource === 'function' ? global.MermaidAppearanceSource.isDiagramSource(rawText) : /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(rawText);
         if (!looksTagged && !looksLikeMermaid) return null;
         const prepared = preprocessMermaidSource(rawText);
         const source = prepared && prepared.source ? prepared.source : '';
@@ -548,7 +556,7 @@
     }
 
     function preprocessMermaidSource(source) {
-        var src = normalizeMermaidDiagramType(source).trim();
+        var src = normalizeMermaidDiagramType(global.MermaidExtensions ? global.MermaidExtensions.prepare(source).source : source).trim();
         if (!src) return { source: src, labelMap: null };
         if (global.MermaidAppearanceTypes?.type(src) === 'sankey-beta' || /^sankey-beta\b/i.test(src)) return preprocessSankeyBetaSource(src);
         if (global.MermaidLabelSanitizer && typeof global.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1141,6 +1149,35 @@
             controls.appendChild(button('', '', function () {
                 toggleMermaidTheme(wrapper).catch(function (error) { console.error('Mermaid theme change failed:', error); });
             }, 'trt-mermaid-theme-toggle'));
+            const codePanel = document.createElement('section');
+            codePanel.className = 'trt-mermaid-code-panel';
+            codePanel.id = 'trt-mermaid-code-' + (++appearancePanelSequence);
+            codePanel.hidden = true;
+            codePanel.setAttribute('aria-label', 'Mermaid 원본 코드');
+            const codePre = document.createElement('pre');
+            codePre.tabIndex = 0;
+            const code = document.createElement('code');
+            codePre.appendChild(code);
+            codePanel.appendChild(codePre);
+            const codeToggle = button('코드보기', 'Mermaid 원본 코드 펼치기/접기', function () {
+                code.textContent = wrapper.getAttribute('data-mermaid-original-source') || wrapper.getAttribute('data-mermaid-source') || '';
+                codePanel.hidden = !codePanel.hidden;
+                codeToggle.textContent = codePanel.hidden ? '코드보기' : '코드접기';
+                codeToggle.setAttribute('aria-expanded', String(!codePanel.hidden));
+            }, 'trt-mermaid-code-toggle');
+            codeToggle.setAttribute('aria-expanded', 'false');
+            codeToggle.setAttribute('aria-controls', codePanel.id);
+            codePanel.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    codePanel.hidden = true;
+                    codeToggle.textContent = '코드보기';
+                    codeToggle.setAttribute('aria-expanded', 'false');
+                    codeToggle.focus();
+                }
+            });
+            controls.appendChild(codeToggle);
+            controls.appendChild(codePanel);
             const appearanceControls = document.createElement('section');
             appearanceControls.className = 'trt-mermaid-appearance trt-mermaid-appearance-panel';
             appearanceControls.hidden = true;
@@ -1149,7 +1186,7 @@
             appearanceControls.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.stopPropagation(); if (global.MermaidAppearancePanel) global.MermaidAppearancePanel.setOpen(appearanceControls, appearanceToggle, false); else { appearanceControls.hidden = true; appearanceToggle.setAttribute('aria-expanded', 'false'); } appearanceToggle.focus(); }
             });
-            let customTools, custom2Tools;
+            let customTools, custom2Tools, xyTools;
             const status = document.createElement('span');
             status.setAttribute('role', 'status');
             function change(patch) {
@@ -1160,7 +1197,7 @@
                     update(); customTools?.refresh(); status.textContent = '';
                 }).catch(function (error) { status.textContent = '적용 실패: ' + error.message; }).finally(function () {
                     appearanceControls.querySelectorAll('button,input,select').forEach(el => { el.disabled = false; });
-                    custom2Tools?.refresh();
+                    custom2Tools?.refresh(); xyTools?.refresh();
                 });
             }
             const values = {}, fields = {}, directionButtons = [];
@@ -1169,6 +1206,7 @@
                 const legend = document.createElement('legend'); legend.textContent = title; group.append(legend); appearanceControls.append(group); return group;
             }
             const textGroup = category('글자'), edgeGroup = category('연결선·화살표'), nodeGroup = category('도형'), layoutGroup = category('배치');
+            // Attach after all original controls exist; insert directly below shapes.
             function pair(host, key, label, initial, step, min, max, unit) {
                 [min,max] = global.MermaidAppearanceSource?.ranges[key] || [min,max];
                 let boost = 1;
@@ -1235,22 +1273,54 @@
             });
             layoutGroup.append(directionGroup);
             const actions = category('적용과 기록');
-            actions.appendChild(button('초기화', '도표 스타일을 원래대로 복원', () => {
+            function actionRow(element) {
+                const row = document.createElement('div'), result = document.createElement('span');
+                row.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;width:100%';
+                result.setAttribute('role', 'status'); result.setAttribute('aria-live', 'polite');
+                result.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px';
+                element.style.flexShrink = '0'; row.append(element, result); actions.append(row);
+                return (message, error = false) => {
+                    result.textContent = (error ? '⚠ ' : '✓ ') + message;
+                    result.style.color = error ? '#dc2626' : 'inherit';
+                    // Applying code replaces the chart and its panel. Keep feedback visible.
+                    let notice = document.getElementById('mdpro-mermaid-action-notice');
+                    if (!notice) {
+                        notice = document.createElement('div'); notice.id = 'mdpro-mermaid-action-notice';
+                        notice.setAttribute('role', 'status'); notice.setAttribute('aria-live', 'polite');
+                        notice.setAttribute('popover', 'manual'); document.body.append(notice);
+                    }
+                    clearTimeout(notice.__hideTimer);
+                    notice.textContent = result.textContent;
+                    notice.style.cssText = 'position:fixed;inset:20px 20px auto auto;margin:0;max-width:calc(100vw - 40px);box-sizing:border-box;padding:12px 18px;border-radius:10px;border:1px solid ' + (error ? '#fca5a5' : '#86efac') + ';background:' + (error ? '#fef2f2' : '#f0fdf4') + ';color:' + (error ? '#991b1b' : '#166534') + ';box-shadow:0 6px 24px #0002;font:14px/1.5 system-ui,sans-serif;pointer-events:none;z-index:2147483647';
+                    if (notice.showPopover) notice.showPopover();
+                    notice.__hideTimer = setTimeout(() => notice.remove(), 4500);
+                };
+            }
+            const resetResult = actionRow(button('초기화', '도표 스타일을 원래대로 복원', async () => {
                 color.value = '#64748b'; nodeColor.value = '#64748b';
-                change({ custom: null, custom2: null, pointSize: null, chartWidth: null, chartHeight: null, layoutSpacing: null, font: null, stroke: null, arrowSize: null, edgeLength: null, width: null, color: null, nodeStroke: null, nodeColor: null, fill: null, alpha: null, textColor: null, direction: null, fontFamily: null, fontWeight: null });
+                await change({ custom: null, custom2: null, xy: null, pointSize: null, chartWidth: null, chartHeight: null, layoutSpacing: null, font: null, stroke: null, arrowSize: null, edgeLength: null, width: null, color: null, nodeStroke: null, nodeColor: null, fill: null, alpha: null, textColor: null, direction: null, fontFamily: null, fontWeight: null });
+                resetResult(status.textContent || '도표 스타일을 초기화했습니다.', Boolean(status.textContent));
             }, 'trt-mermaid-fixed-fit'));
-            actions.appendChild(button('코드에 적용', '조절한 스타일을 Mermaid 원본 코드에 적용하고 이전 코드를 inDB에 저장', async function (applyButton) {
+            const applyResult = actionRow(button('코드에 적용', '조절한 스타일을 Mermaid 원본 코드에 적용하고 이전 코드를 inDB에 저장', async function (applyButton) {
                 applyButton.disabled = true;
                 try {
                     if (!global.MermaidAppearanceSource) throw new Error('코드 적용 모듈이 준비되지 않았습니다. 새로고침하세요.');
-                    await global.MermaidAppearanceSource.apply(wrapper);
-                } catch (error) { status.textContent = '코드 적용 실패: ' + error.message; }
+                    const applied = await global.MermaidAppearanceSource.apply(wrapper);
+                    applyResult(applied?.persistence?.saved ? '코드에 적용되었습니다. 문서 저장도 완료했습니다.' : '코드에 적용되었습니다. 다른 곳에서 열려면 문서를 저장하거나 MD 파일로 내보내세요.');
+                } catch (error) { status.textContent = '코드 적용 실패: ' + error.message; applyResult(status.textContent, true); }
                 finally { applyButton.disabled = false; }
             }, 'trt-mermaid-fixed-fit'));
-            actions.appendChild(button('변경 기록', 'inDB의 이전 Mermaid 코드 보기 및 복원', function () {
-                if (global.MermaidAppearanceSource) global.MermaidAppearanceSource.showHistory(wrapper, appearanceControls);
-                else status.textContent = '기록 모듈이 준비되지 않았습니다.';
+            const historyResult = actionRow(button('변경 기록', 'inDB의 이전 Mermaid 코드 보기 및 복원', async function (historyButton) {
+                historyButton.disabled = true;
+                try {
+                    if (!global.MermaidAppearanceSource) throw Error('기록 모듈이 준비되지 않았습니다.');
+                    const result = await global.MermaidAppearanceSource.showHistory(wrapper, appearanceControls);
+                    if (result?.error) throw Error(result.error);
+                    historyResult(result?.closed ? '변경 기록을 닫았습니다.' : result?.count ? '변경 기록 ' + result.count + '건을 불러왔습니다.' : '저장된 변경 기록이 없습니다.');
+                } catch (error) { historyResult('기록 조회 실패: ' + error.message, true); }
+                finally { historyButton.disabled = false; }
             }, 'trt-mermaid-fixed-fit'));
+            if (global.MermaidAppearanceXY) xyTools = global.MermaidAppearanceXY.attach(wrapper, layoutGroup, change);
             if (global.MermaidAppearanceCustom) customTools = global.MermaidAppearanceCustom.attach(wrapper, appearanceControls, change);
             if (global.MermaidAppearanceCustom2) custom2Tools = global.MermaidAppearanceCustom2.attach(wrapper, appearanceControls, change);
             appearanceControls.appendChild(status); controls.appendChild(appearanceControls); update();
@@ -1264,7 +1334,8 @@
     }
 
     function copyMermaidSource(wrapper) {
-        const source = String(wrapper && wrapper.getAttribute ? wrapper.getAttribute('data-mermaid-source') : '');
+        const original = String(wrapper && wrapper.getAttribute ? wrapper.getAttribute('data-mermaid-original-source') || wrapper.getAttribute('data-mermaid-source') : '');
+        const source = global.MermaidExtensions ? global.MermaidExtensions.prepare(original).portable : original;
         if (!source) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(source).catch(function () {});
@@ -1511,6 +1582,8 @@
         const wrappers = target.querySelectorAll ? target.querySelectorAll('.trt-mermaid-wrapper') : [];
         for (let i = 0; i < wrappers.length; i++) {
             upgradeExistingMermaidWrapper(wrappers[i]);
+            global.MermaidExtensions?.enhance(wrappers[i], wrappers[i].getAttribute('data-mermaid-original-source') || wrappers[i].getAttribute('data-mermaid-source'));
+            global.MermaidAppearanceXY?.apply(wrappers[i].querySelector('svg'), wrappers[i].getAttribute('data-mermaid-original-source'), wrappers[i].__mdvMermaidAppearance?.xy);
         }
     }
 
@@ -1652,8 +1725,14 @@
             if (!viewer.hasAttribute('data-mermaid-export-preparing')) renderIn(viewer).catch(function () {});
         }, 80);
 
-        const observer = new MutationObserver(function () {
-            run();
+        const observer = new MutationObserver(function (records) {
+            // SVG enhancement and style controls mutate their own DOM. Observing
+            // those writes as new Markdown creates a render/enhance feedback loop.
+            const hasSourceChange = records.some(function (record) {
+                const element = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+                return !element?.closest('.trt-mermaid-wrapper');
+            });
+            if (hasSourceChange) run();
         });
         observer.observe(viewer, { childList: true, subtree: true });
         run();

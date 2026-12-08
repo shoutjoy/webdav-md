@@ -58,7 +58,7 @@ const readJson = (req) => new Promise((resolve, reject) => {
 const passwordDigest = (password, salt) => createHash('sha256').update(`${salt}:${password}`).digest();
 
 const verifyPassword = (share, password) => {
-  if (share.mode === 'openShare') return true;
+  if ((share.mode === 'openShare' || share.mode === 'innerShare')) return true;
   const actual = passwordDigest(String(password || ''), share.passwordSalt);
   return actual.length === share.passwordHash.length && timingSafeEqual(actual, share.passwordHash);
 };
@@ -81,7 +81,7 @@ export function createShareMiddleware() {
     try {
       if (req.method === 'POST' && requestUrl.pathname === SHARE_API_PATH) {
         const body = await readJson(req);
-        const mode = body.mode === 'openShare' ? 'openShare' : 'pwShare';
+        const mode = ['innerShare', 'openShare'].includes(body.mode) ? 'innerShare' : 'pwShare';
         if (!body.webdavUrl || !body.username || !body.webdavPassword || !body.remotePath) {
           return json(res, 400, { error: 'WebDAV 연결 정보와 파일 경로가 필요합니다.' });
         }

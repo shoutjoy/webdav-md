@@ -550,7 +550,7 @@ function getPreviewPopupStylesheetLinks() {
 function getPreviewPopupDocumentHtml() {
     const mathHead = (typeof MathRender !== 'undefined' && MathRender && typeof MathRender.getHeadTags === 'function')
         ? MathRender.getHeadTags({
-            scriptUrl: new URL('./js/math_render/math_render.js?v=20261126-r-member-1', window.location.href).href
+            scriptUrl: new URL('./js/math_render/math_render.js?v=20261207-math-edit-1', window.location.href).href
         })
         : '';
     const imageResizeHead = '<script src="' + escapePreviewAttribute(new URL('./js/viewmode/image-resize.js?v=20260815-pv-restore-1', window.location.href).href) + '"></script>';
@@ -741,7 +741,7 @@ function normalizePreviewPopupMermaidDiagramType(source) {
 }
 
 function preprocessPreviewPopupMermaidSource(source) {
-    let src = normalizePreviewPopupMermaidDiagramType(source).trim();
+    let src = normalizePreviewPopupMermaidDiagramType(window.MermaidExtensions ? window.MermaidExtensions.prepare(source).source : source).trim();
     if (!/^sankey-beta\b/i.test(src) &&
         window.MermaidLabelSanitizer &&
         typeof window.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1162,7 +1162,7 @@ async function renderMermaidInPreviewPopup(root) {
     const codeNodes = Array.from(root.querySelectorAll('pre > code')).filter(function (code) {
         const tagged = /(?:^|\s)(?:language-|lang-)?mermaid(?:\s|$)/i.test(String(code.className || ''));
         const source = String(code.textContent || '').trim();
-        const declaration = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(source);
+        const declaration = typeof window.MermaidAppearanceSource?.isDiagramSource === 'function' ? window.MermaidAppearanceSource.isDiagramSource(source) : /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i.test(source);
         return tagged || declaration;
     });
     if (!codeNodes.length) return;
@@ -1219,6 +1219,7 @@ async function renderMermaidInPreviewPopup(root) {
                 await win.mermaid.run({ nodes: [item.block] });
                 restorePreviewPopupSankeyLabels(item.wrapper);
                 polishPreviewPopupMermaidSvg(item.wrapper);
+                window.MermaidExtensions?.enhance(item.wrapper, item.wrapper.getAttribute('data-mermaid-original-source'));
                 addPreviewPopupMermaidControls(item.wrapper);
             } catch (e) {
                 item.wrapper.innerHTML = '';

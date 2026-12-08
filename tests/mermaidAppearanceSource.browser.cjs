@@ -16,15 +16,16 @@ const initial='# Test\n\n```mermaid\n'+code+'\n```\n\nUnrelated text\n\n```merma
 await page.evaluate(text=>{currentFileName='appearance-source-test.md';updateContent(text);replaceUndoStack.length=0;replaceRedoStack.length=0;toggleMode('view');renderMarkdown({force:true});},initial);
 await page.waitForFunction(()=>document.querySelectorAll('#viewer .trt-mermaid-wrapper svg').length===2).catch(async e=>{console.log(await page.evaluate(()=>({md:currentMarkdown,editor:editorTextarea.value,html:document.getElementById('viewer').innerHTML.slice(0,3000)})));throw e;});
 let w=page.locator('#viewer .trt-mermaid-wrapper').nth(1);
+const stylePanel=page.locator('.trt-mermaid-appearance-panel:not([hidden])');
 await w.getByRole('button',{name:'도표 스타일 조절',exact:true}).click();
-for(let i=0;i<4;i++){await w.locator('button[title="연결선 길이 늘리기"]').click();await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-appearance-panel')[1].querySelector('button').disabled);}
-await w.locator('button[title="도형 테두리 두께 늘리기"]').click();
-await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-appearance-panel')[1].querySelector('button').disabled);
-await w.getByLabel('도형 테두리 색상',{exact:true}).evaluate(e=>{e.value='#11aa44';e.dispatchEvent(new Event('change'));});
-await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-appearance-panel')[1].querySelector('button').disabled);
+for(let i=0;i<4;i++){await stylePanel.locator('button[title="연결선 길이 늘리기"]').click();await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-wrapper')[1].__mdvMermaidThemeRequest);}
+await stylePanel.locator('button[title="도형 테두리 두께 늘리기"]').click();
+await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-wrapper')[1].__mdvMermaidThemeRequest);
+await stylePanel.getByLabel('도형 테두리 색상',{exact:true}).evaluate(e=>{e.value='#11aa44';e.dispatchEvent(new Event('change'));});
+await page.waitForFunction(()=>!document.querySelectorAll('#viewer .trt-mermaid-wrapper')[1].__mdvMermaidThemeRequest);
 assert.equal(await page.evaluate(()=>editorTextarea.value),initial);
 await w.evaluate(e=>{e.__mdvMermaidAppearance={...e.__mdvMermaidAppearance,font:21,stroke:3,color:'#aa2233',width:1.4,fontWeight:700,fontFamily:'Consolas',fill:'#ee7722',alpha:0.4,textColor:'#2233cc',direction:'TD'};});
-await w.getByRole('button',{name:'코드에 적용',exact:true}).click();
+await stylePanel.getByRole('button',{name:'코드에 적용',exact:true}).click();
 await page.waitForFunction(()=>editorTextarea.value.includes('MDPRO appearance start'));
 await page.waitForFunction(()=>document.querySelectorAll('#viewer .trt-mermaid-wrapper svg').length===2).catch(async e=>{console.log(await page.evaluate(()=>({md:currentMarkdown,editor:editorTextarea.value,html:document.getElementById('viewer').innerHTML.slice(0,3000)})));throw e;});
 const applied=await page.evaluate(()=>editorTextarea.value);
@@ -56,17 +57,17 @@ await page.waitForFunction(()=>document.querySelectorAll('#viewer .trt-mermaid-w
 w=page.locator('#viewer .trt-mermaid-wrapper').nth(1);
 assert.equal(await w.locator('.node > rect').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(17, 170, 68)');
 await w.getByRole('button',{name:'도표 스타일 조절',exact:true}).click();assert.equal(await w.evaluate(e=>e.__mdvMermaidAppearance.font),21);assert.equal(await w.evaluate(e=>e.__mdvMermaidAppearance.edgeLength),2);
-await w.getByRole('button',{name:'변경 기록',exact:true}).click();
-await w.locator('.trt-mermaid-source-history summary').first().click();
+await stylePanel.getByRole('button',{name:'변경 기록',exact:true}).click();
+await stylePanel.locator('.trt-mermaid-source-history summary').first().click();
 fs.mkdirSync(path.join(root,'../artifacts/mermaid-source-20261125'),{recursive:true});
 await page.screenshot({path:path.join(root,'../artifacts/mermaid-source-20261125/history.png')});
-await w.getByRole('button',{name:'이 코드로 복원',exact:true}).first().click();
+await stylePanel.getByRole('button',{name:'이 코드로 복원',exact:true}).first().click();
 await page.waitForFunction(text=>editorTextarea.value===text,initial);
 await page.waitForFunction(()=>document.querySelectorAll('#viewer .trt-mermaid-wrapper svg').length===2).catch(async e=>{console.log(await page.evaluate(()=>({md:currentMarkdown,editor:editorTextarea.value,html:document.getElementById('viewer').innerHTML.slice(0,3000)})));throw e;});
 // A durable restore also backs up the state it replaces.
 rows=await page.evaluate(()=>new Promise(resolve=>{const r=InDbStorage.getDatabase().transaction('mermaid_refs','readonly').objectStore('mermaid_refs').getAll();r.onsuccess=()=>resolve(r.result.filter(x=>x.recordType==='mermaid_style_snapshot'));}));assert.equal(rows.length,2);
-w=page.locator('#viewer .trt-mermaid-wrapper').nth(1);await w.getByRole('button',{name:'도표 스타일 조절',exact:true}).click();await w.getByRole('button',{name:'변경 기록',exact:true}).click();
-const history=w.locator('.trt-mermaid-source-history');await history.locator('summary').first().click();const remove=history.getByRole('button',{name:'삭제',exact:true}).first();
+w=page.locator('#viewer .trt-mermaid-wrapper').nth(1);await w.getByRole('button',{name:'도표 스타일 조절',exact:true}).click();await stylePanel.getByRole('button',{name:'변경 기록',exact:true}).click();
+const history=stylePanel.locator('.trt-mermaid-source-history');await history.locator('summary').first().click();const remove=history.getByRole('button',{name:'삭제',exact:true}).first();
 assert.ok((await remove.boundingBox()).x>(await history.getByRole('button',{name:'이 코드로 복원',exact:true}).first().boundingBox()).x);
 await page.evaluate(()=>{window.testOriginalDelete=deleteFeatureRecordFromInDb;window.deleteFeatureRecordFromInDb=async()=>false;});await remove.click();assert.equal(await history.locator('details').count(),2);assert.match(await history.locator('[role=status]').textContent(),/삭제 실패/);
 await page.evaluate(()=>{window.deleteFeatureRecordFromInDb=window.testOriginalDelete;});await remove.click();await history.locator('details').nth(1).waitFor({state:'detached'});assert.equal(await history.locator('details').count(),1);

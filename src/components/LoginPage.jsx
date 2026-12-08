@@ -8,6 +8,8 @@ export default function LoginPage({
   username,
   password,
   saveLoginInfo,
+  localLoginAvailable = false,
+  localLoginNotice = '',
   loading,
   error,
   onUrlChange,
@@ -74,8 +76,10 @@ export default function LoginPage({
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">아이디</label>
+            <label htmlFor="login-username" className="block text-sm font-medium text-gray-700 mb-1">아이디</label>
             <input
+              id="login-username"
+              autoComplete="username"
               type="text"
               required
               placeholder="Username"
@@ -85,8 +89,10 @@ export default function LoginPage({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">비밀번호</label>
+            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1">비밀번호</label>
             <input
+              id="login-password"
+              autoComplete="current-password"
               type="password"
               required
               placeholder="Password"
@@ -102,8 +108,9 @@ export default function LoginPage({
               onChange={(event) => onSaveLoginInfoChange(event.target.checked)}
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <span>로그인 정보 저장</span>
+            <span>{localLoginAvailable ? '로컬 앱에 로그인 정보 저장' : '로그인 정보 저장'}</span>
           </label>
+          {localLoginNotice && <p className="text-xs text-gray-500" role="status">{localLoginNotice}</p>}
 
           {error && (
             <div className="p-3 bg-red-50 text-red-600 rounded-md text-sm flex items-start">

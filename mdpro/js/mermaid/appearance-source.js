@@ -6,22 +6,129 @@
     const TYPE = 'mermaid_style_snapshot';
     const ranges = {font:[4,200],stroke:[0,100],nodeStroke:[0,100],arrowSize:[.1,10],edgeLength:[.1,30],width:[.1,10],alpha:[0,1],pointSize:[.5,100],chartWidth:[.2,10],chartHeight:[.2,10],layoutSpacing:[.1,20]};
     const fontFamilies = ['Malgun Gothic', 'Noto Sans KR', 'Nanum Gothic', 'Arial', 'Georgia', 'Consolas', 'sans-serif', 'serif', 'monospace'];
-    function blocks(text) {
+    const diagramDeclaration = /^(%%\{[\s\S]*?\}%%\s*)?(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|c4Context|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|treeView-beta|treeview)\b/i;
+    function normalizedSource(source) { return String(source || '').replace(/\r\n?/g, '\n').trim(); }
+    function renderedSource(source) {
+        // View hides HTML comments even inside code fences. Compare the same
+        // projection, but keep the untouched token text for metadata/history.
+        return normalizedSource(typeof root.stripMarkdownCommentsForView === 'function'
+            ? root.stripMarkdownCommentsForView(source) : source);
+    }
+    function isDiagramSource(source) {
+        const body = normalizedSource(source).replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '')
+            .replace(/%%\{[\s\S]*?\}%%/g, '').replace(/^\s*%%[^\n]*(?:\n|$)/gm, '').trim();
+        return diagramDeclaration.test(body);
+    }
+    function fenceSource(code, indent) {
+        // CommonMark removes up to the opening fence's indentation from each line.
+        return code.replace(/^( *)/gm, spaces => spaces.slice(Math.min(spaces.length, indent.length)));
+    }
+    function plainBlocks(text) {
         const lines = text.match(/[^\n]*\n|[^\n]+$/g) || [];
         const result = [];
-        let fence = null, offset = 0;
+        let fence = null, offset = 0, taggedIndex = 0, implicitIndex = 0;
         for (const line of lines) {
             const clean = line.replace(/\r?\n$/, '');
             if (!fence) {
                 const m = clean.match(/^( {0,3})(`{3,}|~{3,})\s*([^\s]*)[^\r\n]*$/);
                 if (m) fence = { char: m[2][0], length: m[2].length, mermaid: m[3].toLowerCase() === 'mermaid', start: offset + line.length, indent: m[1] };
             } else if (new RegExp('^ {0,3}' + fence.char + '{' + fence.length + ',}\\s*$').test(clean)) {
-                if (fence.mermaid) result.push({ start: fence.start, end: offset, code: text.slice(fence.start, offset), indent: fence.indent });
+                const code = text.slice(fence.start, offset), source = fenceSource(code, fence.indent);
+                // Match View's declaration-based recognition, including untagged fences.
+                if (fence.mermaid || isDiagramSource(source)) result.push({ start: fence.start, end: offset, code, source, indent: fence.indent,
+                    // Preserve existing tagged-chart history indices; implicit charts use a separate range.
+                    index: fence.mermaid ? taggedIndex++ : --implicitIndex });
                 fence = null;
             }
             offset += line.length;
         }
         return result;
+    }
+    function parsedBlocks(original) {
+        // Keep offsets in the untouched document while following the same lexer as View.
+        let text = ''; const map = [];
+        for (let i = 0; i < original.length; i++) {
+            map.push(i);
+            if (original[i] === '\r') { text += '\n'; if (original[i + 1] === '\n') i++; }
+            else text += original[i];
+        }
+        map.push(original.length);
+        const lineStart = position => Math.max(original.lastIndexOf('\n',position - 1),original.lastIndexOf('\r',position - 1)) + 1;
+        const result = [];
+        const slice = (region, start, end) => ({ text:region.text.slice(start,end), map:region.map.slice(start,end + 1) });
+        function hasDiagram(tokens) {
+            return (tokens || []).some(token => token.type === 'code'
+                ? String(token.lang || '').split(/\s/)[0].toLowerCase() === 'mermaid' || isDiagramSource(token.text)
+                : token.type === 'list' ? (token.items || []).some(item => hasDiagram(item.tokens))
+                : token.type === 'blockquote' && hasDiagram(token.tokens));
+        }
+        function project(region, child) {
+            const parentLines = region.text.split('\n'), childLines = child.split('\n');
+            let offset = 0, mapped = [];
+            for (let i = 0; i < childLines.length; i++) {
+                const line = parentLines[i], value = childLines[i];
+                // Container lexing removes prefixes, never diagram data. Require exact suffixes.
+                if (line == null || !line.endsWith(value)) throw Error('Markdown container mapping changed');
+                const start = offset + line.length - value.length;
+                for (let j = 0; j < value.length; j++) mapped.push(region.map[start + j]);
+                if (i < childLines.length - 1) mapped.push(region.map[offset + line.length]);
+                offset += line.length + 1;
+            }
+            mapped.push(region.map[Math.min(offset - 1, region.text.length)]);
+            return { text:child, map:mapped };
+        }
+        function walk(tokens, region) {
+            let cursor = 0;
+            for (const token of tokens || []) {
+                // Marked adds checkbox tokens after removing their raw text from
+                // list_item.text; they do not occupy this child source region.
+                if (token.type === 'checkbox') continue;
+                if (!token.raw) continue;
+                const at = region.text.indexOf(token.raw, cursor);
+                if (at < 0) throw Error('Markdown token mapping changed');
+                cursor = at + token.raw.length;
+                const part = slice(region, at, cursor);
+                if (token.type === 'code') {
+                    const opening = token.raw.match(/^( {0,3})(`{3,}|~{3,})[^\n]*\n/);
+                    if (!opening) continue;
+                    const closing = new RegExp('^ {0,3}' + opening[2][0] + '{' + opening[2].length + ',}[ \\t]*(?:\\n|$)', 'gm');
+                    closing.lastIndex = opening[0].length;
+                    const end = closing.exec(token.raw);
+                    const tagged = String(token.lang || '').split(/\s/)[0].toLowerCase() === 'mermaid';
+                    if (!end || (!tagged && !isDiagramSource(token.text))) continue;
+                    const first = opening[0].length;
+                    const stripped = Math.min(opening[1].length, (token.raw.slice(first).match(/^ */) || [''])[0].length);
+                    const from = part.map[first], to = part.map[end.index];
+                    const start = lineStart(from);
+                    const finish = lineStart(to);
+                    const indent = original.slice(start, part.map[first + stripped]);
+                    result.push({ start, end:finish, code:original.slice(start,finish), source:token.text, indent, tagged });
+                } else if (token.type === 'blockquote' && hasDiagram(token.tokens)) walk(token.tokens, project(part, token.text));
+                else if (token.type === 'list' && (token.items || []).some(item => hasDiagram(item.tokens))) {
+                    let itemCursor = 0;
+                    for (const item of token.items || []) {
+                        const offset = part.text.indexOf(item.raw, itemCursor);
+                        if (offset < 0) throw Error('Markdown list mapping changed');
+                        itemCursor = offset + item.raw.length;
+                        if (!hasDiagram(item.tokens)) continue;
+                        // In loose task lists Marked removes the checkbox from
+                        // item.text but retains it in the first paragraph.raw.
+                        const checkbox = item.task && item.loose && item.tokens?.[0]?.raw.match(/^\[[ xX]\] /);
+                        const child = checkbox ? checkbox[0] + item.text : item.text;
+                        walk(item.tokens, project(slice(part,offset,itemCursor),child));
+                    }
+                }
+            }
+        }
+        walk(root.marked.lexer(text), { text, map });
+        const legacy = new Map(plainBlocks(original).map(block => [block.start,block]));
+        let extraIndex = Math.min(0,...Array.from(legacy.values(),block => block.index)) - 1;
+        return result.map(block => ({ ...block, index:legacy.get(block.start)?.index ?? extraIndex-- }));
+    }
+    function blocks(text) {
+        if (typeof root.marked?.lexer !== 'function') return plainBlocks(text);
+        // Do not guess a different occurrence if a future lexer changes its mapping.
+        try { return parsedBlocks(text); } catch (_) { return []; }
     }
     function stripManaged(source) {
         const starts = source.match(/^%% MDPRO appearance start\r?$/gm) || [];
@@ -54,6 +161,7 @@
             if (value.fontWeight != null) { if (![400, 700].includes(value.fontWeight)) return null; clean.fontWeight = value.fontWeight; }
             if (value.custom != null) { if (!root.MermaidAppearanceCustom) return null; clean.custom = root.MermaidAppearanceCustom.clean(value.custom); }
             if (value.custom2 != null) { if (!root.MermaidAppearanceCustom2) return null; clean.custom2 = root.MermaidAppearanceCustom2.clean(value.custom2); }
+            if (value.xy != null) { if (!root.MermaidAppearanceXY) return null; clean.xy = root.MermaidAppearanceXY.clean(value.xy); }
             return clean;
         } catch (_) { return null; }
     }
@@ -62,11 +170,28 @@
         if (direction !== '' && !['TD', 'TB', 'BT', 'LR', 'RL'].includes(direction)) throw new Error('잘못된 방향');
         return source.replace(/^([ \t]*(?:flowchart|graph))(?:[ \t]+(?:TD|TB|BT|LR|RL))?(?=[ \t;\r\n]|$)/m, '$1' + (direction ? ' ' + direction : ''));
     }
+    function rebasePortable(source, portable) {
+        if (!root.MermaidAppearanceCustom || source === portable) return portable;
+        const match = String(source).match(/^%% MDPRO appearance values (.+)\r?$/m);
+        if (!match) return portable;
+        try {
+            const value = JSON.parse(match[1]);
+            const before = root.MermaidAppearanceCustom.sourceKey(source);
+            const after = root.MermaidAppearanceCustom.sourceKey(portable);
+            let changed = false;
+            for (const key of ['xy', 'custom', 'custom2']) {
+                // Rebind only a known-equivalent normalization, never stale settings.
+                if (value?.[key]?.sourceKey === before) { value[key].sourceKey = after; changed = true; }
+            }
+            return changed ? portable.replace(/^%% MDPRO appearance values .+\r?$/m, () => '%% MDPRO appearance values ' + JSON.stringify(value).replace(/%/g, '\\u0025')) : portable;
+        } catch (_) { return portable; }
+    }
     function serialize(source, appearance, nodes, edgeCount) {
         let original = stripManaged(source).replace(/\r?\n$/, '');
         const a = Object.assign({}, appearance || {}), config = {};
         if (a.custom != null) { if (!root.MermaidAppearanceCustom) throw Error('커스텀 모듈이 준비되지 않았습니다.'); a.custom=root.MermaidAppearanceCustom.clean(a.custom); }
         if (a.custom2 != null) { if (!root.MermaidAppearanceCustom2) throw Error('숫자 항목 모듈이 준비되지 않았습니다.'); a.custom2=root.MermaidAppearanceCustom2.clean(a.custom2); }
+        if (a.xy != null) { if (!root.MermaidAppearanceXY) throw Error('XY 모듈이 준비되지 않았습니다.'); a.xy = root.MermaidAppearanceXY.clean(a.xy); }
         // Keep handwritten config and its CSS; refuse ambiguous configuration rather than erase it.
         const isFlow = !root.MermaidAppearanceTypes || root.MermaidAppearanceTypes.flow(original);
         if (isFlow && /^\s*---(?:\r?\n)/.test(original)) throw new Error('YAML 설정 도표는 코드 적용을 지원하지 않습니다. 미리보기 조절은 사용할 수 있습니다.');
@@ -139,11 +264,12 @@
         if (!viewer || !viewer.contains(wrapper)) throw new Error('현재 문서 보기에서만 코드를 적용할 수 있습니다.');
         const base = root.MermaidAppearanceEditor.read();
         if (base.readOnly) throw new Error('읽기 전용 문서입니다.');
-        const source = String(wrapper.getAttribute('data-mermaid-original-source') || '').trim();
-        const matches = blocks(base.content).map((b, index) => ({ ...b, index })).filter(b => b.code.trim() === source);
-        const peers = Array.from(viewer.querySelectorAll('.trt-mermaid-wrapper')).filter(w => String(w.getAttribute('data-mermaid-original-source') || '').trim() === source);
-        if (!matches.length || matches.length !== peers.length) throw new Error('원본 도표 위치를 안전하게 찾지 못했습니다. 보기를 새로 열어 주세요.');
-        const block = matches[peers.indexOf(wrapper)];
+        const source = normalizedSource(wrapper.getAttribute('data-mermaid-original-source'));
+        const matches = blocks(base.content).filter(b => renderedSource(b.source) === source);
+        const peers = Array.from(viewer.querySelectorAll('.trt-mermaid-wrapper')).filter(w => normalizedSource(w.getAttribute('data-mermaid-original-source')) === source);
+        if (!matches.length || (matches.length > 1 && matches.length !== peers.length)) throw new Error('원본 도표 위치를 안전하게 찾지 못했습니다. 보기를 새로 열어 주세요.');
+        // A single source is unambiguous even if View has presentation copies.
+        const block = matches.length === 1 ? matches[0] : matches[peers.indexOf(wrapper)];
         if (!block) throw new Error('현재 도표가 변경되었습니다.');
         return { base, block };
     }
@@ -163,12 +289,15 @@
     }
     async function replace(wrapper, nextCode, reason, exact) {
         const { base, block } = target(wrapper);
-        const nl = block.code.includes('\r\n') ? '\r\n' : '\n';
-        const replacement = exact ? nextCode : nextCode.replace(/\r\n/g, '\n').replace(/\n/g, nl) + nl;
+        const nl = block.code.includes('\r\n') ? '\r\n' : block.code.includes('\r') ? '\r' : '\n';
+        const replacement = exact ? nextCode : nextCode.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(line => block.indent + line).join(nl) + nl;
         if (replacement === block.code) throw new Error('원본과 같은 코드입니다.');
         database();
-        // Validate actual Mermaid syntax before saving or touching the document.
-        await root.MermaidTRT.validateSource(replacement);
+        // Validate the logical code after restoring its Markdown container, not quote/list markers.
+        const candidate = base.content.slice(0,block.start) + replacement + base.content.slice(block.end);
+        const updated = blocks(candidate).find(b => b.start === block.start);
+        if (!updated) throw new Error('도표의 Markdown 구조를 안전하게 유지하지 못했습니다.');
+        if (await root.MermaidTRT.validateSource(renderedSource(updated.source)) === false) throw new Error('Mermaid 구문 검사에 실패했습니다.');
         const record = { id: 'mermaid-style-' + crypto.randomUUID(), recordType: TYPE, createdAt: Date.now(), updatedAt: Date.now(),
             documentKey: base.documentKey, blockIndex: block.index, code: block.code, afterCode: replacement,
             prompt: reason, imageName: 'Mermaid 스타일 변경 전', reason };
@@ -181,11 +310,15 @@
     async function apply(wrapper) {
         const { block } = target(wrapper);
         const nodes = Array.from(wrapper.querySelectorAll('svg .node')).map(node => (node.id.match(/flowchart-(.+)-\d+$/) || [])[1]);
-        return replace(wrapper, serialize(block.code, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length), '스타일 코드 적용');
+        const serialized = serialize(block.source, wrapper.__mdvMermaidAppearance, nodes, wrapper.querySelectorAll('svg .flowchart-link').length);
+        const record = normalizedSource(serialized) === normalizedSource(block.source) ? { unchanged: true } : await replace(wrapper, serialized, '스타일 코드 적용');
+        try { record.persistence = await root.MermaidAppearanceEditor.persist?.() || { saved: false }; }
+        catch (error) { throw Error('코드는 적용되었지만 문서 저장에 실패했습니다: ' + error.message); }
+        return record;
     }
     async function showHistory(wrapper, host) {
         let panel = host.querySelector('.trt-mermaid-source-history');
-        if (panel) { panel.remove(); return; }
+        if (panel) { panel.remove(); return { closed: true }; }
         panel = document.createElement('section'); panel.className = 'trt-mermaid-source-history';
         panel.style.cssText = 'flex:1 0 100%;max-height:320px;overflow:auto;min-width:0;white-space:normal';
         panel.setAttribute('aria-label', 'Mermaid 코드 변경 기록'); host.append(panel);
@@ -222,7 +355,8 @@
                 const actions = document.createElement('div'); actions.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'; actions.append(restore, remove);
                 item.append(title, code, actions); panel.append(item);
             }
-        } catch (error) { status.textContent = error.message; }
+            return { count: list.length };
+        } catch (error) { status.textContent = error.message; return { error: error.message }; }
     }
-    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, readAppearance, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
+    root.MermaidAppearanceSource = { apply, showHistory, serialize, blocks, isDiagramSource, readAppearance, rebasePortable, withDirection, fontFamilies, ranges, baseSource: stripManaged, replaceCode: function(wrapper,code){if(typeof code!=='string'||!code.trim()||code.length>500000)throw Error('수정 코드를 확인하세요.');return replace(wrapper,code.replace(/\r?\n$/,''),'Jena ME 내용 수정 코드 교체');} };
 })(window);

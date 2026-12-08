@@ -1,13 +1,28 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import ShareViewer from './components/ShareViewer.jsx'
+import { hasSnapshotShare } from './documentLinks.js'
+import { hasPasswordSnapshot } from './passwordShare.js'
 import './pwa.js'
 
-const shareParams = new URLSearchParams(window.location.search)
-const shareId = shareParams.get('pwShare') || shareParams.get('openShare')
+function ApplicationRoute() {
+  const [location, setLocation] = useState(window.location.href)
+  useEffect(() => {
+    const update = () => setLocation(window.location.href)
+    window.addEventListener('hashchange', update)
+    window.addEventListener('popstate', update)
+    return () => {
+      window.removeEventListener('hashchange', update)
+      window.removeEventListener('popstate', update)
+    }
+  }, [])
+  const current = new URL(location)
+  const shareId = current.searchParams.get('pwShare') || current.searchParams.get('innerShare') || current.searchParams.get('openShare')
+  return (shareId || hasSnapshotShare(current.hash) || hasPasswordSnapshot(current.hash)) ? <ShareViewer key={location} shareId={shareId} /> : <App />
+}
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>{shareId ? <ShareViewer shareId={shareId} /> : <App />}</StrictMode>,
+  <StrictMode><ApplicationRoute /></StrictMode>,
 )

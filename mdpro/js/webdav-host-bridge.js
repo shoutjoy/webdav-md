@@ -4,6 +4,38 @@
     if (!embedded) return;
     let savedDocumentText = '';
     let lastReportedDocumentText = '';
+    const styleSaves = new Map();
+    window.persistMermaidStylesToWebDav = function () {
+        const host = window.__webdavHostDocument;
+        if (!host?.path) return Promise.reject(Error('먼저 문서 저장 위치를 선택하세요.'));
+        const requestId = 'mermaid-style-' + crypto.randomUUID(), content = currentDocumentText();
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => { styleSaves.delete(requestId); reject(Error('WebDAV 저장 확인 시간이 초과되었습니다. 문서를 다시 저장하세요.')); }, 30000);
+            styleSaves.set(requestId, { resolve, reject, timer, path: host.path, content });
+            window.parent.postMessage({ type: 'webdav-save-document', requestId, path: host.path, fileName: host.fileName, content }, location.origin);
+        });
+    };
+
+    // This synchronous hook also serves the shared main/PV/miniPV link handler.
+    window.openWebdavDocumentLink = function (href) {
+        let link, app;
+        try { link = new URL(href, location.href); app = new URL(window.parent.location.href); } catch (_) { return false; }
+        const page = path => path.replace(/\/index\.html$/, '/').replace(/\/$/, '');
+        const path = link.searchParams.get('document');
+        if (link.origin !== app.origin || page(link.pathname) !== page(app.pathname) || !path || !path.startsWith('/') || path.endsWith('/')) return false;
+        window.parent.postMessage({
+            type: 'webdav-open-document-link', href: link.href,
+            path: window.__webdavHostDocument?.path || '', content: currentDocumentText()
+        }, location.origin);
+        return true;
+    };
+    window.addEventListener('click', function (event) {
+        const anchor = event.target?.closest?.('a[href]');
+        if (!anchor || event.button !== 0) return;
+        if (!window.openWebdavDocumentLink(anchor.href)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
 
     function currentDocumentText() {
         const editor = document.getElementById('viewer-edit-ta');
@@ -202,6 +234,14 @@
     window.addEventListener('message', function (event) {
         const data = event.data;
         if (event.source !== window.parent || event.origin !== location.origin) return;
+        if (data?.type === 'webdav-document-save-result' && styleSaves.has(data.requestId)) {
+            const pending = styleSaves.get(data.requestId);
+            if (data.path !== pending.path) return;
+            clearTimeout(pending.timer); styleSaves.delete(data.requestId);
+            if (data.ok === true && data.content === pending.content) pending.resolve({ saved: true, storage: 'WebDAV' });
+            else pending.reject(Error(data.error || 'WebDAV 문서를 저장하지 못했습니다.'));
+            return;
+        }
         if (data?.type === 'webdav-autosave-settings') {
             const enabled = document.getElementById('webdav-autosave-enabled');
             const minutes = document.getElementById('webdav-autosave-minutes');
@@ -231,6 +271,11 @@
             return;
         }
         if (data?.type !== 'webdav-open-document') return;
+        if (!window.__mdproAppInitialized) {
+            // DB startup may still restore/clear the editor after iframe load.
+            // The host resends its latest document on mdpro-ready below.
+            return;
+        }
         window.__webdavHostDocument = { path: String(data.path || ''), fileName: String(data.fileName || 'document.md') };
         savedDocumentText = String(data.content ?? '');
         lastReportedDocumentText = savedDocumentText;
@@ -274,5 +319,9 @@
         if (event.target && event.target.id === 'viewer-edit-ta') reportDocumentChange(false);
     }, true);
     setInterval(function () { reportDocumentChange(false); }, 300);
-    window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
+    function announceReady() {
+        window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
+    }
+    if (window.__mdproAppInitialized) announceReady();
+    else window.addEventListener('mdpro-app-initialized', announceReady, { once: true });
 })();

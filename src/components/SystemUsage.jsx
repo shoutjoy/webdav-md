@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export default function SystemUsage() {
+  const [expanded, setExpanded] = useState(false);
   const [usage, setUsage] = useState({});
   const [cleaning, setCleaning] = useState(false);
   const [message, setMessage] = useState('');
@@ -39,6 +40,7 @@ export default function SystemUsage() {
     return () => { stopped = true; clearTimeout(timer); controller.abort(); };
   }, []);
   return <span className="system-usage" aria-label="시스템 사용률" onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()}>
+    {expanded && <span className="system-usage-details">
     {['cpu', 'ram', 'npu', 'gpu'].map(key => {
       const value = usage[key];
       const available = typeof value === 'number' && Number.isFinite(value);
@@ -48,5 +50,7 @@ export default function SystemUsage() {
     })}
     <button type="button" className="system-memory-cleanup" onClick={cleanMemory} disabled={cleaning} title="현재 Windows 세션의 프로세스 작업 메모리 회수 · 프로그램과 문서는 유지되며 사용 시 메모리가 다시 늘어날 수 있습니다.">{cleaning ? '정리 중…' : 'RAM 정리'}</button>
     {message && <span className="system-memory-result" role="status">{message}</span>}
+    </span>}
+    <button type="button" className="system-usage-toggle" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-label={expanded ? '시스템 사용량 접기' : '시스템 사용량 펼치기'} title="CPU·RAM·NPU·GPU·RAM 정리">{expanded ? '›' : '‹'}</button>
   </span>;
 }

@@ -15,7 +15,7 @@ test('Sites pre-registers the Gemini infographic batch app for new and existing 
   );
   assert.match(sitesSource, /item\.name === INFOGRAPHIC_BATCH_SITE_NAME[\s\S]*?infographicBatchSite\.url = INFOGRAPHIC_BATCH_SITE_URL/);
   assert.match(sitesSource, /DEFAULT_SITES_LIST\.filter\([\s\S]*?gemini\.google\.com\/share\//);
-  assert.match(indexSource, /sitesshow\.js\?v=20261029-infographic-batch-link-1/);
+  assert.match(indexSource, /sitesshow\.js\?v=20261207-aurapaste-v439-1/);
 });
 
 test('Sites pre-registers TTS2Audio and migrates existing matching entries', () => {

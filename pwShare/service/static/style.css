@@ -1,0 +1,29 @@
+:root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #19253a; background: #f4f6fb; line-height: 1.7; color-scheme: light dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+.gate { max-width: 420px; margin: 12vh auto; padding: 32px; background: #fff; border: 1px solid #dbe2ef; border-radius: 20px; }
+.brand { color: #6356df; font-size: 13px; font-weight: 700; letter-spacing: .04em; margin: 0; }
+h1 { margin: 8px 0; line-height: 1.4; overflow-wrap: anywhere; }
+header { display: flex; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+#meta, #render-status { font-size: 13px; color: #64748b; }
+button, .button { display: inline-block; border: none; border-radius: 9px; padding: 11px 18px; background: #5344df; color: white; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; white-space: nowrap; }
+button:disabled { opacity: .6; cursor: wait; }
+label, input { display: block; width: 100%; }
+input { padding: 12px; margin: 8px 0 18px; border: 1px solid #aebcd0; border-radius: 8px; font: inherit; background: transparent; color: inherit; }
+#error { color: #bd283a; }
+aside { font-size: 13px; background: #eaf0ff; border-radius: 10px; padding: 12px 16px; }
+article { background: white; border: 1px solid #dbe2ef; border-radius: 16px; padding: 32px; margin: 18px 0; overflow-wrap: anywhere; }
+article pre { background: #f0f3f8; padding: 16px; border-radius: 8px; overflow-x: auto; }
+article code { font-family: ui-monospace, monospace; }
+article table { display: block; overflow-x: auto; border-collapse: collapse; }
+article th, article td { border: 1px solid #bfcbe0; padding: 8px 12px; }
+article blockquote { margin-left: 0; padding-left: 16px; border-left: 4px solid #a6b7de; }
+a { color: #4c46d8; }
+.missing-image { color: #79692b; font-size: 13px; }
+.mermaid-diagram { margin: 16px 0; overflow-x: auto; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+@media (max-width: 600px) { main { margin: 20px auto; padding: 0 12px; } header { align-items: flex-start; flex-direction: column; } article { padding: 18px; } .gate { padding: 24px; } }
+@media (prefers-color-scheme: dark) { :root { background: #0e1525; color: #e2e8f0; } .gate, article { background: #151f33; border-color: #334157; } article pre { background: #0f1829; } aside { background: #202e4b; } a { color: #a8a1ff; } .brand { color: #a8a1ff; } #error { color: #ff9daa; } }

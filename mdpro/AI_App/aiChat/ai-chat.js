@@ -168,11 +168,41 @@
     '사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.'
   ].join(' ');
 // https://aistudio.google.com/rate-limit?timeRange=last-28-days
-  var MERMAID_GENERATION_RULE = 'Mermaid는 N1, N2 같은 단순 ID를 사용하고 라벨을 큰따옴표로 감싼다. 노드와 연결은 별도 줄에 선언한다. subgraph와 코드 블록을 닫고, 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';
+  var MERMAID_GENERATION_RULE = '먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';
   MERMAID_DARK_MODE_PROMPT_RULE += ' ' + MERMAID_GENERATION_RULE;
+
+  function hasMermaidSkillMention(value) {
+    var text = String(value || '')
+      .replace(/(^|\n)[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:\n[ \t]*\2[ \t]*(?=\n|$)|$)/g, ' ')
+      .replace(/`+[^`\n]*`+/g, ' ');
+    return /(?:^|[\s([{,:;!?])@mermaid(?![\w-])/i.test(text);
+  }
+
+  async function applyMermaidSkillRequest(request) {
+    if (!request.mermaidSkillRequested || request.independent) return request;
+    if (!root.MermaidAIQuality || typeof root.MermaidAIQuality.getSystemInstruction !== 'function') {
+      throw new Error('Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.');
+    }
+    var revision = generationStopRevision;
+    var lastUser = (request.messages || []).filter(function (message) { return message.role === 'user'; }).slice(-1)[0];
+    var instruction = await root.MermaidAIQuality.getSystemInstruction(false, { prompt: lastUser && lastUser.content || '' });
+    assertGenerationActive(revision);
+    return Object.assign({}, request, {
+      originalAnswer: false,
+      preserveModelStyle: false,
+      systemInstruction: [
+        request.systemInstruction || '', instruction,
+        '@mermaid는 JENA ME와 같은 Mermaid 기술을 사용하는 요청 명령이다. 명령 자체를 도표 라벨에 넣지 않는다. 사용자가 지정한 다이어그램 종류와 실제 데이터를 보존한다.',
+        request.continuation
+          ? '이 요청은 이어쓰기다. 기존 답변을 처음부터 다시 생성하지 말고, 열린 코드 블록 상태를 유지하여 끊긴 지점 다음부터만 완성한다.'
+          : ''
+      ].filter(Boolean).join('\n\n')
+    });
+  }
 
   function isMermaidOutputRequest(value) {
     var text = String(value || '').trim();
+    if (hasMermaidSkillMention(text)) return true;
     if (!/(?:mermaid|머메이드)/i.test(text)) return false;
     return /(?:작성|생성|만들|그려|그림|변환|시각화|도식화|수정|고쳐|완성|출력|제공|삽입|렌더|부탁|create|generate|write|draw|convert|visuali[sz]e|fix|update|complete|output|return|provide|render)/i.test(text)
       || /(?:mermaid|머메이드)[\s\S]{0,40}(?:diagram|flowchart|다이어그램|도식)[\s\S]{0,20}(?:please|줘|주세요|해라)/i.test(text);
@@ -3460,9 +3490,24 @@
     }, function(c) { return Promise.resolve(root.AIReasoningSettings.describe(c)); }, function(){return state.running;});
     reasoningControls.refresh();
   }
-  function completeJenaRequest(request) {
+  async function completeJenaRequest(request) {
+    request = await applyMermaidSkillRequest(request);
     if (!request.independent && reasoningControls) request = Object.assign({}, request, {reasoningSetting:reasoningControls.selection()});
     if (request.provider === 'openai-compatible') request = Object.assign({},request,{openAICompatibleProvider:storageGet('ss_openai_compatible_provider','orcarouter')});
+    if (request.mermaidSkillRequested && !request.independent) {
+      var revision = generationStopRevision;
+      if (!root.MermaidTRT || typeof root.MermaidTRT.loadMermaid !== 'function') throw new Error('Mermaid 파서 모듈이 준비되지 않았습니다.');
+      await root.MermaidTRT.loadMermaid();
+      assertGenerationActive(revision);
+      return root.MermaidAIQuality.completeWithValidation(request, {
+        complete: function (next) { return getBridge().complete(next); },
+        parse: function (code) {
+          if (!root.MermaidTRT || typeof root.MermaidTRT.validateSource !== 'function') throw new Error('Mermaid 파서 검증 모듈이 준비되지 않았습니다.');
+          return root.MermaidTRT.validateSource(code);
+        },
+        assertActive: function () { assertGenerationActive(revision); }
+      });
+    }
     return getBridge().complete(request);
   }
 
@@ -5172,6 +5217,8 @@
         maxOutputTokens: configuredModeOutputLimit('quick', false),
         academicSearch: academicSearch,
         continuation: true,
+        mermaidSkillRequested: isMermaidOutputRequest(sourceUser && sourceUser.content),
+        mermaidValidationPrefix: originalAnswer,
         splitAcademicResponse: splitAcademic,
         previousResponseId: null,
         messages: continuationMessages,
@@ -7578,6 +7625,7 @@
       var preserveImageIdentity = isActiveImageModel() && state.preserveImageIdentity;
       var baseRequest = {
         provider: state.provider,
+        mermaidSkillRequested: isMermaidOutputRequest(text),
         originalAnswer: state.generalAnswer,
         responseStyle: normalizeWritingStyle(state.writingStyle),
         model: activeProviderModel(),

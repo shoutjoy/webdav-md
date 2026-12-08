@@ -35,7 +35,7 @@
     <script src="./js/md_notebooklm_equals_hr.js" charset="utf-8"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="./css/style.css?editorShiftMode=20261125-3&amp;tablePromptFold=20261113-2&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;coverFold=20260908-input-fields-2&amp;v=20260908-purple-menu-hover-1&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;docxTableContrast=20260817-1&amp;tidyUi=20260811-1&amp;inline2refCss=20260822-2&amp;indbUi=20260812-3&amp;mermaidDisplay=20260810-1&amp;mermaidResize=20260810-1&amp;comment=20260810-3&amp;textStyle=20261023-modeless-selection-1&amp;sidebarControls=20260812-4&amp;miniToc=20260815-responsive-1&amp;crossrefResults=20260812-1&amp;mainHeaderBackground=20260815-1&amp;lightChrome=20260823-6&amp;verticalEditToolbar=20260823-5&amp;aiHeaderButtons=20260823-1&amp;featureKeyStyle=20260823-1&amp;documentTheme=20261022-document-only-2&amp;formatGutter=20260828-1&amp;miniPvResize=20260911-free-vertical-2&amp;img2MathCss=20261021-jena-table-preview-2&amp;editorShiftSize=20260909-7&amp;editorWheelContain=20260909-1&amp;mermaidEditorResize=20260911-1&amp;codeCopy=20260920-2&amp;printPdf=20261020-math-fit-1&amp;nonprinting=20260925-3&amp;featureToolNames=20261006-1&amp;lemonadeColor=20261019-1&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1" charset="utf-8">
+    <link rel="stylesheet" href="./css/style.css?previewSend=20261207-1&amp;imageInsert=20261207-1&amp;mathHwp=20261207-1&amp;jenaMathWindow=20261207-5&amp;headingSpacing=20261207-1&amp;tableCsv=20261207-1&amp;editorShiftMode=20261125-3&amp;tablePromptFold=20261113-2&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;coverFold=20260908-input-fields-2&amp;v=20260908-purple-menu-hover-1&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;docxTableContrast=20260817-1&amp;tidyUi=20260811-1&amp;inline2refCss=20260822-2&amp;indbUi=20260812-3&amp;mermaidDisplay=20260810-1&amp;mermaidResize=20260810-1&amp;comment=20260810-3&amp;textStyle=20261023-modeless-selection-1&amp;sidebarControls=20260812-4&amp;miniToc=20260815-responsive-1&amp;crossrefResults=20260812-1&amp;mainHeaderBackground=20260815-1&amp;lightChrome=20260823-6&amp;verticalEditToolbar=20260823-5&amp;aiHeaderButtons=20260823-1&amp;featureKeyStyle=20260823-1&amp;documentTheme=20261022-document-only-2&amp;formatGutter=20260828-1&amp;miniPvResize=20260911-free-vertical-2&amp;img2MathCss=20261021-jena-table-preview-2&amp;editorShiftSize=20260909-7&amp;editorWheelContain=20260909-1&amp;mermaidEditorResize=20260911-1&amp;codeCopy=20260920-2&amp;printPdf=20261020-math-fit-1&amp;nonprinting=20260925-3&amp;featureToolNames=20261006-1&amp;lemonadeColor=20261019-1&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1&amp;panelMoveSettings=20261130-1" charset="utf-8">
     <link rel="stylesheet" href="./MobileUI/mobile-ui.css?v=20261125-editor-shift-modes-2" charset="utf-8">
     <link rel="stylesheet" href="./js/inDB/inDB.css?v=20260823-ai-audit-3" charset="utf-8">
     <link rel="stylesheet" href="./sidebar_left/sidebar-resize.css?v=20260812-1" charset="utf-8">
@@ -1500,7 +1500,7 @@
                         <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">헤더</span>
                         <div class="flex items-center gap-0.5">
                             <button type="button" onclick="adjustHeaderScale(-0.05)" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300" title="헤더 축소"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
-                            <span id="header-scale-display" class="text-[11px] font-mono w-9 text-center text-slate-600 dark:text-slate-300">70%</span>
+                            <span id="header-scale-display" class="text-[11px] font-mono w-9 text-center text-slate-600 dark:text-slate-300">90%</span>
                             <button type="button" onclick="adjustHeaderScale(0.05)" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300" title="헤더 확대"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
                         </div>
                         <label for="main-header-background-remove" class="flex items-center gap-1 whitespace-nowrap text-[10px] font-semibold text-slate-500 dark:text-slate-400 cursor-pointer" title="체크하면 메인 문서의 헤더 색상 배경을 제거합니다">
@@ -1560,7 +1560,11 @@
                         <p id="img2math-description">이미지나 텍스트로 작성된 수식을 AI Jena가 LaTeX로 변환합니다.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeImg2MathPopup()" class="img2math-close" aria-label="Jena Math 닫기">닫기</button>
+                <div class="img2math-window-actions">
+                    <button id="img2math-fullscreen" type="button" class="img2math-close" aria-pressed="false">전체화면</button>
+                    <button id="img2math-dock" type="button" class="img2math-close" aria-pressed="false">Dock</button>
+                    <button type="button" onclick="closeImg2MathPopup()" class="img2math-close" aria-label="Jena Math 닫기">닫기</button>
+                </div>
             </header>
             <div class="img2math-body">
                 <section class="img2math-card img2math-image-card">
@@ -1614,13 +1618,35 @@
 
                     <section class="img2math-card img2math-result-card">
                         <div class="img2math-result-heading">
-                            <label for="img2math-result"><span class="img2math-step">3</span>인식된 LaTeX <small>직접 수정 가능</small></label>
+                            <label for="img2math-result"><span class="img2math-step">3</span>인식된 수식 <small>LaTeX 직접 수정 가능</small></label>
+                            <button id="img2math-import-source" type="button" class="img2math-close">수식화text가져오기</button>
+                            <button id="img2math-import-result" type="button" class="img2math-close">선택 텍스트 가져오기</button>
                         </div>
-                        <textarea id="img2math-result" rows="4" spellcheck="false" placeholder="인식된 LaTeX 수식이 여기에 표시됩니다."></textarea>
-                        <div class="img2math-preview-heading"><span class="img2math-step">4</span>수식 미리보기</div>
-                        <div id="img2math-render">인식된 수식이 여기에 렌더링됩니다.</div>
+                        <div class="img2math-result-workspace">
+                            <div class="img2math-result-toolbar">
+                                <div id="img2math-result-tabs" role="tablist" aria-label="인식된 수식 형식">
+                                    <button id="img2math-tab-latex" type="button" role="tab" aria-selected="true" aria-controls="img2math-panel-latex" tabindex="0">LaTeX</button>
+                                    <button id="img2math-tab-hwp" type="button" role="tab" aria-selected="false" aria-controls="img2math-panel-hwp" tabindex="-1">HWP LaTeX</button>
+                                </div>
+                                <button id="img2math-copy-result" type="button" disabled>LaTeX 복사</button>
+                                <button id="img2math-copy-hwp" type="button" disabled title="한글 수식 편집기용 텍스트 복사">HWP Latex</button>
+                            </div>
+                            <div id="img2math-panel-latex" role="tabpanel" aria-labelledby="img2math-tab-latex">
+                                <textarea id="img2math-result" rows="4" spellcheck="false" aria-label="인식된 LaTeX" placeholder="인식된 LaTeX 수식이 여기에 표시됩니다."></textarea>
+                            </div>
+                            <div id="img2math-panel-hwp" role="tabpanel" aria-labelledby="img2math-tab-hwp" hidden>
+                                <textarea id="img2math-hwp-result" rows="4" spellcheck="false" aria-label="HWP LaTeX 수식 텍스트" aria-describedby="img2math-hwp-status" placeholder="LaTeX에서 변환한 한글 수식 텍스트가 여기에 표시됩니다."></textarea>
+                                <p id="img2math-hwp-status" role="status">한글 수식 편집기의 스크립트 칸에 붙여넣으세요. 직접 수정할 수 있으며 LaTeX를 변경하면 다시 변환합니다.</p>
+                                <small class="img2math-hwp-credit">본 제품은 한글과컴퓨터의 글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</small>
+                            </div>
+                            <p id="img2math-copy-status" role="status"></p>
+                        </div>
+                        <button id="img2math-preview-open" type="button" class="img2math-preview-heading" aria-haspopup="dialog"><span class="img2math-step">4</span>수식 미리보기 · 수식창 열기</button>
+                        <div id="img2math-render" role="button" tabindex="0" aria-label="수식창 열기" aria-haspopup="dialog">인식된 수식이 여기에 렌더링됩니다.</div>
+                        <label class="img2math-close-option"><input id="img2math-close-after-insert" type="checkbox" checked> 삽입 후 닫기</label>
                         <div class="img2math-insert-actions">
                             <button id="img2math-insert" type="button" class="img2math-insert">문서 커서 위치에 삽입</button>
+                            <button id="img2math-replace" type="button" class="img2math-insert" disabled title="문서 수식의 편집 버튼으로 가져온 수식을 교체합니다">교체하기</button>
                             <button id="img2math-insert-image" type="button" class="img2math-insert img2math-insert-image">이미지로 삽입</button>
                         </div>
                     </section>
@@ -1636,6 +1662,39 @@
             <div class="img2math-resize-handle is-nw" data-img2math-resize="nw" aria-hidden="true"></div>
         </div>
     </div>
+
+    <dialog id="img2math-preview-dialog" data-view="render" data-layout="vertical" aria-labelledby="img2math-preview-title">
+        <header><strong id="img2math-preview-title">수식 미리보기</strong>
+            <div class="img2math-preview-modes" role="group" aria-label="수식창 보기 방식">
+                <button type="button" data-math-preview-view="render" class="img2math-close" aria-pressed="true">렌더링</button>
+                <button type="button" data-math-preview-view="source" class="img2math-close" aria-pressed="false">수식</button>
+                <button type="button" data-math-preview-view="both" class="img2math-close" aria-pressed="false">같이 보기</button>
+            </div>
+            <div id="img2math-preview-layouts" class="img2math-preview-modes" role="group" aria-label="같이 보기 배치" hidden>
+                <button type="button" data-math-preview-layout="vertical" class="img2math-close" aria-pressed="true">상하</button>
+                <button type="button" data-math-preview-layout="horizontal" class="img2math-close" aria-pressed="false">좌우</button>
+            </div>
+            <button id="img2math-preview-close" type="button" class="img2math-close">닫기</button>
+        </header>
+        <div id="img2math-preview-panes">
+            <div id="img2math-preview-content"></div>
+            <div id="img2math-preview-divider" role="separator" aria-label="렌더링과 수식 영역 크기 조절" aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="85" aria-valuenow="65" tabindex="0"></div>
+            <textarea id="img2math-preview-source" aria-label="LaTeX 수식" spellcheck="false"></textarea>
+        </div>
+        <footer class="img2math-preview-send-actions">
+            <button id="img2math-preview-send-image" type="button" class="img2math-close">이미지삽입 보내기</button>
+            <label><input id="img2math-preview-close-after-send" type="checkbox" checked> 보낸 후 닫기</label>
+            <span id="img2math-preview-send-status" role="status"></span>
+        </footer>
+        <div id="img2math-preview-resize" data-math-preview-resize="se" role="separator" aria-label="수식창 크기 조절" tabindex="0" title="드래그하거나 방향키로 크기를 조절하세요"></div>
+        <div class="math-preview-edge is-n" data-math-preview-resize="n" role="separator" tabindex="0" aria-label="수식창 n 크기 조절"></div>
+        <div class="math-preview-edge is-s" data-math-preview-resize="s" role="separator" tabindex="0" aria-label="수식창 s 크기 조절"></div>
+        <div class="math-preview-edge is-e" data-math-preview-resize="e" role="separator" tabindex="0" aria-label="수식창 e 크기 조절"></div>
+        <div class="math-preview-edge is-w" data-math-preview-resize="w" role="separator" tabindex="0" aria-label="수식창 w 크기 조절"></div>
+        <div class="math-preview-edge is-ne" data-math-preview-resize="ne" role="separator" tabindex="0" aria-label="수식창 ne 크기 조절"></div>
+        <div class="math-preview-edge is-nw" data-math-preview-resize="nw" role="separator" tabindex="0" aria-label="수식창 nw 크기 조절"></div>
+        <div class="math-preview-edge is-sw" data-math-preview-resize="sw" role="separator" tabindex="0" aria-label="수식창 sw 크기 조절"></div>
+    </dialog>
 
     <div id="jena-table-popup" class="img2math-modal hidden no-print"
         role="dialog" aria-modal="false" aria-labelledby="jena-table-title" aria-describedby="jena-table-description">
@@ -2159,6 +2218,29 @@
                             class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 underline-offset-2 hover:underline">
                             기본값으로 초기화
                         </button>
+                    </div>
+                </div>
+
+                <!-- Main document header default (independent of PV) -->
+                <div id="main-header-settings-card"
+                    class="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50 dark:bg-slate-900/50">
+                    <div class="flex items-center justify-between gap-2 mb-3 border-b border-slate-200 dark:border-slate-700 pb-2">
+                        <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300">문서 헤더 기본값</h4>
+                    </div>
+                    <div class="space-y-3">
+                        <label for="main-header-scale-default-setting" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <span class="flex items-center justify-between gap-2">
+                                <span>헤더 기본 배율</span>
+                                <span id="main-header-scale-default-value" class="font-mono text-indigo-600 dark:text-indigo-300">90%</span>
+                            </span>
+                            <input id="main-header-scale-default-setting" type="range" min="55" max="150" step="5" value="90"
+                                oninput="setMainHeaderScaleDefaultPercent(this.value)" class="mt-2 w-full accent-indigo-600">
+                        </label>
+                        <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">변경하면 현재 문서에 바로 적용되며 다음 실행의 기본값으로 저장됩니다. 도구 모음의 ±는 현재 배율만 조절합니다.</p>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="setMainHeaderScaleDefaultPercent(90)"
+                                class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">기본값으로 초기화</button>
+                        </div>
                     </div>
                 </div>
 
@@ -3532,6 +3614,7 @@
                     class="px-3 py-1.5 bg-indigo-600 text-white font-bold rounded border border-indigo-800 text-sm">스케치그림판</button>
                 <button type="button" id="img-insert-crop-btn" onclick="cropImageInsertCurrent()"
                     class="px-3 py-1.5 bg-sky-600 text-white font-bold rounded border border-sky-800 text-sm">Crop</button>
+                <button type="button" id="img-insert-clear" onclick="clearImageInsertInput()" class="px-3 py-1.5 rounded border border-slate-400 dark:border-slate-500 text-slate-700 dark:text-slate-200 text-sm font-semibold" title="입력 이미지와 URL을 비웁니다. 저장된 이미지는 삭제하지 않습니다.">이미지 지우기</button>
                 <button type="button" onclick="uploadImageInsertToImgbb()"
                     class="px-3 py-1.5 bg-teal-600 text-white font-bold rounded border border-teal-700 text-sm">[imgBB] Upload</button>
                 <button type="button" onclick="saveImageInsertToInternalDb()"
@@ -3568,8 +3651,11 @@
                 <div id="img-insert-gallery-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-44 overflow-auto pr-1"></div>
             </div>
 
-            <div class="mt-3 text-xs text-slate-500 dark:text-slate-400" id="img-insert-status"></div>
-            <img id="img-insert-preview" class="mt-3 max-h-40 rounded border border-slate-300 dark:border-slate-600 hidden" alt="preview">
+            <div class="mt-3 flex items-start gap-2">
+                <div class="flex-1 min-w-0 text-xs text-slate-500 dark:text-slate-400" id="img-insert-status" aria-live="polite"></div>
+                <button id="img-insert-preview-clear" type="button" onclick="clearImageInsertInput()" title="이미지 지우기" aria-label="미리보기 이미지 지우기" class="shrink-0 rounded border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400" style="width:32px;height:32px;font-size:22px;line-height:1">×</button>
+            </div>
+            <img id="img-insert-preview" class="mt-3 max-h-40 rounded border border-slate-300 dark:border-slate-600 hidden" alt="이미지 미리보기" role="button" tabindex="0" title="클릭하여 새 창에서 크게 보기" aria-label="이미지 새 창에서 크게 보기" style="cursor:zoom-in" onclick="openImageInsertLargePreview()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageInsertLargePreview();}">
 
             <div id="figure-caption-panel" class="caption-inline-panel mt-4 pt-4 border-t border-slate-300 dark:border-slate-600">
                 <div class="flex items-center justify-between mb-3">
@@ -3737,7 +3823,7 @@
 
 <!-- MathJax 설정 관리자: MathJax 본체보다 먼저 실행되어 $...$ 구분자를 등록해야 함 -->
 <script
-    src="./js/math_render/math_render.js?v=20261126-r-member-1"
+    src="./js/math_render/math_render.js?v=20261207-math-edit-1"
     charset="utf-8"
     defer>
 </script>
@@ -3764,13 +3850,14 @@
 </script>
 
 <!-- Mermaid 렌더링 -->
+<script src="./js/mermaid/mermaid-extensions.js?v=20261207-3" charset="utf-8" defer></script>
 <script
     src="./js/mermaid/mermaid-label-sanitizer.js?v=20260729-1"
     charset="utf-8"
     defer>
 </script>
 <script
-    src="./js/mermaid/mermaid_render.js?v=20261026-docx-labels-1&amp;perfCache=20260810-1&amp;downloadPng=20261108-1&amp;instanceTheme=20261110-1&amp;appearance=20261125-7"
+    src="./js/mermaid/mermaid_render.js?editPerf=20261207-1&amp;sourceApply=20261207-1&amp;v=20261026-docx-labels-1&amp;perfCache=20260810-1&amp;downloadPng=20261108-1&amp;instanceTheme=20261110-1&amp;appearance=20261125-7&amp;extensions=20261207-1&amp;xyStyle=20261207-3&amp;codeView=20261207-1"
     charset="utf-8"
     defer>
 </script>
@@ -3781,7 +3868,8 @@
 <script src="./js/mermaid/appearance-custom2.js?v=20261125-9" charset="utf-8" defer></script>
 <script src="./js/mermaid/appearance-types.js?v=20261125-3" charset="utf-8" defer></script>
 <script src="./js/mermaid/appearance-panel.js?v=20261125-8" charset="utf-8" defer></script>
-<script src="./js/mermaid/appearance-source.js?v=20261125-9" charset="utf-8" defer></script>
+<script src="./js/mermaid/appearance-xy.js?v=20261207-2" charset="utf-8" defer></script>
+<script src="./js/mermaid/appearance-source.js?v=20261207-scoped-source-3" charset="utf-8" defer></script>
 
 <!-- =========================================================
      3. 사용자·환경·기본 설정
@@ -3828,10 +3916,10 @@
 </script>
 
 <!-- 이미지 편집기 삽입 -->
-<script src="./js/mermaid/mermaid-editor/ai-quality.js?v=20261110-1" charset="utf-8" defer></script>
+<script src="./js/mermaid/mermaid-editor/ai-quality.js?v=20261207-grammar-1" charset="utf-8" defer></script>
 <script src="./js/mermaid/mermaid-editor/image-export.js?v=20261108-me-export-1" charset="utf-8" defer></script>
 <script
-    src="./imageDB/image_insert.js?v=20261113-mobile-compact-1"
+    src="./imageDB/image_insert.js?v=20261207-large-preview-1"
     charset="utf-8"
     defer>
 </script>
@@ -3936,7 +4024,7 @@
 
 <!-- 통합 공유 기능 -->
 <script
-    src="./ShareSites/Share/share.js?v=20261006-feature-tool-names-1"
+    src="./ShareSites/Share/share.js?v=20261207-jena-share-position-1"
     charset="utf-8"
     defer>
 </script>
@@ -3950,7 +4038,7 @@
 
 <!-- 공유 사이트 표시 -->
 <script
-    src="./ShareSites/sitesshow/sitesshow.js?v=20261029-infographic-batch-link-1"
+    src="./ShareSites/sitesshow/sitesshow.js?v=20261207-aurapaste-v439-1"
     charset="utf-8"
     defer>
 </script>
@@ -4124,6 +4212,11 @@
     defer>
 </script>
 <script
+    src="./js/viewmode/table-csv.js?v=20261207-1"
+    charset="utf-8"
+    defer>
+</script>
+<script
     src="./js/viewmode/table-resize.js?v=20260817-row-column-1"
     charset="utf-8"
     defer>
@@ -4132,8 +4225,9 @@
 <script src="./AI_App/aiChat/task-provider-picker.js?v=20261115-exaone-1"></script>
 <script src="./js/jena-tool-runtime.js?v=20261112-webdav-jena-1"></script>
 <script src="./js/ai-tool-providers.js?v=20261112-webdav-jena-1"></script>
+<script src="./js/jena-math-result.js?v=20261207-hwp-1"></script>
 <script
-    src="./js/app.js?jenaLiveView=20261120-1&amp;jenaFollow=20261120-2&amp;flmFirstToken=20261120-1&amp;mergeRecovery=20261125-1&amp;exaonePages=20261116-1&amp;exaone=20261115-1&amp;appearance=20261125-7&amp;figureCaptionFold=20261113-1&amp;mobileMermaid=20261113-3&amp;npuTaskRoute=20261113-1&amp;providerIsolation=20261113-1&amp;continuationStart=20261113-1&amp;localModelLoad=20261117-2&amp;lemonadeEmpty=20261113-1&amp;resumeAnswer=20261113-1&amp;studioNotice=20261113-2&amp;jenaDock=20261113-1&amp;hostedImage=20261113-1&amp;tableMenu=20261113-anchor-owner-1&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;linkInsert=20261027-2&amp;imageQuality=20261027-2&amp;apiKeyFold=20261027-1&amp;llamacpp=20261026-1&amp;a4Pages=20260909-a4-lcr-1&amp;mermaid=20261026-docx-images-1&amp;v=20260908-note-cover-fold-menu-4&amp;msetWebdav=20260908-1&amp;wdNewFile=20260909-2&amp;aiJenaReasoning=20261112-gemini-minimal-1&amp;storageSafety=20260815-1&amp;localWriteback=20260815-1&amp;localFileRefresh=20260817-1&amp;docxImport=20260817-dark-table-contrast-1&amp;viewModeTextInput=20260815-2&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;indbImages=20260812-3&amp;indbToggle=20260816-1&amp;tidyCustomJs=20260811-1&amp;html2md=20260817-1&amp;inline2ref=20260822-4&amp;saveDropdown=20260822-1&amp;aiJenaAttachments=20260822-2&amp;aiDataCenter=20260823-1&amp;settingsDrag=20260811-1&amp;copyFab=20260810-ai-jena-bottom-1&amp;mobileAiJena=20260817-1&amp;feature=templates-new-file-menu-2&amp;storageVisibility=20260810-1&amp;settingsResetConfirm=1&amp;toolbarNames=20260807-1&amp;templateFullscreen=20260807-1&amp;settingsFold=20260807-1&amp;mermaidDisplay=20260810-3&amp;comment=20260812-html-comment-1&amp;perf=20260810-10&amp;pdfExport=20261021-numbered-dot-escape-1&amp;pvExport=20260813-modal-2&amp;pdfMergeTool=20260815-pdfm-project-15&amp;imageSizeHint=20261023-html-size-2&amp;textStyle=20261023-modeless-selection-1&amp;localDefault=20260812-1&amp;folderTree=20260812-1&amp;documentMeta=20260812-1&amp;documentDrop=20260812-1&amp;sliderMaker=20260812-1&amp;scholarUpgrades=20260817-2&amp;pvHeaderSettings=20260815-1&amp;mainHeaderBackground=20260815-1&amp;mainHeaderScale=20260815-1&amp;headerFileActions=20260823-1&amp;listQuickMenu=20260823-1&amp;footnoteAnchorMenu=20260823-1&amp;imageInsertMenu=20260825-link-1&amp;verticalEditToolbar=20260823-2&amp;headerHeadingDisplay=20260825-1&amp;documentTheme=20261022-editor-1&amp;hwpSupport=20261104-1&amp;lmStudioFastReasoning=20261104-1&amp;fastSafetyTimeout=20260825-1&amp;fastCompleteStreaming=20260825-1&amp;fastLimitsUi=20260825-2&amp;aiDetailsToggle=20260825-1&amp;splitTab=20260825-1&amp;img2Math=20261021-table-structure-3&amp;editorShiftSize=20260909-2&amp;editorShiftOrientation=20261125-three-modes-3&amp;mermaidEditorResize=20260911-1&amp;aiJenaFloating=20260912-mobile-resize-1&amp;pvLiveEdit=20260911-1&amp;dataImageFold=20261021-unified-toggle-1&amp;editorListTab=20260912-3&amp;headingHotkeys=20260912-2&amp;toolbarRecovery=20260912-list-outdent-9&amp;aiJenaGeneralAnswer=20261023-original-native-1&amp;aiJenaImages=20261026-1&amp;aiJenaModels=20261026-all-installed-2&amp;aiJenaIdentity=20261026-reference-1&amp;aiJenaAnswerThemeNames=20260912-1&amp;aiJenaDefaultLayout=20260912-alt2-1&amp;aiJenaRealtimeRecord=20260912-2&amp;aiJenaFloatingCompactPosition=20260912-3&amp;aiJenaHeaderUtilities=20260912-2&amp;scrollSync=20260915-active-mode-1&amp;cmGutter=20260918-remove-1&amp;codeCopy=20260920-2&amp;editorPlaceholder=20260920-1&amp;printPdf=20261020-math-fit-1&amp;lineCopy=20260922-1&amp;localHtmlAssets=20260925-js-runtime-1&amp;nonprinting=20260925-3&amp;infographicAuto=20261005-5&amp;featureToolNames=20261006-1&amp;orcaRouterDefault=20261019-1&amp;aiJenaRealtimeBudget=20261019-4&amp;lemonadeLatency=20261019-1&amp;lemonadeLoad=20261019-1&amp;lemonadeLoadProgress=20261019-1&amp;lemonadeDirectAnswer=20261023-local-auto-tone-1&amp;lemonadeImage=20261019-5&amp;lemonadePagesDirect=20261019-1&amp;htmlExport=20261020-theme-layout-1&amp;figureCaptionAlign=20261023-center-1&amp;figureCaptionRenumber=20261024-1&amp;tableCaptionRenumber=20261023-1&amp;tablePickerRows=20261023-2&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1"
+    src="./js/app.js?jenaLiveView=20261120-1&amp;jenaFollow=20261120-2&amp;flmFirstToken=20261120-1&amp;mathImage=20261207-3&amp;mathHwp=20261207-1&amp;mathEdit=20261207-4&amp;stylePersist=20261207-1&amp;jenaMathWindow=20261207-5&amp;mermaidGrammar=20261207-1&amp;jenaMermaidMention=20261207-1&amp;headerDefault=20261207-1&amp;xySkill=20261207-2&amp;headingSpacing=20261207-1&amp;extensions=20261207-1&amp;jenaViewStream=20261207-1&amp;internalLinks=20261130-1&amp;mergeRecovery=20261125-1&amp;exaonePages=20261116-1&amp;exaone=20261115-1&amp;appearance=20261125-7&amp;extensions=20261207-1&amp;figureCaptionFold=20261113-1&amp;mobileMermaid=20261113-3&amp;npuTaskRoute=20261113-1&amp;providerIsolation=20261113-1&amp;continuationStart=20261113-1&amp;localModelLoad=20261117-2&amp;lemonadeEmpty=20261113-1&amp;resumeAnswer=20261113-1&amp;studioNotice=20261113-2&amp;jenaDock=20261113-1&amp;hostedImage=20261113-1&amp;tableMenu=20261113-anchor-owner-1&amp;jenaSeries=20261113-math-fold&amp;meAI=20261110-1&amp;linkInsert=20261027-2&amp;imageQuality=20261027-2&amp;apiKeyFold=20261027-1&amp;llamacpp=20261026-1&amp;a4Pages=20260909-a4-lcr-1&amp;mermaid=20261026-docx-images-1&amp;v=20260908-note-cover-fold-menu-4&amp;msetWebdav=20260908-1&amp;wdNewFile=20260909-2&amp;aiJenaReasoning=20261112-gemini-minimal-1&amp;storageSafety=20260815-1&amp;localWriteback=20260815-1&amp;localFileRefresh=20260817-1&amp;docxImport=20260817-dark-table-contrast-1&amp;viewModeTextInput=20260815-2&amp;viewImageResize=20260811-2&amp;viewTableResize=20260817-row-column-1&amp;indbImages=20260812-3&amp;indbToggle=20260816-1&amp;tidyCustomJs=20260811-1&amp;html2md=20260817-1&amp;inline2ref=20260822-4&amp;saveDropdown=20260822-1&amp;aiJenaAttachments=20260822-2&amp;aiDataCenter=20260823-1&amp;settingsDrag=20260811-1&amp;copyFab=20260810-ai-jena-bottom-1&amp;mobileAiJena=20260817-1&amp;feature=templates-new-file-menu-2&amp;storageVisibility=20260810-1&amp;settingsResetConfirm=1&amp;toolbarNames=20260807-1&amp;templateFullscreen=20260807-1&amp;settingsFold=20260807-1&amp;mermaidDisplay=20260810-3&amp;comment=20260812-html-comment-1&amp;perf=20260810-10&amp;pdfExport=20261021-numbered-dot-escape-1&amp;pvExport=20260813-modal-2&amp;pdfMergeTool=20260815-pdfm-project-15&amp;imageSizeHint=20261023-html-size-2&amp;textStyle=20261023-modeless-selection-1&amp;localDefault=20260812-1&amp;folderTree=20260812-1&amp;documentMeta=20260812-1&amp;documentDrop=20260812-1&amp;sliderMaker=20260812-1&amp;scholarUpgrades=20260817-2&amp;pvHeaderSettings=20260815-1&amp;mainHeaderBackground=20260815-1&amp;mainHeaderScale=20260815-1&amp;headerFileActions=20260823-1&amp;listQuickMenu=20260823-1&amp;footnoteAnchorMenu=20260823-1&amp;imageInsertMenu=20260825-link-1&amp;verticalEditToolbar=20260823-2&amp;headerHeadingDisplay=20260825-1&amp;documentTheme=20261022-editor-1&amp;hwpSupport=20261104-1&amp;lmStudioFastReasoning=20261104-1&amp;fastSafetyTimeout=20260825-1&amp;fastCompleteStreaming=20260825-1&amp;fastLimitsUi=20260825-2&amp;aiDetailsToggle=20260825-1&amp;splitTab=20260825-1&amp;img2Math=20261021-table-structure-3&amp;editorShiftSize=20260909-2&amp;editorShiftOrientation=20261125-three-modes-3&amp;mermaidEditorResize=20260911-1&amp;aiJenaFloating=20260912-mobile-resize-1&amp;pvLiveEdit=20260911-1&amp;dataImageFold=20261021-unified-toggle-1&amp;editorListTab=20260912-3&amp;headingHotkeys=20260912-2&amp;toolbarRecovery=20260912-list-outdent-9&amp;aiJenaGeneralAnswer=20261023-original-native-1&amp;aiJenaImages=20261026-1&amp;aiJenaModels=20261026-all-installed-2&amp;aiJenaIdentity=20261026-reference-1&amp;aiJenaAnswerThemeNames=20260912-1&amp;aiJenaDefaultLayout=20260912-alt2-1&amp;aiJenaRealtimeRecord=20260912-2&amp;aiJenaFloatingCompactPosition=20260912-3&amp;aiJenaHeaderUtilities=20260912-2&amp;scrollSync=20260915-active-mode-1&amp;cmGutter=20260918-remove-1&amp;codeCopy=20260920-2&amp;editorPlaceholder=20260920-1&amp;printPdf=20261020-math-fit-1&amp;lineCopy=20260922-1&amp;localHtmlAssets=20260925-js-runtime-1&amp;nonprinting=20260925-3&amp;infographicAuto=20261005-5&amp;featureToolNames=20261006-1&amp;orcaRouterDefault=20261019-1&amp;aiJenaRealtimeBudget=20261019-4&amp;lemonadeLatency=20261019-1&amp;lemonadeLoad=20261019-1&amp;lemonadeLoadProgress=20261019-1&amp;lemonadeDirectAnswer=20261023-local-auto-tone-1&amp;lemonadeImage=20261019-5&amp;lemonadePagesDirect=20261019-1&amp;htmlExport=20261020-theme-layout-1&amp;figureCaptionAlign=20261023-center-1&amp;figureCaptionRenumber=20261024-1&amp;tableCaptionRenumber=20261023-1&amp;tablePickerRows=20261023-2&amp;captionContrast=20261023-1&amp;imageDownload=20261108-1&amp;panelMoveSettings=20261130-1"
     charset="utf-8"
     defer>
 </script>
@@ -4199,7 +4293,7 @@
 
 <!-- 편집기·미리보기 연동 -->
 <script
-    src="./js/UI_PV/editpv.js?a4Slides=20260912-live-edit-a4-1&amp;v=20260912-pv-controls-orientation-1&amp;mermaidDisplay=20260810-4&amp;comment=20260810-1&amp;perf=20260810-2&amp;pvPrint=20261024-viewport-scroll-7&amp;tildeRange=20261023-1&amp;statStars=20261024-1&amp;tableContinuation=20261024-1"
+    src="./js/UI_PV/editpv.js?sourceApply=20261207-1&amp;extensions=20261207-1&amp;a4Slides=20260912-live-edit-a4-1&amp;v=20260912-pv-controls-orientation-1&amp;mermaidDisplay=20260810-4&amp;comment=20260810-1&amp;perf=20260810-2&amp;pvPrint=20261024-viewport-scroll-7&amp;tildeRange=20261023-1&amp;statStars=20261024-1&amp;tableContinuation=20261024-1"
     charset="utf-8"
     defer>
 </script>
@@ -4239,6 +4333,8 @@
 <script src="./trt/macro-jena.js?v=20261112-webdav-jena-1" defer></script>
 <script src="./js/Tidy/tidy-menu-dock.js?v=20261112-1" defer></script>
 <script src="./js/table-menu-layout.js?v=20261113-table-default-fold-3" defer></script>
+<link rel="stylesheet" href="./css/document-scrollbar.css?v=20261207-1">
+<script src="./js/document-scrollbar.js?v=20261207-1" defer></script>
 </body>
 
 </html>

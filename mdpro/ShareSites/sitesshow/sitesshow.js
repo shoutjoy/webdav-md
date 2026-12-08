@@ -40,6 +40,7 @@
         { name: '인포그래픽앱', url: 'https://gemini.google.com/share/cf9601ca8bb0?skid=c485f35a-a1b3-421d-a5bd-7841cb209643' },
         { name: INFOGRAPHIC_BATCH_SITE_NAME, url: INFOGRAPHIC_BATCH_SITE_URL },
         { name: TTS2AUDIO_SITE_NAME, url: TTS2AUDIO_SITE_URL },
+        { name: 'AuraPasteV439', url: 'https://share.gemini.google/LBY0ACxgBNCh' },
         { name: '인포그래픽생성앱kYLE', url: 'https://share.gemini.google/2wY4mVdEy7RB' }
     ];
 

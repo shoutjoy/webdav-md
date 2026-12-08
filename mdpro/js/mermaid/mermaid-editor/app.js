@@ -154,6 +154,7 @@ async function renderRevisionPreview() {
     revisionPreview.innerHTML = result.svg;
     restoreSankeyAliasLabels(prepared.labelMap, revisionPreview);
     polishRenderedMermaidSvg(revisionPreview);
+    window.MermaidExtensions?.enhance(revisionPreview, snapshot);
     if (result.bindFunctions) result.bindFunctions(revisionPreview);
     updateRevisionPreviewZoom();
     revisionDownload.disabled = false;
@@ -679,6 +680,20 @@ kanban
     y-axis "Revenue (USD)" 0 --> 10000
     bar [5000, 6200, 7800, 5500, 8900, 9200]
     line [5000, 6200, 7800, 5500, 8900, 9200]`,
+  'xychart-combo': `xychart-beta
+    title "잠재 프로파일별 주요 변수 평균 비교"
+    x-axis [P1, P2, P3]
+    y-axis "평균 점수" 0 --> 5
+    bar [4.2, 1.5, 3.0]
+    bar [2.1, 1.8, 3.5]
+    bar [3.8, 1.2, 2.5]
+    line [4.2, 1.5, 3.0]
+    line [2.1, 1.8, 3.5]
+    line [3.8, 1.2, 2.5]
+%% legend ["변수 A", "변수 B", "변수 C"]
+%% points true
+%% bar-labels true
+%% bars grouped`,
   block: `block-beta
 columns 3
   Frontend:3
@@ -1111,7 +1126,7 @@ function normalizeMermaidDiagramType(source) {
 }
 
 function preprocessMermaidSourceForRender(source) {
-  let src = normalizeMermaidDiagramType(source).trim();
+  let src = normalizeMermaidDiagramType(window.MermaidExtensions ? window.MermaidExtensions.prepare(source).source : source).trim();
   if (!/^sankey-beta\b/i.test(src) &&
       window.MermaidLabelSanitizer &&
       typeof window.MermaidLabelSanitizer.preprocess === 'function') {
@@ -1260,11 +1275,33 @@ function polishRenderedMermaidSvg(container = renderDiv) {
   svg.insertBefore(style, svg.firstChild);
 }
 
-async function render() {
+let activePreviewRender = null;
+let previewRenderRequested = false;
+function render() {
+  clearTimeout(renderTimer);
+  previewRenderRequested = true;
+  if (!activePreviewRender) {
+    activePreviewRender = Promise.resolve().then(async function () {
+      try {
+        // Keep at most one Mermaid operation active and one latest request.
+        while (previewRenderRequested) {
+          previewRenderRequested = false;
+          await renderLatestPreview();
+        }
+      } finally {
+        activePreviewRender = null;
+      }
+    });
+  }
+  return activePreviewRender;
+}
+
+async function renderLatestPreview() {
   const snapshot = editor.value;
-  const repair = await MermaidAIQuality.repairSyntax(snapshot, source => mermaid.parse(source, { suppressErrors: true }));
+  const themeSnapshot = previewDarkMode;
+  const repair = await MermaidAIQuality.repairSyntax(snapshot, source => mermaid.parse(preprocessMermaidSourceForRender(source).source, { suppressErrors: true }));
   // A user may keep typing while Mermaid's asynchronous parser is running.
-  if (editor.value !== snapshot) return;
+  if (editor.value !== snapshot || previewDarkMode !== themeSnapshot || previewRenderRequested) return;
   if (repair.changed) {
     pushEditorUndoState();
     const start = editor.selectionStart, end = editor.selectionEnd, scroll = editor.scrollTop;
@@ -1274,6 +1311,8 @@ async function render() {
     setMermaidImageStatus('라벨 인용부호 오류를 자동으로 수정했습니다.');
   }
   const code = editor.value.trim();
+  const currentSource = editor.value;
+  const isStale = () => editor.value !== currentSource || previewDarkMode !== themeSnapshot || previewRenderRequested;
   const prepared = preprocessMermaidSourceForRender(code);
   const renderCode = String(prepared && prepared.source ? prepared.source : code);
   removeMermaidErrorArtifacts();
@@ -1288,10 +1327,10 @@ async function render() {
     applyMermaidPreviewTheme();
     errorDiv.style.display = 'none';
     errorDiv.textContent = '';
-    renderDiv.innerHTML = '';
 
     const id = 'mermaid-' + Date.now() + '-' + (++renderSeq);
     const { svg } = await mermaid.render(id, renderCode);
+    if (isStale()) return;
 
     if (isErrorSvg(svg)) {
       renderDiv.innerHTML = '';
@@ -1304,6 +1343,7 @@ async function render() {
     renderDiv.innerHTML = svg;
     restoreSankeyAliasLabels(prepared && prepared.labelMap ? prepared.labelMap : null);
     polishRenderedMermaidSvg();
+    window.MermaidExtensions?.enhance(renderDiv, code);
 
     // Safety net: Mermaid may still emit an error-like SVG in some versions.
     const renderedText = (renderDiv.textContent || '').toLowerCase();
@@ -1318,6 +1358,7 @@ async function render() {
     applyPreviewScale();
     removeMermaidErrorArtifacts();
   } catch (e) {
+    if (isStale()) return;
     // Fallback path: some Mermaid versions fail in render() but succeed in run().
     try {
       renderDiv.innerHTML = '';
@@ -1326,6 +1367,7 @@ async function render() {
       block.textContent = renderCode;
       renderDiv.appendChild(block);
       await mermaid.run({ nodes: [block] });
+      if (isStale()) return;
       const renderedText = (renderDiv.textContent || '').toLowerCase();
       const hasInlineErrorIcon = !!renderDiv.querySelector('.error-icon, g.error-icon, svg[aria-roledescription="error"]');
       if (hasInlineErrorIcon || renderedText.includes('syntax error in text')) {
@@ -1333,12 +1375,14 @@ async function render() {
       }
       restoreSankeyAliasLabels(prepared && prepared.labelMap ? prepared.labelMap : null);
       polishRenderedMermaidSvg();
+      window.MermaidExtensions?.enhance(renderDiv, code);
       errorDiv.style.display = 'none';
       errorDiv.textContent = '';
       applyPreviewScale();
       removeMermaidErrorArtifacts();
       return;
     } catch (fallbackErr) {
+      if (isStale()) return;
       renderDiv.innerHTML = '';
       const primary = getMermaidErrorMessage(e, '');
       const secondary = getMermaidErrorMessage(fallbackErr, '');
@@ -1583,7 +1627,7 @@ function insertEdgeByType() {
 
 async function copyCode() {
   try {
-    await navigator.clipboard.writeText(editor.value);
+    await navigator.clipboard.writeText(window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value).portable : editor.value);
     alert('\uCF54\uB4DC\uAC00 \uBCF5\uC0AC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.');
   } catch {
     alert('\uBCF5\uC0AC\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4.');
@@ -1591,7 +1635,7 @@ async function copyCode() {
 }
 
 function insertIntoDocument() {
-  const code = String(editor.value || '').trim();
+  const code = window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value.trim()).portable : editor.value.trim();
   if (!code) {
     alert('\uC0BD\uC785\uD560 \uCF54\uB4DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.');
     return;
@@ -1605,7 +1649,7 @@ function insertIntoDocument() {
 }
 
 function insertIntoDocumentAndClose() {
-  const code = String(editor.value || '').trim();
+  const code = window.MermaidExtensions ? window.MermaidExtensions.prepare(editor.value.trim()).portable : editor.value.trim();
   if (!code) {
     alert('문서에 삽입할 Mermaid 코드가 없습니다.');
     return;
@@ -2027,8 +2071,8 @@ window.addEventListener('message', async function (event) {
     const context = mermaidCodeRevisionContext;
     try {
       if (!code.trim()) throw new Error('빈 코드가 반환되었습니다.');
-      const repaired = await MermaidAIQuality.repairSyntax(code, value => mermaid.parse(value, { suppressErrors: true }));
-      if (await mermaid.parse(repaired.code, { suppressErrors: true }) === false) throw new Error('Mermaid 구문 검사를 통과하지 못했습니다.');
+      const repaired = await MermaidAIQuality.repairSyntax(code, value => mermaid.parse(preprocessMermaidSourceForRender(value).source, { suppressErrors: true }));
+      if (await mermaid.parse(preprocessMermaidSourceForRender(repaired.code).source, { suppressErrors: true }) === false) throw new Error('Mermaid 구문 검사를 통과하지 못했습니다.');
       if (mermaidImageRequestId || context !== mermaidCodeRevisionContext) return;
       revisionReadyCode = repaired.code;
       revisionSource.value = repaired.code; renderRevisionPreview();
