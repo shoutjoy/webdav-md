@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
+
 - MDPRO-20261208-PANEL-SCROLL-RESIZE: [문서 스크롤바와 창 크기 조절 영역 분리](changes/2026-12-08-panel-scroll-resize.md) — WebDAV 부모 iframe 외곽 여백으로 겹침 제거·Chrome 3폭 편집/보기 wheel/drag 및 외곽 resize·웹 빌드 통과. Viewer 읽기 비교·미이식/대상 웹 검증/frontend/native/설치/배포 미실행.
 
 - MDPRO-20261207-LAUNCHER-SYSTEM-TRAY: [실행 앱 시스템 트레이 백그라운드 옵션](changes/2026-12-07-launcher-system-tray.md) — WebDAV WinForms 구현·두 EXE/12자동/실제 서버 smoke 통과. Viewer Rust window event 비교만, tray·설정·종료는 별도 native 적응 필요. Viewer 웹 이식/frontend 준비/native 빌드/설치 검증 미실행, 이번 요청은 WebDAV 런처 한정.

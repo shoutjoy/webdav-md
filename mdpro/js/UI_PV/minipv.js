@@ -843,6 +843,7 @@ function renderMiniPreviewContent() {
         if (!isCurrentMiniRender()) return false;
         if (typeof setHtmlDocumentMode === 'function') setHtmlDocumentMode(miniPreviewContent, false);
         miniPreviewContent.innerHTML = String(html || '');
+        try { if (window.YouTubeEmbed) window.YouTubeEmbed.hydrate(miniPreviewContent); } catch (_) {}
         prepareMiniPreviewResponsiveTables(miniPreviewContent);
         try {
             if (typeof hydrateEmbeddedHtmlPreviews === 'function') {

@@ -5138,6 +5138,7 @@ async function renderMarkdown(options) {
     };
     function runPostRenderHooks() {
         if (!isCurrentRender()) return;
+        try { if (window.YouTubeEmbed) window.YouTubeEmbed.hydrate(viewer); } catch (_) {}
         viewer.__mathEditDocument = raw;
         try { applyMarkdownImageSizeHints(viewer); } catch (e) {}
         try { applyDocumentLinkTargets(viewer); } catch (e) {}
@@ -6664,10 +6665,17 @@ async function exportCurrentDocumentAsMdd() {
     downloadBlobFile(out.blob, out.fileName || getMddSaveFileName());
 }
 
+function getViewerHtmlWithoutInteractiveControls() {
+    if (!viewer) return '';
+    const copy = viewer.cloneNode(true);
+    copy.querySelectorAll('.md-youtube-embed').forEach(node => node.remove());
+    return copy.innerHTML;
+}
+
 function getRenderedHtmlForDocxExport() {
     try {
         if (!viewer) return '';
-        return String(viewer.innerHTML || '');
+        return getViewerHtmlWithoutInteractiveControls();
     } catch (_) {
         return '';
     }
@@ -6801,6 +6809,7 @@ async function exportCurrentDocumentAsDocx() {
 async function createPdfRenderedElement() {
     if (!viewer || !viewer.cloneNode) return viewer;
     const clone = viewer.cloneNode(true);
+    clone.querySelectorAll('.md-youtube-embed').forEach(node => node.remove());
     // Keep TeX even when MathJax assistive MathML is disabled or the clone loses its registry.
     const mathDocument = window.MathJax && window.MathJax.startup && window.MathJax.startup.document;
     if (mathDocument && typeof mathDocument.getMathItemsWithin === 'function') {
@@ -8054,7 +8063,7 @@ async function copyViewFormattedToClipboard() {
         return;
     }
 
-    let html = String(viewer.innerHTML || '').trim();
+    let html = getViewerHtmlWithoutInteractiveControls().trim();
     let text = String(viewer.innerText || viewer.textContent || '').trim();
     const sourceMarkdown = String(currentMarkdown ?? '');
     if (options && typeof options.htmlTransform === 'function') {
