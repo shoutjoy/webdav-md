@@ -2553,7 +2553,9 @@ export default function App() {
       {mdproWindows.panels}
       {!IS_MDPRO_WINDOW && <>
         <MinimizedWindowDock label="MDPRO 최소화 보관함" storageKey="mdpro-minimized-dock-v1" items={mdproWindows.minimized} onRestore={mdproWindows.activate} />
-        <MinimizedWindowDock label="WebDAV 보관함" storageKey="webdav-minimized-dock-v1" defaultPlacement="right" items={isExplorerOpen ? [] : [{ id: 'explorer', kind: 'WebDAV', name: 'WebDAV 탐색기' }]} onRestore={() => { setIsExplorerOpen(true); localStorage.setItem('webdav-explorer-open', 'true'); }} />
+        <div className="hidden md:contents">
+          <MinimizedWindowDock label="WebDAV 보관함" storageKey="webdav-minimized-dock-v1" defaultPlacement="right" items={isExplorerOpen ? [] : [{ id: 'explorer', kind: 'WebDAV', name: 'WebDAV 탐색기' }]} onRestore={() => { setIsExplorerOpen(true); localStorage.setItem('webdav-explorer-open', 'true'); }} />
+        </div>
       </>}
 
       <RenameModal
