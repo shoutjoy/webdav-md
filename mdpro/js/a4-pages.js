@@ -899,6 +899,11 @@
                 body.append(node);
                 if (!overflows()) continue;
                 node.remove();
+                if (node.matches?.('.md-youtube-embed') || node.querySelector?.('.md-youtube-embed')) {
+                    if (body.childNodes.length) nextPage();
+                    body.append(node);
+                    continue;
+                }
                 const text = node.textContent || '';
                 let low = 0;
                 let high = Math.max(0, text.length - 1);

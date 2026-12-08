@@ -223,7 +223,10 @@
         session.signatures = signatures;
         const scrollTop = doc.getElementById('pv-viewport').scrollTop;
         const editor = doc.getElementById('pv-content');
-        if (editor) editor.innerHTML = pages.map(page => page.querySelector('.a4-view-content').innerHTML).join('\n');
+        if (editor) {
+            editor.innerHTML = pages.map(page => page.querySelector('.a4-view-content').innerHTML).join('\n');
+            editor.querySelectorAll('.md-youtube-embed').forEach(node => node.remove());
+        }
         root.replaceChildren();
         pages.forEach((page, index) => {
             const copy = doc.importNode(page, true);
@@ -242,6 +245,7 @@
                     copies[i].style.setProperty(property, style.getPropertyValue(property));
                 });
             });
+            copy.querySelectorAll('.md-youtube-embed').forEach(node => node.remove());
             root.append(copy);
             attachInk(session, copy, index);
         });

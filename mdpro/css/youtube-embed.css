@@ -1,0 +1,39 @@
+/* Generated view widgets: the original document link remains the output fallback. */
+.md-youtube-embed {
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    margin: 0.75em 0 1.25em;
+    break-inside: avoid;
+    overflow: hidden;
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+.md-youtube-embed > .md-youtube-frame {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+}
+.md-youtube-embed > .md-youtube-caption {
+    margin: 0;
+    padding: 8px 12px;
+    font: 12px/1.6 system-ui, sans-serif;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+}
+.md-youtube-embed > .md-youtube-caption > a {
+    color: #93c5fd;
+    text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+@media print {
+    .md-youtube-embed { display: none !important; }
+}
