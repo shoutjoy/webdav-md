@@ -56,7 +56,8 @@ internal sealed partial class Launcher
         ButtonAt(hero, "WebDAV 시작하기", "서버 시작 + 앱 열기", 27, 137, 180, 43, StartServer, true);
         ButtonAt(hero, "브라우저 열기", "브라우저 열기", 219, 137, 128, 43, delegate { if (!ready) throw new Exception("먼저 WebDAV를 시작하세요."); Open(Program.Url); }, false);
         ButtonAt(hero, "서버 중지", "서버 중지", 359, 137, 102, 43, StopServer, false);
-        backgroundToggle.SetBounds(28, 191, 560, 27);
+        ButtonAt(hero, "배포 사이트 열기  ↗", "배포 사이트 열기", 27, 184, 180, 35, OpenPublishedSite, false);
+        backgroundToggle.SetBounds(219, 191, 500, 27);
         backgroundToggle.Text = "창을 닫아도 시스템 트레이에서 백그라운드 실행";
         backgroundToggle.AccessibleName = backgroundToggle.Text;
         backgroundToggle.BackColor = Color.White; backgroundToggle.ForeColor = Ink;

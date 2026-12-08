@@ -337,6 +337,7 @@ export default function App() {
   const [saveLoginInfo, setSaveLoginInfo] = useState(false);
   const [localLoginAvailable, setLocalLoginAvailable] = useState(false);
   const [localLoginNotice, setLocalLoginNotice] = useState('');
+  const [publishedLoginPending, setPublishedLoginPending] = useState(false);
 
   const [isConnected, setIsConnected] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -2047,11 +2048,14 @@ export default function App() {
         const local = await readLocalLogin({ signal: controller.signal });
         if (cancelled) return;
         setLocalLoginAvailable(local.available === true);
+        if (local.publishedPending) {
+          setPublishedLoginPending(true); setLocalLoginNotice(local.notice); return;
+        }
         if (local.available) setLocalLoginNotice('저장을 선택하면 비밀번호까지 로컬 실행 앱에 암호화하여 보관합니다.');
         if (local.credentials) {
           const saved = local.credentials;
           setUrl(saved.url); setUsername(saved.username); setPassword(saved.password); setSaveLoginInfo(true);
-          setLocalLoginNotice(saved.autoConnect !== false ? '로컬 앱에 저장된 접속 정보를 사용합니다.' : '로컬 앱의 저장 정보를 불러왔습니다. 접속하기를 눌러 주세요.');
+          setLocalLoginNotice(local.publishedHandoff ? '실행 앱에서 전달한 저장 계정으로 접속합니다.' : saved.autoConnect !== false ? '로컬 앱에 저장된 접속 정보를 사용합니다.' : '로컬 앱의 저장 정보를 불러왔습니다. 접속하기를 눌러 주세요.');
           if (saved.autoConnect !== false) connectWithCredentials({ nextUrl: saved.url, nextUsername: saved.username, nextPassword: saved.password });
           return;
         }
@@ -2277,6 +2281,19 @@ export default function App() {
 
   const mdproWindows = useMdproWindows({ connected: isConnected, selectedFile, dirty: hasEditorChanges, openFile: handleOpenFile, confirmClose: confirmEditorClose, closeDocument: handleCloseEditor });
 
+  const connectPublishedLogin = async () => {
+    setLoading(true); setError('');
+    try {
+      const handed = await readLocalLogin({ interactive: true });
+      if (!handed.credentials) throw new Error('실행 앱에서 배포 사이트 열기를 다시 눌러 주세요.');
+      const saved = handed.credentials;
+      setUrl(saved.url); setUsername(saved.username); setPassword(saved.password); setSaveLoginInfo(true);
+      setPublishedLoginPending(false); setLocalLoginNotice('실행 앱에서 전달한 저장 계정으로 접속합니다.');
+      await connectWithCredentials({ nextUrl: saved.url, nextUsername: saved.username, nextPassword: saved.password });
+    } catch (handoffError) { setError(handoffError.message); }
+    finally { setLoading(false); }
+  };
+
   // 로그인 화면 렌더링
   if (!isConnected) {
     return (
@@ -2287,6 +2304,8 @@ export default function App() {
         saveLoginInfo={saveLoginInfo}
         localLoginAvailable={localLoginAvailable}
         localLoginNotice={localLoginNotice}
+        publishedLoginPending={publishedLoginPending}
+        onPublishedLogin={connectPublishedLogin}
         loading={loading}
         error={error}
         onUrlChange={setUrl}

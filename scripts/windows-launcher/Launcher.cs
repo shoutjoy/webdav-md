@@ -111,7 +111,7 @@ internal sealed partial class Launcher : Form
     }
     void StartServer()
     {
-        if (server != null && !server.HasExited) { if (ready) Open(Program.Url); return; }
+        if (server != null && !server.HasExited) { if (ready) { if (publishedWhenReady) LaunchPublishedWithLogin(); else Open(Program.Url); } return; }
         if (server != null) { Kill(server); server.Dispose(); server = null; }
         log.Clear(); ready = false; server = Spawn(root);
         server.OutputDataReceived += Output; server.ErrorDataReceived += Output;
@@ -137,7 +137,7 @@ internal sealed partial class Launcher : Form
         if (server == null) return;
         if (server.HasExited) { timer.Stop(); ready = false; state.Text = "서버 종료 · 코드 " + server.ExitCode + " (아래 로그 확인)"; return; }
         if (ready) return;
-        if (Healthy()) { ready = true; state.Text = "실행 중 · " + Program.Url; Safe(delegate { Open(Program.Url); }); }
+        if (Healthy()) { ready = true; state.Text = "실행 중 · " + Program.Url; Safe(delegate { if (publishedWhenReady) LaunchPublishedWithLogin(); else Open(Program.Url); }); }
         else if ((DateTime.UtcNow - started).TotalSeconds > 60) { StopServer(); state.Text = "서버 준비 시간 초과 · 로그를 확인하세요."; }
     }
     static void Kill(Process process)
@@ -156,6 +156,7 @@ internal sealed partial class Launcher : Form
     }
     void StopServer()
     {
+        publishedWhenReady = false;
         if (stopping) return; stopping = true;
         try { Kill(server); timer.Stop(); ready = false; if (server != null) { Kill(server); server.Dispose(); server = null; } state.Text = "서버 중지됨"; }
         finally { stopping = false; }
