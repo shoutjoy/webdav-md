@@ -1,6 +1,8 @@
+import { readPublishedLogin } from './publishedLogin.js';
 const endpoint = '/api/local-login';
 const headers = { 'X-WebDAV-Local-Login': '1' };
-export async function readLocalLogin({ fetcher = fetch, hostname = window.location.hostname, signal } = {}) {
+export async function readLocalLogin({ fetcher = fetch, hostname = window.location.hostname, signal, interactive = false } = {}) {
+  if (hostname === 'shoutjoy.github.io') return readPublishedLogin({ interactive });
   if (hostname !== '127.0.0.1') return { available: false, credentials: null };
   const response = await fetcher(endpoint, { headers, cache: 'no-store', signal });
   if (response.status === 404) return { available: false, credentials: null };

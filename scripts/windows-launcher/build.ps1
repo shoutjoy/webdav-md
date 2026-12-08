@@ -17,7 +17,7 @@ $graphics.DrawLines($pen,$points)
 $icon = [Drawing.Icon]::FromHandle($bitmap.GetHicon())
 $iconStream = [IO.File]::Create($iconPath)
 try { $icon.Save($iconStream) } finally { $iconStream.Dispose(); $icon.Dispose(); $pen.Dispose(); $graphics.Dispose(); $bitmap.Dispose() }
-& $compilerPath /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 "/out:$outputPath\WebDAV-Launcher.exe" "/win32icon:$iconPath" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:Microsoft.CSharp.dll /reference:System.Security.dll /reference:System.Web.Extensions.dll (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Design.cs') (Join-Path $PSScriptRoot 'LocalLogin.cs') (Join-Path $PSScriptRoot 'Tray.cs')
+& $compilerPath /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 "/out:$outputPath\WebDAV-Launcher.exe" "/win32icon:$iconPath" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:Microsoft.CSharp.dll /reference:System.Security.dll /reference:System.Web.Extensions.dll (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Design.cs') (Join-Path $PSScriptRoot 'LocalLogin.cs') (Join-Path $PSScriptRoot 'Tray.cs') (Join-Path $PSScriptRoot 'PublishedSite.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed.' }
 Copy-Item -LiteralPath (Join-Path $outputPath 'WebDAV-Launcher.exe') -Destination (Join-Path $outputPath 'WebDAV-MDpro-Launcher.exe') -Force
 Write-Output "Built: $outputPath\WebDAV-Launcher.exe (legacy filename updated too)"
