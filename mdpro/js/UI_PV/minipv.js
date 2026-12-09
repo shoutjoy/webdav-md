@@ -26,6 +26,11 @@ const MINI_PREVIEW_HTML = ''
     + '<div class="mini-preview-resize-handle mini-preview-resize-nw" data-resize-direction="nw" title="왼쪽 위에서 크기 조절"></div>'
     + '</div>';
 
+let miniPreviewRightDock = null;
+let miniPreviewReturnToDock = false;
+let miniPreviewDockWidth = 480;
+try { const width = Number(localStorage.getItem('md_viewer_minipv_dock_width')); if (Number.isFinite(width) && width >= 140) miniPreviewDockWidth = width; } catch (_) {}
+
 let miniPreviewPanel = null;
 let miniPreviewContent = null;
 let miniPreviewHeader = null;
@@ -67,7 +72,7 @@ function bindMiniPreviewElements() {
     // panel inside it makes the header and bottom resize handles scroll behind
     // the toolbars. Mount it at the document level and position it against the
     // editor's visible rectangle instead.
-    if (miniPreviewPanel && !miniPreviewDockedToSidebar && miniPreviewPanel.parentElement !== document.body) {
+    if (miniPreviewPanel && !miniPreviewDockedToSidebar && !miniPreviewRightDock && miniPreviewPanel.parentElement !== document.body) {
         document.body.appendChild(miniPreviewPanel);
     }
     miniPreviewContent = document.getElementById('mini-preview-content');
@@ -79,6 +84,14 @@ function bindMiniPreviewElements() {
         miniPreviewHeader.style.webkitUserSelect = 'none';
     }
     if (miniPreviewPanel) {
+        if (!document.getElementById('btn-mini-preview-dock')) {
+            const button = document.createElement('button');
+            button.id = 'btn-mini-preview-dock'; button.type = 'button'; button.textContent = 'Dock';
+            button.className = document.getElementById('btn-mini-preview-fullscreen').className;
+            button.setAttribute('aria-pressed', 'false'); button.title = '문서 오른쪽에 miniPV 분할';
+            button.onclick = function () { toggleMiniPreviewRightDock(); };
+            document.getElementById('mini-preview-actions').insertBefore(button, document.getElementById('btn-mini-preview-fullscreen'));
+        }
         updateMiniPreviewFullscreenUi();
         updateMiniPreviewSyncUi();
         updateMiniPreviewViewModeUi();
@@ -297,6 +310,7 @@ function clampMiniPreviewLayoutForOpening(layoutInput) {
 function applyMiniPreviewLayout(layoutInput, keepFullyVisible) {
     if (!miniPreviewPanel) bindMiniPreviewElements();
     if (!miniPreviewPanel || miniPreviewDockedToSidebar) return;
+    if (miniPreviewRightDock) { layoutMiniPreviewRightDock(); return; }
     if (miniPreviewFullscreen) {
         const rect = getMiniPreviewContainerRect();
         if (rect) {
@@ -699,6 +713,84 @@ function syncEditorScrollToMiniPreview() {
     else editorRoot.scrollTop = targetTop;
 }
 
+function layoutMiniPreviewRightDock() {
+    if (!miniPreviewRightDock) return;
+    const area = document.getElementById('drop-zone');
+    const maximum = Math.max(140, (area.clientWidth - parseFloat(getComputedStyle(area).paddingLeft || 0) - parseFloat(getComputedStyle(area).paddingRight || 0)) * .55);
+    const width = Math.min(maximum, Math.max(140, miniPreviewDockWidth));
+    miniPreviewRightDock.style.width = width + 'px';
+    const handle = miniPreviewRightDock.firstElementChild;
+    handle.setAttribute('aria-valuenow', Math.round(width));
+    handle.setAttribute('aria-valuemin', '140');
+    handle.setAttribute('aria-valuemax', Math.round(maximum));
+    if (typeof scheduleEditorAutoHeight === 'function') scheduleEditorAutoHeight();
+    scheduleMiniPreviewScrollSync(60);
+}
+
+function undockMiniPreviewRight() {
+    if (!miniPreviewRightDock) return;
+    miniPreviewRightDock.stopResize();
+    document.body.appendChild(miniPreviewPanel);
+    miniPreviewPanel.classList.remove('mini-preview-right-docked');
+    miniPreviewRightDock.remove(); miniPreviewRightDock = null;
+    document.getElementById('drop-zone').classList.remove('mini-preview-split');
+    const button = document.getElementById('btn-mini-preview-dock');
+    button.textContent = 'Dock'; button.setAttribute('aria-pressed', 'false');
+    applyMiniPreviewLayout(getMiniPreviewLayoutFromLocal() || {});
+    scheduleMiniPreviewScrollSync(60);
+    window.dispatchEvent(new Event('resize'));
+}
+
+function toggleMiniPreviewRightDock(force) {
+    const next = typeof force === 'boolean' ? force : !miniPreviewRightDock;
+    if (!next) { undockMiniPreviewRight(); return; }
+    if (miniPreviewRightDock || !miniPreviewEnabled || !isEditMode) return;
+    if (miniPreviewDockedToSidebar) undockMiniPreviewFromSidebar({restorePrevious:false, keepEnabled:true});
+    if (miniPreviewFullscreen) { miniPreviewReturnToDock = false; toggleMiniPreviewFullscreen(false); }
+    const area = document.getElementById('drop-zone');
+    const slot = document.createElement('section');
+    slot.id = 'mini-preview-right-dock'; slot.className = 'no-print';
+    slot.setAttribute('aria-label', 'miniPV 우측 분할');
+    const handle = document.createElement('div');
+    handle.className = 'mini-preview-dock-splitter'; handle.tabIndex = 0;
+    handle.setAttribute('role', 'separator'); handle.setAttribute('aria-orientation', 'vertical');
+    handle.setAttribute('aria-label', 'miniPV Dock 너비 조절');
+    let drag = null;
+    const save = function () { try { localStorage.setItem('md_viewer_minipv_dock_width', String(miniPreviewDockWidth)); } catch (_) {} };
+    slot.stopResize = function () {
+        const old = drag; drag = null;
+        if (old && handle.hasPointerCapture(old.id)) handle.releasePointerCapture(old.id);
+        save();
+    };
+    handle.onpointerdown = function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault(); drag = {id:e.pointerId, x:e.clientX, width:slot.clientWidth};
+        handle.setPointerCapture(e.pointerId);
+    };
+    handle.onpointermove = function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        miniPreviewDockWidth = Math.max(140, drag.width + drag.x - e.clientX); layoutMiniPreviewRightDock();
+    };
+    handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = slot.stopResize;
+    handle.onkeydown = function (e) {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault(); miniPreviewDockWidth = Math.max(140, slot.clientWidth + (e.key === 'ArrowLeft' ? 20 : -20));
+        layoutMiniPreviewRightDock(); save();
+    };
+    miniPreviewRightDock = slot;
+    slot.append(handle, miniPreviewPanel); area.appendChild(slot);
+    area.classList.add('mini-preview-split'); miniPreviewPanel.classList.add('mini-preview-right-docked');
+    const button = document.getElementById('btn-mini-preview-dock');
+    button.textContent = '팝업'; button.setAttribute('aria-pressed', 'true');
+    layoutMiniPreviewRightDock(); window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('resize', layoutMiniPreviewRightDock);
+// Track document width changes caused by other Dock tools and sidebar toggles.
+document.addEventListener('DOMContentLoaded', function () {
+    const area = document.getElementById('drop-zone');
+    if (area && typeof ResizeObserver === 'function') new ResizeObserver(layoutMiniPreviewRightDock).observe(area);
+}, {once:true});
+
 function updateMiniPreviewFullscreenUi() {
     if (!miniPreviewPanel) bindMiniPreviewElements();
     const btn = document.getElementById('btn-mini-preview-fullscreen');
@@ -717,6 +809,7 @@ function toggleMiniPreviewFullscreen(force) {
     if (miniPreviewDockedToSidebar) undockMiniPreviewFromSidebar({ restorePrevious: false, keepEnabled: true });
     const next = (typeof force === 'boolean') ? !!force : !miniPreviewFullscreen;
     if (next === miniPreviewFullscreen) return;
+    if (next && miniPreviewRightDock) { undockMiniPreviewRight(); miniPreviewReturnToDock = true; }
     if (next) {
         miniPreviewLayoutBeforeFullscreen = clampMiniPreviewLayout(getMiniPreviewLayoutFromLocal() || {});
         miniPreviewFullscreen = true;
@@ -727,6 +820,7 @@ function toggleMiniPreviewFullscreen(force) {
     miniPreviewFullscreen = false;
     applyMiniPreviewLayout(miniPreviewLayoutBeforeFullscreen || getMiniPreviewLayoutFromLocal() || {});
     miniPreviewLayoutBeforeFullscreen = null;
+    if (miniPreviewReturnToDock) { miniPreviewReturnToDock = false; toggleMiniPreviewRightDock(true); }
     updateMiniPreviewFullscreenUi();
 }
 
@@ -919,7 +1013,7 @@ function bindMiniPreviewInteractions() {
 
     if (miniPreviewHeader) {
         miniPreviewHeader.addEventListener('pointerdown', function (e) {
-            if (miniPreviewFullscreen || miniPreviewDockedToSidebar) return;
+            if (miniPreviewFullscreen || miniPreviewDockedToSidebar || miniPreviewRightDock) return;
             const target = e.target;
             if (target && (target.closest('button') || target.closest('a') || target.closest('input'))) return;
             miniPreviewActivePointerId = e.pointerId;
@@ -934,7 +1028,7 @@ function bindMiniPreviewInteractions() {
 
     miniPreviewResizeHandles.forEach(function (handle) {
         handle.addEventListener('pointerdown', function (e) {
-            if (miniPreviewFullscreen || miniPreviewDockedToSidebar) return;
+            if (miniPreviewFullscreen || miniPreviewDockedToSidebar || miniPreviewRightDock) return;
             const layout = clampMiniPreviewLayout(getMiniPreviewLayoutFromLocal() || {});
             miniPreviewActivePointerId = e.pointerId;
             miniPreviewResizing = true;
@@ -1057,6 +1151,7 @@ function bindMiniPreviewInteractions() {
 function startMiniPreviewDrag(clientX, clientY) {
     if (!miniPreviewPanel) bindMiniPreviewElements();
     if (!miniPreviewPanel || miniPreviewDockedToSidebar) return;
+    if (miniPreviewRightDock) { layoutMiniPreviewRightDock(); return; }
     const panelRect = miniPreviewPanel.getBoundingClientRect();
     const hostRect = getMiniPreviewContainerRect();
     if (!hostRect) return;
@@ -1085,6 +1180,7 @@ function applyMiniPreviewVisibility() {
         return;
     }
     const show = !!(miniPreviewEnabled && isEditMode);
+    if (!show) { miniPreviewReturnToDock = false; if (miniPreviewRightDock) undockMiniPreviewRight(); }
     miniPreviewPanel.classList.toggle('hidden', !show);
     if (show) {
         bindMiniPreviewInteractions();
@@ -1178,6 +1274,8 @@ function toggleMiniPreviewSidebarDock() {
     ensureMiniPreviewHtml();
     const host = document.getElementById('sidebar-mini-preview-host');
     if (!host || !miniPreviewPanel) return;
+    miniPreviewReturnToDock = false;
+    if (miniPreviewRightDock) undockMiniPreviewRight();
     installMiniPreviewSidebarDockStyles();
     miniPreviewWasEnabledBeforeDock = miniPreviewEnabled;
     miniPreviewSidebarPreviousTab = document.getElementById('toc-list')?.classList.contains('hidden') ? 'files' : 'toc';
@@ -1193,6 +1291,7 @@ function toggleMiniPreviewSidebarDock() {
     updateMiniPreviewButton();
 }
 
+window.toggleMiniPreviewRightDock = toggleMiniPreviewRightDock;
 window.toggleMiniPreview = toggleMiniPreview;
 window.toggleMiniPreviewSidebarDock = toggleMiniPreviewSidebarDock;
 window.toggleMiniPreviewFullscreen = toggleMiniPreviewFullscreen;

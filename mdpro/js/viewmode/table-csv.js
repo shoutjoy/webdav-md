@@ -112,6 +112,14 @@
         let resetTimer;
         const isViewMode = () => document.body.classList.contains('viewer-view-mode');
 
+        function tableRoot(table) {
+            if (!table || !table.isConnected) return null;
+            const mini = table.closest('#mini-preview-content');
+            const panel = mini && mini.closest('#mini-preview-panel');
+            if (panel && !panel.classList.contains('hidden')) return mini;
+            return isViewMode() && viewer.contains(table) ? viewer : null;
+        }
+
         function hide() {
             if (busy) return;
             controls.hidden = true;
@@ -119,10 +127,14 @@
         }
 
         function show(table) {
-            if (busy || !isViewMode()) return;
+            if (busy || !tableRoot(table)) return;
             const rect = table.getBoundingClientRect();
-            const bounds = viewer.getBoundingClientRect();
-            const viewport = viewer.closest('#viewer-container');
+            const root = tableRoot(table);
+            controls.style.maxWidth = Math.max(0, root.clientWidth - 10) + 'px';
+            controls.style.flexWrap = 'wrap';
+            controls.style.zIndex = root === viewer ? '45' : '90';
+            const bounds = root.getBoundingClientRect();
+            const viewport = root === viewer ? viewer.closest('#viewer-container') : root;
             const clip = viewport ? viewport.getBoundingClientRect() : bounds;
             const visibleTop = Math.max(rect.top, bounds.top, clip.top, 0);
             const right = Math.min(rect.right, bounds.right, clip.right, window.innerWidth) - 5;
@@ -145,7 +157,7 @@
         function track(event) {
             if (controls.contains(event.target)) return;
             const table = event.target.closest && event.target.closest('table');
-            if (table && viewer.contains(table)) show(table);
+            if (table && tableRoot(table)) show(table);
             else if (!controls.contains(document.activeElement)) hide();
         }
 
@@ -162,17 +174,16 @@
         window.addEventListener('resize', hide);
         window.addEventListener('blur', hide);
         document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
-        new MutationObserver(() => { if (activeTable && !viewer.contains(activeTable)) hide(); })
-            .observe(viewer, { childList: true, subtree: true });
-        new MutationObserver(() => { if (!isViewMode()) hide(); })
-            .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        // Popup and sidebar hosts are outside the document split.
+        new MutationObserver(() => { if (activeTable && !tableRoot(activeTable)) hide(); })
+            .observe(document.body, { childList: true, attributes: true, subtree: true, attributeFilter: ['class'] });
 
         button.addEventListener('pointerdown', event => event.preventDefault());
         copyButton.addEventListener('pointerdown', event => event.preventDefault());
         copyButton.addEventListener('click', async event => {
             event.preventDefault();
             event.stopPropagation();
-            if (busy || !isViewMode() || !activeTable || !viewer.contains(activeTable)) return;
+            if (busy || !tableRoot(activeTable)) return;
             busy = true;
             button.disabled = copyButton.disabled = true;
             clearTimeout(resetTimer);
@@ -185,19 +196,19 @@
                 busy = false;
                 button.disabled = copyButton.disabled = false;
                 resetTimer = setTimeout(() => { copyButton.textContent = '복사'; }, 1800);
-                if (!isViewMode() || !activeTable || !viewer.contains(activeTable)) hide();
+                if (!tableRoot(activeTable)) hide();
             }
         });
         button.addEventListener('click', async event => {
             event.preventDefault();
             event.stopPropagation();
-            if (busy || !isViewMode() || !activeTable || !viewer.contains(activeTable)) return;
+            if (busy || !tableRoot(activeTable)) return;
             busy = true;
             button.disabled = copyButton.disabled = true;
             try {
                 const name = String(typeof currentFileName !== 'undefined' ? currentFileName : 'document.md')
                     .replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'document';
-                const index = Array.from(viewer.querySelectorAll('table')).indexOf(activeTable) + 1;
+                const index = Array.from(tableRoot(activeTable).querySelectorAll('table')).indexOf(activeTable) + 1;
                 const blob = new Blob([tableCsv(activeTable)], { type: 'text/csv;charset=utf-8' });
                 // WebDAV uses a browser download, independent of document/NAS save state.
                 const result = await window.downloadBlobFile(blob, name + '-table-' + index + '.csv');
@@ -209,7 +220,7 @@
                 button.disabled = copyButton.disabled = false;
                 clearTimeout(resetTimer);
                 resetTimer = setTimeout(() => { button.textContent = 'CSV 저장'; }, 1800);
-                if (!isViewMode() || !activeTable || !viewer.contains(activeTable) ||
+                if (!tableRoot(activeTable) ||
                     (!activeTable.matches(':hover') && !controls.matches(':hover') && !controls.contains(document.activeElement))) hide();
             }
         });

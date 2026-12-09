@@ -2,6 +2,8 @@
 
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
 
+- MDPRO-20261209-MINIPV-RIGHT-DOCK: [miniPV 우측 분할 Dock·표 도구 이식](changes/2026-12-09-minipv-right-dock.md) — WebDAV 함수 단위 이식·50자동/Chrome Dock·기존 표 회귀/웹 빌드 통과. Viewer 원본 비교·미수정, Tauri frontend/native/설치·운영 배포 미실행.
+
 - MDPRO-20261209-MOBILE-WEBDAV-DOCK: [모바일 WebDAV 보관함 제거](changes/2026-12-09-mobile-webdav-dock.md) — 767px 이하 숨김·상단 탐색기 경로/데스크톱 복원 유지. Chrome 4폭·5자동 검사·웹 빌드 통과. Viewer 대응 UI 미발견/미수정, Tauri·운영 배포·실제 휴대폰 미검증.
 
 - MDPRO-20261208-PUBLISHED-SITE-LOGIN: [배포 사이트 열기·저장 계정 일회용 전달](changes/2026-12-08-published-site-login.md) — 새 EXE 버튼·exact origin/2분/일회용 bridge·최초 권한 클릭/자동 접속. 16자동/4 HTTPS 가짜 NAS Chrome/12트레이/Vite smoke/웹 빌드 통과. 실제 배포·라이브 상태는 변경 문서 참조. Viewer/Tauri 미실행.
