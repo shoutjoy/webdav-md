@@ -1,13 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261209-youtube-minipv-right-dock-1';
+const CACHE_VERSION = '20261209-youtube-collapse-2';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
 const CORE_ASSETS = [
-  './css/youtube-embed.css?v=20261209-1',
-  './js/render/youtube-embed.js?v=20261209-1',
+  './css/youtube-embed.css?v=20261209-2',
+  './js/render/youtube-embed.js?v=20261209-2',
   './css/document-scrollbar.css?v=20261207-1',
   './js/document-scrollbar.js?v=20261207-1',
   './',
