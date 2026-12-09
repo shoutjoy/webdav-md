@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261209-YOUTUBE-COLLAPSE: [YouTube 영상 접기·펼치기](changes/2026-12-09-youtube-collapse.md) — native 접기·iframe unload/reopen·재렌더 상태·main/miniPV/320·390px/키보드·43검사/웹 빌드 확인. 외부 PV 미완료, Viewer 이식/frontend/native/설치 대기.
+
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
 
 - MDPRO-20261209-MINIPV-RIGHT-DOCK: [miniPV 우측 분할 Dock·표 도구 이식](changes/2026-12-09-minipv-right-dock.md) — WebDAV 함수 단위 이식·50자동/Chrome Dock·기존 표 회귀/웹 빌드 통과. Viewer 원본 비교·미수정, Tauri frontend/native/설치·운영 배포 미실행.

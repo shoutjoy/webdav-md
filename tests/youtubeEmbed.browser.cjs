@@ -1,7 +1,7 @@
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/USER/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root = path.resolve(__dirname, '../mdpro');
-const out = path.resolve(__dirname, '../artifacts/youtube-embed-20261209');
+const out = path.resolve(__dirname, '../artifacts/youtube-collapse-20261209');
 (async () => {
     fs.mkdirSync(out, { recursive: true });
     const server = http.createServer((req, res) => {
@@ -42,7 +42,7 @@ const out = path.resolve(__dirname, '../artifacts/youtube-embed-20261209');
         }, source);
         await page.locator('#viewer .md-youtube-frame').waitFor();
         const initial = await page.evaluate(() => {
-            const frame = viewer.querySelector('.md-youtube-frame'), card = frame.parentElement;
+            const frame = viewer.querySelector('.md-youtube-frame'), card = frame.closest('.md-youtube-embed');
             return { src: frame.src, policy: frame.referrerPolicy, title: frame.title,
                 below: card.getBoundingClientRect().top >= card.previousElementSibling.getBoundingClientRect().bottom,
                 source: editorTextarea.value, exported: getViewerHtmlWithoutInteractiveControls(),
@@ -70,6 +70,24 @@ const out = path.resolve(__dirname, '../artifacts/youtube-embed-20261209');
             fs.writeFileSync(path.join(out, 'live-player.json'), JSON.stringify({ url: frame?.url(), text, playback, playbackError, note: 'Player loading is separate from successful media playback.' }, null, 2));
             await page.screenshot({ path: path.join(out, 'live-player.png') });
         }
+        const card = page.locator('#viewer .md-youtube-embed').first();
+        const toggle = card.locator('summary');
+        await toggle.click();
+        await page.waitForFunction(() => !document.querySelector('#viewer .md-youtube-frame').hasAttribute('src'));
+        assert.equal(await card.locator('details').getAttribute('open'), null);
+        assert.equal(await card.locator('iframe').isVisible(), false);
+        assert.ok(await card.getByRole('link', { name: 'YouTube에서 보기' }).isVisible());
+        assert.equal(await toggle.innerText(), '영상 펼치기');
+        assert.equal(await page.evaluate(() => editorTextarea.value), source);
+        await page.evaluate(async () => { await renderMarkdown({ force: true }); });
+        assert.equal(await page.locator('#viewer .md-youtube-player').getAttribute('open'), null);
+        assert.equal(await page.locator('#viewer .md-youtube-frame').getAttribute('src'), null);
+        await page.screenshot({ path: path.join(out, 'collapsed-main.png') });
+        await toggle.focus(); await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.querySelector('#viewer .md-youtube-frame').hasAttribute('src'));
+        assert.equal(await card.locator('iframe').getAttribute('src'), initial.src);
+        assert.ok(await card.locator('iframe').isVisible());
+        assert.equal(await toggle.innerText(), '영상 접기');
         const outputCopies = await page.evaluate(async () => {
             syncPrintRootFromViewer();
             const pdf = await createPdfRenderedElement();
@@ -98,12 +116,25 @@ const out = path.resolve(__dirname, '../artifacts/youtube-embed-20261209');
             miniPreviewEnabled = true; applyMiniPreviewVisibility();
         }, source);
         await page.locator('#mini-preview-content .md-youtube-frame').waitFor();
+        const miniToggle = page.locator('#mini-preview-content summary').first();
+        await miniToggle.click();
+        await page.waitForFunction(() => !document.querySelector('#mini-preview-content .md-youtube-frame').hasAttribute('src'));
+        assert.equal(await page.locator('#mini-preview-content .md-youtube-frame').isVisible(), false);
+        await miniToggle.focus(); await page.keyboard.press('Space');
+        await page.waitForFunction(() => document.querySelector('#mini-preview-content .md-youtube-frame').hasAttribute('src'));
+        assert.ok(await page.locator('#mini-preview-content .md-youtube-frame').isVisible());
         for (const width of [390, 320]) {
             await page.setViewportSize({ width, height: 850 });
             await page.evaluate(() => { document.documentElement.classList.toggle('dark'); toggleMode('view'); });
             await page.locator('#viewer .md-youtube-frame').waitFor();
             const fits = await page.locator('#viewer .md-youtube-frame').evaluate(frame => frame.getBoundingClientRect().right <= innerWidth + 1);
             assert.equal(fits, true);
+            await page.locator('#viewer summary').first().click();
+            await page.waitForFunction(() => !document.querySelector('#viewer .md-youtube-player').open);
+            assert.ok(await page.locator('#viewer summary').first().isVisible());
+            await page.screenshot({ path: path.join(out, 'collapsed-mobile-' + width + '.png') });
+            await page.locator('#viewer summary').first().click();
+            await page.waitForFunction(() => document.querySelector('#viewer .md-youtube-frame').hasAttribute('src'));
             await page.screenshot({ path: path.join(out, 'mobile-' + width + '.png') });
         }
         await page.setViewportSize({ width: 1440, height: 1000 });
@@ -170,7 +201,7 @@ const out = path.resolve(__dirname, '../artifacts/youtube-embed-20261209');
         await page.evaluate(() => { if (previewPopupWindow) previewPopupWindow.close(); });
         await page.evaluate(async () => { updateContent('링크를 지운 문서'); await renderMarkdown({ force: true }); });
         assert.equal(await page.locator('#viewer .md-youtube-embed').count(), 0);
-        const result = { initial, cases: cases.length, main: true, miniPV: true, a4: true, printHidden: true, mobile: [390, 320], mathMain: true, mathMiniPV: true, a4Boundary: true, a4PrintCopy, outputCopies, mathPV: pvMath, sourcePreserved: true, removed: true, live, errors };
+        const result = { collapseMain: true, collapseMiniPV: true, collapseMobile: true, keyboardToggle: true, unloadOnCollapse: true, initial, cases: cases.length, main: true, miniPV: true, a4: true, printHidden: true, mobile: [390, 320], mathMain: true, mathMiniPV: true, a4Boundary: true, a4PrintCopy, outputCopies, mathPV: pvMath, sourcePreserved: true, removed: true, live, errors };
         fs.writeFileSync(path.join(out, 'checks.json'), JSON.stringify(result, null, 2));
         console.log(JSON.stringify(result));
     } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
