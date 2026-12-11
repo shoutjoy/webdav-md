@@ -336,6 +336,8 @@
             + '<div class="md-image-resize-actions">'
             + '<button type="button" class="md-image-resize-confirm">Confirm</button>'
             + '<button type="button" class="md-image-resize-cancel">Cancel</button>'
+            + '<button type="button" class="md-image-resize-fma" aria-label="선택 이미지를 FMA 앱으로 열기">FMA</button>'
+            + '<button type="button" class="md-image-resize-transcribe" aria-label="선택 이미지의 글과 표를 전사하여 기록">전사</button>'
             + '</div>';
         global.document.body.appendChild(overlay);
         sizeLabel = overlay.querySelector('.md-image-resize-size');
@@ -346,6 +348,21 @@
         });
         confirmButton.addEventListener('click', confirmResize);
         cancelButton.addEventListener('click', cancelResize);
+        ['fma', 'transcribe'].forEach(function (action) {
+            overlay.querySelector('.md-image-resize-' + action).addEventListener('click', function (event) {
+                if (!activeSession) return;
+                var session = activeSession;
+                if (!global.JenaImageActions) {
+                    if (global.showToast) global.showToast('이미지 AI 도구를 불러오지 못했습니다. 새로고침하세요.');
+                    return;
+                }
+                var button = event.currentTarget;
+                button.disabled = true;
+                Promise.resolve(global.JenaImageActions[action](session.img, session.record))
+                    .catch(function (error) { if (global.showToast) global.showToast(error.message || String(error)); })
+                    .finally(function () { button.disabled = false; });
+            });
+        });
         return overlay;
     }
 
@@ -357,6 +374,17 @@
         overlay.style.width = Math.round(rect.width) + 'px';
         overlay.style.height = Math.round(rect.height) + 'px';
         sizeLabel.textContent = Math.round(rect.width) + ' × ' + Math.round(rect.height) + ' px';
+        // Four actions remain reachable even for a narrow image at a viewport edge.
+        var actions = overlay.querySelector('.md-image-resize-actions');
+        actions.style.position = 'fixed';
+        actions.style.transform = 'none';
+        actions.style.bottom = 'auto';
+        actions.style.maxWidth = Math.max(120, global.innerWidth - 16) + 'px';
+        actions.style.flexWrap = 'wrap';
+        actions.style.whiteSpace = 'normal';
+        var actionRect = actions.getBoundingClientRect();
+        actions.style.left = Math.max(8, Math.min(global.innerWidth - actionRect.width - 8, rect.left + (rect.width - actionRect.width) / 2)) + 'px';
+        actions.style.top = Math.max(8, Math.min(global.innerHeight - actionRect.height - 8, rect.bottom + 8)) + 'px';
     }
 
     function openForImage(img) {

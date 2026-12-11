@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261209-youtube-collapse-2';
+const CACHE_VERSION = '20261211-jena-launcher-lifecycle-1';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
@@ -15,6 +15,9 @@ const CORE_ASSETS = [
   './css/style.css',
   './css/tailwind-static.css',
   './js/app.js',
+  './js/jena-background.js?v=20261211-2',
+  './js/jena-image-actions.js?v=20261209-1',
+  './css/jena-background.css?v=20261209-5',
   './js/math_render/math-image-renderer.html?v=20261207-1',
   './vendor/mathjax/tex-mml-svg.min.js',
   './imageDB/image_insert.js?v=20261207-image-clear-1',
