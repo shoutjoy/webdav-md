@@ -870,6 +870,7 @@
   }
 
   function createUI() {
+    root.dispatchEvent(new root.CustomEvent('ai-jena-core-ready'));
     if (document.getElementById('ai-chat-launcher')) return;
     var launcher = document.createElement('button');
     launcher.type = 'button';
@@ -2676,13 +2677,22 @@
     liveStreamLastRenderAt = 0;
   }
 
+  function syncLauncherVisibility() {
+    var launcher = document.getElementById('ai-chat-launcher');
+    if (!launcher) return;
+    var configured = storageGet(ENABLED_KEY, '0') === '1';
+    var backgroundBusy = !!(root.JenaBackground && typeof root.JenaBackground.isBusy === 'function' && root.JenaBackground.isBusy());
+    launcher.classList.toggle('enabled', configured);
+    launcher.style.setProperty('display', configured && !backgroundBusy ? 'inline-flex' : 'none', 'important');
+  }
+
   function setEnabled(enabled) {
     state.enabled = !!enabled;
     storageSet(ENABLED_KEY, state.enabled ? '1' : '0');
     var checkbox = document.getElementById('ai-chat-enabled');
     if (checkbox) checkbox.checked = state.enabled;
     var launcher = document.getElementById('ai-chat-launcher');
-    if (launcher) launcher.classList.toggle('enabled', state.enabled);
+    syncLauncherVisibility();
     // The launcher is display:none until it is enabled, so its width cannot be
     // measured when the saved position is first restored. Re-clamp after the
     // browser has laid it out to keep it clear of the vertical edit toolbar.
@@ -2700,7 +2710,7 @@
   function openFromMenu() {
     state.enabled = true;
     var launcher = document.getElementById('ai-chat-launcher');
-    if (launcher) launcher.classList.toggle('enabled', storageGet(ENABLED_KEY, '0') === '1');
+    syncLauncherVisibility();
     if (state.open) {
       setOpen(false);
       return false;
@@ -8006,6 +8016,7 @@
   root.AIChat = Object.freeze({
     init: ensureInitialized,
     setEnabled: setEnabled,
+    syncLauncherVisibility: syncLauncherVisibility,
     setHeaderUtilitiesVisible: setHeaderUtilitiesVisible,
     openFromMenu: openFromMenu,
     isEnabled: function () { return state.enabled; },
@@ -8058,11 +8069,13 @@
     syncFastLimits: syncFastLimitControls,
     open: function () { openAtStartLayout(); },
     openDock: function () {
-      setEnabled(true);
+      state.enabled = true;
+      syncLauncherVisibility();
       openAtStartLayout();
     },
     toggleDock: function () {
-      setEnabled(true);
+      state.enabled = true;
+      syncLauncherVisibility();
       if (state.open && state.layout === state.startLayout) {
         setOpen(false);
         return false;

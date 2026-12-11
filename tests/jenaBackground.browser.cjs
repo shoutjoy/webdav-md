@@ -3,7 +3,8 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const root = path.resolve(__dirname, '../mdpro');
 const compatibilityMode = process.env.JENA_TEST_COMPAT === '1';
 const visibilityMode = process.env.JENA_FLOATING_FALLBACK === '1';
-const output = path.resolve(__dirname, visibilityMode ? '../artifacts/jena-floating-visible-20261209' : compatibilityMode ? '../artifacts/jena-command-cleanup-20261209' : '../artifacts/jena-telemetry-20261209');
+const configuredLauncher = process.env.JENA_CONFIGURED_LAUNCHER === '1';
+const output = path.resolve(__dirname, configuredLauncher ? '../artifacts/jena-launcher-lifecycle-20261211/configured' : '../artifacts/jena-launcher-lifecycle-20261211/default');
 const cmSource = fs.readFileSync(path.join(root, 'js/editor/codemirror-prototype.mjs'), 'utf8');
 const compatibilitySource = cmSource.slice(cmSource.indexOf('function installTextareaCompatibility('), cmSource.indexOf('function percentile('));
 const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', 'ai-chat-save-all', 'ai-chat-data-center-open', 'ai-chat-layout-menu-button', 'ai-chat-close'];
@@ -15,11 +16,12 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
   try {
     for (const mobile of [false, true]) {
       const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 }, userAgent: mobile ? 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Mobile Chrome/131.0 Safari/537.36' : undefined });
-      await context.addInitScript(() => {
+      await context.addInitScript(configured => {
+        localStorage.setItem('ss_ai_chat_enabled', configured ? '1' : '0');
         localStorage.setItem('md_viewer_indb_enabled', 'true');
         const descriptor = Object.getOwnPropertyDescriptor(window, 'onload');
         Object.defineProperty(window, 'onload', { configurable: true, get() { return descriptor.get.call(window); }, set(fn) { descriptor.set.call(window, async function (event) { try { await fn.call(this, event); } finally { window.testAppReady = true; } }); } });
-      });
+      },configuredLauncher);
       let backgroundLoads=0;
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -59,6 +61,7 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
       await page.evaluate(async () => {
         window.mockRequests = [];
         window.AIChatBridge = Object.freeze({ ...window.AIChatBridge,
+          abort:()=>window.rejectMockComplete?.(new DOMException('stopped','AbortError')),
           getCachedLemonadeModels: () => ['Qwen3-4B-GGUF'], refreshLemonadeModels: async () => ['Qwen3-4B-GGUF'],
           getCachedGeminiModels: () => ['gemini-3.5-flash-lite'], refreshGeminiModels: async () => ['gemini-3.5-flash-lite'],
           complete: async request => {
@@ -74,7 +77,7 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
             window.testStats=()=>request.onStreamEvent?.({type:'chat.end',provider:request.provider,result:{stats:{total_output_tokens:40,tokens_per_second:25.5}}});
             if(request.provider==='lemonade') request.onStreamEvent?.({type:'model_load.start',provider:'lemonade',stage:'선택 모델 메모리 적재 대기'});
             window.testCompleteStarted = true;
-            await new Promise(resolve => { window.finishMockCompletion = resolve; });
+            await new Promise((resolve,reject) => { window.finishMockCompletion = resolve; window.rejectMockComplete=reject; request.signal?.addEventListener('abort',()=>reject(new DOMException('stopped','AbortError')),{once:true}); });
             if(!window.mockGenerated)window.testGenerate();
             return { text: '작성된 본문', provider: request.provider, model: request.model };
           }
@@ -99,6 +102,8 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
       assert.equal(await page.evaluate(() => AIChat.isOpen()), false);
       const launcher = page.locator('#jena-background-launcher');
       assert.equal(await launcher.getAttribute('aria-busy'), 'true');
+      assert.equal(await page.locator('#ai-chat-launcher').isVisible(),false,'top floating entry suppressed while status is active');
+      assert.equal(await page.locator('#ai-chat-lazy-launcher').count(),0,'lazy entry is replaced by loaded core');
       if(!mobile){
         assert.equal(await launcher.locator('.jena-background-label').textContent(),'Lemonade 모델 로딩 중');
         assert.equal(await launcher.locator('progress').getAttribute('value'),null);
@@ -146,6 +151,7 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
       await launcher.click();
       await page.waitForFunction(() => AIChat.isOpen(), null, { timeout: 5000 });
       assert.equal(await page.evaluate(() => AIChat.isOpen()), true);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('ss_ai_chat_enabled')),configuredLauncher?'1':'0','status button must not change top setting');
       for (const id of required) assert.equal(await page.locator('#' + id).isVisible(), true, id + ' must be visible');
       await page.waitForFunction(ids => ids.every(id => {
         const node = document.getElementById(id), rect = node.getBoundingClientRect();
@@ -166,6 +172,28 @@ const required = ['ai-chat-history-toggle', 'ai-chat-new', 'ai-chat-copy-all', '
       assert.equal(result.requests[0].provider, expectedProvider);
       if (mobile) assert.equal(result.requests[0].model, 'gemini-3.5-flash-lite');
       assert.equal(result.mode, 'false');
+      assert.equal(await launcher.isVisible(),false,'status disappears on completion');
+      assert.equal(await launcher.evaluate(node=>node.matches(':popover-open')),false,'no residual top layer');
+      await page.evaluate(()=>AIChat.close());
+      assert.equal(await page.locator('#ai-chat-launcher').isVisible(),configuredLauncher,'idle top entry follows saved setting');
+      await page.evaluate(()=>{AIChat.openDock();AIChat.close();AIChat.toggleDock();AIChat.close();});
+      assert.equal(await page.evaluate(()=>localStorage.getItem('ss_ai_chat_enabled')),configuredLauncher?'1':'0','opening layouts must not enable floating setting');
+      await page.evaluate(async()=>{
+        const real=AIChat;
+        window.AIChat={...real,writeInBackground:async()=>{throw Error('fixture failure');}};
+        try {await JenaBackground.write('실패 후 정리');} catch(error){window.expectedFailure=error.message;}
+        finally {window.AIChat=real;}
+      });
+      assert.equal(await page.evaluate(()=>expectedFailure),'fixture failure');
+      assert.equal(await launcher.isVisible(),false,'failed task removes status');
+      await page.evaluate(()=>{window.testCompleteStarted=false;window.cancelJob=JenaBackground.write('중지 후 정리').catch(()=>{});});
+      await page.waitForFunction(()=>window.testCompleteStarted);
+      await page.evaluate(()=>document.getElementById('ai-chat-stop').click());
+      await page.evaluate(()=>Promise.race([window.cancelJob,new Promise((_,reject)=>setTimeout(()=>reject(Error('fixture cancel timeout')),5000))]));
+      assert.equal(await launcher.isVisible(),false,'stopped task removes status');
+      assert.equal(await launcher.evaluate(node=>node.matches(':popover-open')),false);
+      await page.screenshot({path:path.join(output,mobile?'mobile-finished.png':'desktop-finished.png')});
+
       assert.deepEqual(errors, []);
       if(!mobile){
         await page.evaluate(()=>{

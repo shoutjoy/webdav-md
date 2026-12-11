@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../mdpro/js/app.js', import.meta.url), 'utf8');
-const streaming = source.slice(source.indexOf('function startRealtimeDocStream(options)'), source.indexOf('function getAIChatGeneratedImageDataUrl(image)'));
+const viewportHelper = source.slice(source.indexOf('function holdRealtimeViewViewport('), source.indexOf('// Serialize live view renders'));
+const streaming = viewportHelper + source.slice(source.indexOf('function startRealtimeDocStream(options)'), source.indexOf('function getAIChatGeneratedImageDataUrl(image)'));
 
 test('streamed answer updates the visible document before completion and retains surrounding text', () => {
   const frames = [];
@@ -51,7 +52,7 @@ test('streamed answer updates the visible document before completion and retains
 test('view mode serializes common renderer promises, coalesces tokens, and paints cancellation without switching mode', async () => {
   const frames = [], timers = [], painted = [], releases = [];
   let activeRenders = 0, peakRenders = 0, saves = 0;
-  const viewport = {scrollTop: 0, scrollHeight: 900, clientHeight: 300};
+  const viewport = {scrollTop: 600, scrollHeight: 900, clientHeight: 300};
   const editor = {value: 'Before', selectionStart: 6, selectionEnd: 6, dispatchEvent() {}};
   const context = vm.createContext({
     editorTextarea: editor, isEditMode: false, activeRealtimeDocStream: null,
@@ -182,4 +183,17 @@ test('view mode detects changes in current Markdown rather than overwriting them
   assert.equal(context.activeRealtimeDocStream, null);
   assert.equal(runtime.inputs(), inputsBefore);
   assert.equal(runtime.saves(), 0);
+});
+
+for(const mode of ['reading','following','interrupted','changed-document'])test('viewport guard: '+mode,()=>{
+  const listeners=new Map(),props=new Map([['scroll-behavior','smooth']]);let owner='A';
+  const target={scrollTop:mode==='reading'?150:600,scrollLeft:17,scrollHeight:900,clientHeight:300,
+    style:{getPropertyValue:k=>props.get(k)||'',getPropertyPriority:()=>'',setProperty:(k,v)=>props.set(k,v),removeProperty:k=>props.delete(k)},
+    addEventListener:(k,fn)=>listeners.set(k,fn),removeEventListener:k=>listeners.delete(k)};
+  const ctx=vm.createContext({isEditMode:false,getTocDocumentKey:()=>owner,getActiveScrollTarget:()=>target});vm.runInContext(viewportHelper,ctx);
+  const release=ctx.holdRealtimeViewViewport(true);target.scrollHeight=1200;
+  if(mode==='interrupted'){listeners.get('wheel')();target.scrollTop=120;}
+  if(mode==='changed-document'){owner='B';target.scrollTop=75;}
+  release();assert.equal(target.scrollTop,mode==='reading'?150:mode==='following'?900:mode==='interrupted'?120:75);
+  assert.equal(target.scrollLeft,17);assert.equal(props.get('scroll-behavior'),'smooth');assert.equal(props.has('overflow-anchor'),false);assert.equal(listeners.size,0);
 });

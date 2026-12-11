@@ -158,8 +158,8 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
-    jenaBackground: './js/jena-background.js?v=20261209-6',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261209-6',
+    jenaBackground: './js/jena-background.js?v=20261211-2',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261211-2',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -329,6 +329,7 @@ function initializeLazyAiChatEntry() {
         if (launcher && launcher.parentNode) launcher.parentNode.removeChild(launcher);
         launcher = null;
     };
+    window.addEventListener('ai-jena-core-ready', removeLauncher);
     const loadChat = async function (openAfterLoad) {
         removeLauncher();
         const loaded = await openAiJenaChat(openAfterLoad);
@@ -21484,6 +21485,52 @@ function startRealtimeDocStream(options) {
     return { ok: true, target: target, isReplacing: isReplacing };
 }
 
+// Keep the current reading position through the common renderer's temporary
+// height changes. Follow appended text only while the reader is already at end.
+function holdRealtimeViewViewport(followEnd) {
+    const target = getActiveScrollTarget();
+    if (!target) return function () {};
+    const top = target.scrollTop, left = target.scrollLeft || 0;
+    const follow = followEnd && target.scrollHeight - target.clientHeight - top <= 48;
+    const owner = typeof getTocDocumentKey === 'function' ? getTocDocumentKey() : null;
+    let interacted = false;
+    const changed = () => { interacted = true; };
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    events.forEach(type => target.addEventListener?.(type, changed, {passive:true}));
+    const styles = [];
+    const sheet = typeof viewer !== 'undefined' ? viewer : null;
+    const heightLock = {};
+    if (sheet) sheet.__mdRealtimeViewHeightLock = heightLock;
+    function hold(element, property, value) {
+        if (!element || !element.style) return;
+        const previous = element.style.getPropertyValue(property), priority = element.style.getPropertyPriority(property);
+        element.style.setProperty(property, value, 'important');
+        styles.push(() => {
+            if (element.style.getPropertyValue(property) !== value) return;
+            if (previous) element.style.setProperty(property, previous, priority);
+            else element.style.removeProperty(property);
+        });
+    }
+    hold(target, 'overflow-anchor', 'none');
+    hold(target, 'scroll-behavior', 'auto');
+    if (typeof viewer !== 'undefined' && viewer && typeof getComputedStyle === 'function') {
+        const height = getComputedStyle(viewer).height;
+        if (parseFloat(height) > 0) hold(viewer, 'min-height', height);
+    }
+    return function () {
+        events.forEach(type => target.removeEventListener?.(type, changed));
+        // Release the reserved document height before choosing the final offset,
+        // but keep native anchoring/smooth scroll disabled until it is committed.
+        if (styles.length > 2) styles.pop()();
+        if (!isEditMode && !interacted && (owner === null || owner === getTocDocumentKey())) {
+            target.scrollTop = follow ? Math.max(0, target.scrollHeight - target.clientHeight) : top;
+            target.scrollLeft = left;
+        }
+        styles.reverse().forEach(restore => restore());
+        if (sheet && sheet.__mdRealtimeViewHeightLock === heightLock) delete sheet.__mdRealtimeViewHeightLock;
+    };
+}
+
 // Serialize live view renders so slow math/image work cannot be starved by tokens.
 let aiChatDocumentViewFollowEnd = false;
 let aiChatDocumentViewRenderRunning = false;
@@ -21496,12 +21543,11 @@ async function scheduleRealtimeDocViewRender(caret) {
     try {
         while (aiChatDocumentViewRenderRequested && !isEditMode) {
             aiChatDocumentViewRenderRequested = false;
-            await renderMarkdown();
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            if (!isEditMode && aiChatDocumentViewFollowEnd) {
-                const viewport = getActiveScrollTarget();
-                if (viewport) viewport.scrollTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            }
+            const releaseViewport = holdRealtimeViewViewport(aiChatDocumentViewFollowEnd);
+            try {
+                await renderMarkdown();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            } finally { releaseViewport(); }
             if (aiChatDocumentViewRenderRequested) await new Promise(resolve => setTimeout(resolve, 80));
         }
     } catch (error) {
@@ -21614,7 +21660,7 @@ function applyRealtimeDocText(text) {
     lastEditCaretPos = caret;
     session.insertedLength = text.length;
 
-    if (typeof editorTextarea.scrollHeight !== 'undefined' && session.target === 'document-end') {
+    if (isEditMode && typeof editorTextarea.scrollHeight !== 'undefined' && session.target === 'document-end') {
         editorTextarea.scrollTop = editorTextarea.scrollHeight;
     }
     // A4 pages and previews listen to input on the source textarea. Updating

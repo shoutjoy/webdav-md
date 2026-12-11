@@ -46,7 +46,7 @@
                 try {
                     await ready();
                     if (root.AIChat.isOpen()) root.AIChat.close();
-                    else { root.AIChat.setHeaderUtilitiesVisible(true); root.AIChat.openDock(); }
+                    else { root.AIChat.setHeaderUtilitiesVisible(true); root.AIChat.openFromMenu(); }
                     sync();
                 }
                 catch (error) { root.showToast?.(error.message); }
@@ -54,8 +54,17 @@
             document.body.appendChild(launcher);
         }
         const busy = jobs > 0 || runtime.running || runtime.loading;
-        launcher.hidden = !busy && !launcher.dataset.used;
-        if (busy) launcher.dataset.used = '1';
+        if (!busy && typeof launcher.hidePopover === 'function' && launcher.matches(':popover-open')) {
+            try { launcher.hidePopover(); } catch (_) {}
+        }
+        launcher.hidden = !busy;
+        if (root.AIChat && typeof root.AIChat.syncLauncherVisibility === 'function') root.AIChat.syncLauncherVisibility();
+        const lazyLauncher = document.getElementById('ai-chat-lazy-launcher');
+        if (lazyLauncher) {
+            let configured = false;
+            try { configured = root.localStorage.getItem('ss_ai_chat_enabled') === '1'; } catch (_) {}
+            lazyLauncher.style.setProperty('display', !busy && configured ? 'inline-flex' : 'none', 'important');
+        }
         if (!launcher.isConnected) document.body.appendChild(launcher);
         if (!launcher.hidden && typeof launcher.showPopover === 'function' && !launcher.matches(':popover-open')) {
             try { launcher.showPopover(); } catch (_) { /* Fixed positioning remains the fallback. */ }
@@ -80,7 +89,6 @@
         if (jobs > 0) throw new Error('진행 중인 Jena 작업이 끝난 뒤 다시 실행하세요.');
         jobs += 1;
         sync();
-        launcher.dataset.used = '1';
         let finished = false;
         return function () { if (!finished) { finished = true; jobs = Math.max(0, jobs - 1); sync(); } };
     }
@@ -173,5 +181,5 @@
         dialog.addEventListener('close', () => dialog.remove(), { once: true });
         document.body.appendChild(dialog); dialog.showModal(); input.focus();
     }
-    root.JenaBackground = Object.freeze({ ready, connection, begin, write, openComposer, report });
+    root.JenaBackground = Object.freeze({ ready, connection, begin, write, openComposer, report, isBusy: function () { return !!(jobs > 0 || runtime.running || runtime.loading); } });
 })(window);

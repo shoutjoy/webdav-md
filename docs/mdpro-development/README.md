@@ -1,5 +1,11 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261211-JENA-LAUNCHER-LIFECYCLE: [Jena 중복 플로팅·완료 후 잔류 제거](changes/2026-12-11-jena-launcher-lifecycle.md) — 설정 기반 상단 표시·작업 하단 종료·lazy cleanup, PC/모바일 on/off·성공/오류/중지·35검사/웹 빌드 통과. Viewer 이식/frontend/native/설치 대기.
+
+
+- MDPRO-20261211-AI-VIEW-STREAM-STABILITY: [보기 AI 작성 화면 흔들림 방지](changes/2026-12-11-ai-view-stream-stability.md) — 읽기/수동 스크롤·끝 따라가기·높이 경합 방지, 70검사·PC/모바일·main/PV 수식·웹 빌드 검증. Viewer 이식/frontend/native/설치 대기.
+
+
 - MDPRO-20261211-MERGE-PUSH-RECOVERY: [Git pull 충돌 해결·푸시 복구](changes/2026-12-11-merge-push-recovery.md) — Jena 스타일·양쪽 개발 이력 보존, 64자동 검사/웹 빌드 통과. Viewer 미수정, Tauri 해당 없음·미실행.
 
 
