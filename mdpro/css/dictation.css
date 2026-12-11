@@ -1,0 +1,34 @@
+#dictation-panel{box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:0;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border:1px solid #799b9f;border-radius:14px;background:#f8fafc;color:#172b36;box-shadow:0 12px 45px #0005;font:14px/1.5 system-ui,sans-serif;z-index:2147483601;overflow:hidden;color-scheme:light}
+#dictation-panel[open]{display:flex;flex-direction:column}
+#dictation-panel header{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:move;touch-action:none;border-bottom:1px solid #b6c8ce;flex-shrink:0}
+#dictation-panel header strong{flex:1}#dictation-panel header small{font-size:11px;opacity:.65}
+#dictation-panel .dictation-body{display:flex;flex-direction:column;gap:10px;padding:14px;overflow:auto;min-height:0;flex:1}
+#dictation-panel :is(button,select){min-height:44px;padding:6px 10px;border:1px solid #a8bec6;border-radius:8px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+#dictation-panel button:disabled{opacity:.45;cursor:default}#dictation-panel [data-start],#dictation-panel [data-insert]{background:#116970;color:#fff}
+#dictation-panel .dictation-toolbar,#dictation-panel footer{display:flex;gap:8px;flex-wrap:wrap}#dictation-panel footer{justify-content:flex-end}
+#dictation-panel [data-status]{margin:0;font-size:12px;overflow-wrap:anywhere}
+#dictation-panel textarea{box-sizing:border-box;width:100%;flex:1;min-height:90px;padding:10px;border:1px solid #b6c8ce;border-radius:8px;background:#fff;color:inherit;resize:none;font:16px/1.6 system-ui}
+#dictation-panel [data-interim]{min-height:24px;max-height:90px;overflow:auto;white-space:pre-wrap;color:#267d89;font-style:italic}
+#dictation-panel .dictation-body>small{font-size:11px;opacity:.75}
+#dictation-panel .dictation-punctuation{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:32px;cursor:pointer;flex-shrink:0}
+#dictation-panel .dictation-punctuation input{width:17px;height:17px;accent-color:#116970}
+#dictation-panel .dictation-punctuation small{font-size:11px;opacity:.75}
+#dictation-panel .dictation-history{flex-shrink:0;min-width:0}
+#dictation-panel [data-history-status]{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+#dictation-panel #dictation-history-panel{max-height:300px;overflow:auto;border-top:1px solid #799b9f;padding-top:6px}
+#dictation-panel .dictation-history-item{border:1px solid #799b9f;border-radius:8px;margin:6px 0;overflow:hidden}
+#dictation-panel .dictation-history-item summary{padding:10px;min-height:24px;cursor:pointer;overflow-wrap:anywhere}
+#dictation-panel .dictation-history-item p{margin:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#dictation-panel .dictation-history-item pre{margin:8px;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#799b9f18;max-height:220px;overflow:auto}
+#dictation-panel .dictation-edge{position:absolute;touch-action:none}
+#dictation-panel .dictation-edge[data-edge=n]{top:0;left:10px;right:10px;height:6px;cursor:n-resize}
+#dictation-panel .dictation-edge[data-edge=s]{bottom:0;left:10px;right:10px;height:6px;cursor:s-resize}
+#dictation-panel .dictation-edge[data-edge=e]{right:0;top:10px;bottom:10px;width:6px;cursor:e-resize}
+#dictation-panel .dictation-edge[data-edge=w]{left:0;top:10px;bottom:10px;width:6px;cursor:w-resize}
+#dictation-panel .dictation-edge[data-edge=nw]{left:0;top:0;width:10px;height:10px;cursor:nw-resize}
+#dictation-panel .dictation-edge[data-edge=ne]{right:0;top:0;width:10px;height:10px;cursor:ne-resize}
+#dictation-panel .dictation-edge[data-edge=sw]{left:0;bottom:0;width:10px;height:10px;cursor:sw-resize}
+#dictation-panel .dictation-edge[data-edge=se]{right:2px;bottom:2px;width:14px;height:14px;border-right:3px solid #267d89;border-bottom:3px solid #267d89;cursor:se-resize}
+#dictation-panel.is-fullscreen .dictation-edge{display:none}
+.dark #dictation-panel{background:#101c2e;color:#e2e8f0;color-scheme:dark}.dark #dictation-panel :is(button,select,textarea){background:#1e293b;border-color:#475569}.dark #dictation-panel [data-interim]{color:#6ee7df}
+@media print{#dictation-panel{display:none!important}}

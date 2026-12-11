@@ -120,6 +120,7 @@
             { id: 'format-mermaid', label: 'Mermaid 다이어그램', detail: 'Mermaid 블록 삽입', category: '편집', icon: 'workflow', keywords: 'diagram flowchart mermaid', run: function () { return callGlobal('insertAtCursor', 'mermaid'); } },
 
             { id: 'tool-find', label: '찾기 및 바꾸기', detail: '문서 검색 도구 열기', category: '도구', icon: 'search', keywords: 'find replace 검색 치환', run: function () { return callGlobal('openFindReplace'); } },
+            { id: 'tool-dictation', label: '받아적기 · 음성 입력 (STT)', detail: '실시간 받아쓰기 박스 · 문서 편집 병행', category: '도구', icon: 'mic', keywords: '받아쓰기 받아적기 음성 인식 녹음 dictation speech stt', immediate: true, run: function (context) { return window.Dictation.open(context); } },
             { id: 'tool-character-count', label: '글자수세기', detail: '한영 혼합 선택·수정 실시간 글자수', category: '도구', icon: 'case-sensitive', keywords: '글자수세기 글자 수 세기 문자수 character count', immediate: true, run: function () { return window.CharacterCount.open(); } },
             { id: 'tool-tidy', label: '문서 Tidy', detail: 'Markdown 간격과 구분선 정리', category: '도구', icon: 'wand-sparkles', keywords: 'tidy 정리 서식', run: function () { return callGlobal('tidySeparatorSpacingInEditor'); } },
             { id: 'tool-merge', label: '문서 합치기', detail: 'Merge 도구 열기', category: '도구', icon: 'combine', keywords: 'merge 병합 합치기', run: function () { return callGlobal('openMergeModal'); } },
@@ -185,6 +186,7 @@
         if (jenaRequest) return [{ id: 'jena-request', label: '@jena ' + jenaRequest[1], detail: 'Enter로 문서에 작성 · 사이드메뉴는 버튼을 눌러 열기', category: 'AI', icon: 'sparkles', keywords: 'jena', run: function () { return window.JenaBackground.write(jenaRequest[1]); } }];
         if (!q) {
             const featuredIds = [
+                'tool-dictation',
                 'jena', 'connect-sites', 'connect-share', 'connect-scholar-ai', 'connect-image-ai',
                 'tool-scholar-search', 'template-library', 'connect-calendar', 'connect-google-docs',
                 'tool-genslide', 'connect-settings', 'insert-user', 'format-bold',

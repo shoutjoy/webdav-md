@@ -1,8 +1,8 @@
 // MarkdownProDB(inDB) initialization, saving, feature synchronization, and storage UI.
 // Loaded after app.js so editor globals remain available while this concern stays isolated.
 const DB_NAME = "MarkdownProDB";
-const DB_VERSION = 10;
-const FEATURE_DATA_STORE_NAMES = ['fonts', 'ai_chat', 'scholar_ai', 'ssp_image_ai', 'highlights', 'genslides', 'mermaid_refs', 'writing_style_refs'];
+const DB_VERSION = 11;
+const FEATURE_DATA_STORE_NAMES = ['fonts', 'ai_chat', 'scholar_ai', 'ssp_image_ai', 'highlights', 'genslides', 'mermaid_refs', 'writing_style_refs', 'dictation_history'];
 const INDB_ENABLED_SETTING_KEY = 'md_viewer_indb_enabled';
 
 function isInDbStorageEnabled() {
@@ -59,8 +59,10 @@ function initDB() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         request.onerror = (e) => reject("DB Open Error");
+        request.onblocked = () => reject(new Error("DB 업그레이드 대기 중입니다. 다른 MDpro 탭을 닫거나 새로고침해 주세요."));
         request.onsuccess = (e) => {
             db = e.target.result;
+            db.onversionchange = () => { db.close(); db = null; };
             if (typeof window.loadAIWritingStyleReferencesFromInDb === 'function') {
                 window.loadAIWritingStyleReferencesFromInDb().catch(function () {});
             }
@@ -100,6 +102,8 @@ function initDB() {
                     db.createObjectStore(storeName, { keyPath: 'id' });
                 }
             });
+            const history = e.target.transaction.objectStore('dictation_history');
+            if (!history.indexNames.contains('by_createdAt')) history.createIndex('by_createdAt', 'createdAt');
         };
     });
 }
@@ -160,7 +164,8 @@ const INDB_STATUS_STORE_ORDER = [
     'ssp_image_ai',
     'highlights',
     'genslides',
-    'writing_style_refs'
+    'writing_style_refs',
+    'dictation_history'
 ];
 const INDB_STATUS_STORE_LABELS = Object.freeze({
     documents: '문서',
@@ -176,6 +181,7 @@ const INDB_STATUS_STORE_LABELS = Object.freeze({
     ssp_image_ai: '이미지 AI',
     highlights: '하이라이트',
     genslides: 'GenSlide',
+    dictation_history: '받아쓰기 삽입 히스토리',
     writing_style_refs: '문체 자료 파일'
 });
 let featureDataSyncPromise = null;
@@ -231,6 +237,7 @@ function saveFeatureRecordToInDb(storeName, record) {
             tx.objectStore(store).put(normalizeFeatureInDbRecord(store, record, 0));
             tx.oncomplete = function () { resolve(true); };
             tx.onerror = function () { reject(tx.error || new Error('Failed to save ' + store)); };
+            tx.onabort = function () { reject(tx.error || new Error('Save aborted: ' + store)); };
         } catch (error) {
             reject(error);
         }
@@ -1885,3 +1892,11 @@ window.InDbStorage = Object.freeze({
 });
 
 ensureInDbStatusUi();
+
+// Share readiness with feature tools without opening a second database when ready.
+let mainDatabaseReadyPromise;
+window.ensureMainDatabaseReady = function () {
+    if (db) return Promise.resolve(db);
+    if (!mainDatabaseReadyPromise) mainDatabaseReadyPromise = initDB().finally(() => { mainDatabaseReadyPromise = null; });
+    return mainDatabaseReadyPromise;
+};
