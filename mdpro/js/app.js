@@ -158,7 +158,8 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1',
+    jenaBackground: './js/jena-background.js?v=20261209-6',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261209-6',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -221,6 +222,10 @@ function refreshLucideIcons(root) {
 }
 
 async function ensureAiChatLoaded() {
+    if (!window.JenaBackground) {
+        try { await loadOptionalScript('jenaBackground', function () { return !!window.JenaBackground; }); }
+        catch (error) { console.warn('Jena status button helper failed to load', error); }
+    }
     if (window.AIChat && typeof window.AIChat.open === 'function') return true;
     // Search and Markdown helpers enhance AI JENA, but none of them is part of
     // the provider/model transport. Keep a removed or temporarily unavailable
@@ -2448,6 +2453,50 @@ function prepareLemonadeSingleTurnMessages(messages, model) {
     return messages.filter(item => item.role === 'system').concat({ role: 'user', content, attachments });
 }
 
+// Observe cold-start loading without delaying or changing the inference request.
+function watchLemonadeModelLoad(connection, model, signal, emit) {
+    if (!/^(lemonade|lemonade-flm)$/.test(connection.provider)) return function () {};
+    let stopped = false, timer = null, pending = null, loading = false;
+    function stop() {
+        stopped = true;
+        clearTimeout(timer);
+        if (pending) pending.abort();
+        if (signal) signal.removeEventListener('abort', stop);
+    }
+    async function poll() {
+        if (stopped || signal && signal.aborted) return;
+        pending = new AbortController();
+        const timeout = setTimeout(() => pending && pending.abort(), 3000);
+        try {
+            const options = {cache:'no-store',headers:openAICompatibleHeaders(connection,'application/json'),signal:pending.signal};
+            let health;
+            if (connection.provider === 'lemonade-flm' && typeof requestLocalAIJson === 'function') {
+                health = await requestLocalAIJson(connection.baseUrl + '/health', options);
+            } else {
+                const response = await fetch(openAICompatibleRequestUrl(connection, 'health'), options);
+                if (!response.ok || stopped) return;
+                health = await response.json();
+            }
+            if (stopped) return;
+            const rows = Array.isArray(health.all_models_loaded) ? health.all_models_loaded : null;
+            if (!rows && typeof health.model_loaded !== 'string') return;
+            const row = rows && rows.find(item => String(item.model_name || item.id || '') === model);
+            const ready = rows ? !!row && row.loaded !== false && row.backend_alive !== false && !/loading|starting|failed|error|stopped/i.test([row.status, row.state, row.backend_health].filter(Boolean).join(' ')) : health.model_loaded === model;
+            if (ready) {
+                if (loading) emit({type:'model_load.end',provider:'lemonade',model});
+                return;
+            }
+            if (!loading) { loading = true; emit({type:'model_load.start',provider:'lemonade',model,stage:'선택 모델 메모리 적재 대기'}); }
+            timer = setTimeout(poll, 1000);
+        } catch (_) {
+            // Health is optional; inability to observe it must not fail inference.
+        } finally { clearTimeout(timeout); pending = null; }
+    }
+    if (signal) signal.addEventListener('abort', stop, {once:true});
+    poll();
+    return stop;
+}
+
 async function streamOpenAICompatibleChat(connection, body, signal, onStreamEvent) {
     const requestStartedAt = Date.now();
     let firstTextAt = 0;
@@ -2463,6 +2512,8 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         render_interval_ms: provider === 'lemonade' ? 160 : 80
     });
     emit({ type: 'transport.start', provider: provider });
+    const stopModelWatch = watchLemonadeModelLoad(connection, body.model, signal, emit);
+    try {
     const response = await (connection.provider === 'exaone' ? fetchExaoneChatWithBackoff : fetch)(openAICompatibleRequestUrl(connection, 'chat/completions'), {
         method: 'POST',
         headers: openAICompatibleHeaders(connection, 'text/event-stream, application/json'),
@@ -2499,6 +2550,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         const delta = choice.delta || choice.message || {};
         const reasoningDelta = String(delta.reasoning_content || delta.reasoning || '');
         const answerDelta = typeof delta.content === 'string' ? delta.content : String(choice.text || '');
+        if (reasoningDelta || answerDelta) stopModelWatch();
         if (!promptEnded && (reasoningDelta || answerDelta)) {
             promptEnded = true;
             emit({ type: 'prompt_processing.end', provider: provider });
@@ -2578,7 +2630,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
     emit({
         type: 'chat.end',
         provider: provider,
-        result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0 } }
+        result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0, tokens_per_second: Number(usage && (usage.tokens_per_second || usage.decoding_speed_tps)) || 0 } }
     });
     return {
         provider: provider,
@@ -2591,6 +2643,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         maxOutputTokens: Number(body.max_tokens) || null,
         responseId: responseId
     };
+    } finally { stopModelWatch(); }
 }
 
 async function checkOpenAICompatibleModels() {
@@ -19753,6 +19806,8 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
     const emit = typeof onStreamEvent === 'function' ? onStreamEvent : function () {};
     emit({ type: 'request.start', provider: provider, context_length: settings.contextLength, max_output_tokens: settings.maxGen, render_interval_ms: settings.renderIntervalMs });
     emit({ type: 'transport.start', provider: provider });
+    const stopModelWatch = provider === 'ollama-npu' ? watchLemonadeModelLoad({provider:'lemonade-flm',baseUrl:baseUrl,apiKey:'lemonade'}, body.model, signal, emit) : function () {};
+    try {
     const transportOptions = {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
         body: JSON.stringify(Object.assign({}, body, { stream: true })), signal: signal
@@ -19772,6 +19827,7 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
         const delta = choice.delta || choice.message || {};
         const reasoningDelta = String(delta.reasoning_content || delta.reasoning || '');
         const answerDelta = String(delta.content || choice.text || '');
+        if (reasoningDelta || answerDelta) stopModelWatch();
         if (!promptEnded && (reasoningDelta || answerDelta)) { promptEnded = true; emit({ type: 'prompt_processing.end', provider: provider }); }
         if (reasoningDelta) {
             if (!reasoningStarted) { reasoningStarted = true; emit({ type: 'reasoning.start', provider: provider }); }
@@ -19812,8 +19868,9 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
     if (reasoningStarted && !reasoningEnded) emit({ type: 'reasoning.end', provider: provider });
     if (answerStarted) emit({ type: 'message.end', provider: provider });
     const completionTokens = Number(usage && (usage.completion_tokens || usage.output_tokens)) || 0;
-    emit({ type: 'chat.end', provider: provider, result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0 } } });
+    emit({ type: 'chat.end', provider: provider, result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0, tokens_per_second: Number(usage && (usage.tokens_per_second || usage.decoding_speed_tps)) || 0 } } });
     return { provider: provider, model: responseModel, text: text, reasoning: reasoning, finishReason: finishReason, usage: usage, contextLength: settings.contextLength, maxOutputTokens: settings.maxGen, responseId: responseId };
+    } finally { stopModelWatch(); }
 }
 
 
@@ -21402,6 +21459,8 @@ function startRealtimeDocStream(options) {
     pushReplaceUndoSnapshot();
 
     activeRealtimeDocStream = {
+        documentKey: typeof getTocDocumentKey === 'function' ? getTocDocumentKey() : undefined,
+        expectedMarkdown: raw,
         originalBackup: originalBackup,
         target: target,
         anchorStart: start,
@@ -21517,6 +21576,13 @@ function followRealtimeDocCaret(caret) {
 function applyRealtimeDocText(text) {
     if (!activeRealtimeDocStream) return;
     const session = activeRealtimeDocStream;
+    const liveSource = String(isEditMode && editorTextarea ? editorTextarea.value : currentMarkdown || '');
+    if ((session.documentKey !== undefined && session.documentKey !== getTocDocumentKey()) ||
+        (session.expectedMarkdown !== undefined && liveSource !== session.expectedMarkdown)) {
+        activeRealtimeDocStream = null;
+        if (typeof showToast === 'function') showToast('문서가 변경되어 AI 직접 작성을 중단했습니다. 결과는 Jena 대화에서 확인하세요.');
+        return;
+    }
     session.currentText = text;
     const insertion = session.prefix + text;
     const cmView = editorTextarea && editorTextarea.__mdCm6View;
@@ -21544,6 +21610,7 @@ function applyRealtimeDocText(text) {
         editorTextarea.selectionStart = editorTextarea.selectionEnd = caret;
     } catch (_) {}
     currentMarkdown = fullText;
+    session.expectedMarkdown = fullText;
     lastEditCaretPos = caret;
     session.insertedLength = text.length;
 
@@ -21583,6 +21650,7 @@ function finishRealtimeDocStream(finalText) {
     const session = activeRealtimeDocStream;
     const textToApply = finalText != null ? String(finalText) : (session.pendingText || session.currentText || '');
     applyRealtimeDocText(textToApply);
+    if (activeRealtimeDocStream !== session) return;
 
     if (session.originalBackup) saveAIOriginalBackup(session.originalBackup.before, String(editorTextarea.value || ''));
     editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));

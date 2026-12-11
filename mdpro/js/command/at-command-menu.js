@@ -11,6 +11,8 @@
         open: false,
         triggerStart: -1,
         queryEnd: -1,
+        triggerText: '',
+        documentKey: null,
         query: '',
         items: [],
         selectedIndex: 0,
@@ -77,6 +79,7 @@
 
     function baseCommands() {
         return [
+            { id: 'jena', label: '@jena', detail: '요청을 입력하여 문서에 AI Jena 작성', category: 'AI', icon: 'sparkles', keywords: 'jena aijena 제나 작성', run: function () { return window.JenaBackground.openComposer(); } },
             { id: 'connect-sites', label: 'Sites 열기', detail: '등록된 사이트 목록과 관리 패널 열기', category: '연결', icon: 'panels-top-left', keywords: 'sites site web 사이트 통계', run: function () { return callGlobal('toggleSitesPanel'); } },
             { id: 'connect-share', label: 'Share 열기', detail: '문서를 복사하고 공유 대상 메뉴 열기', category: '연결', icon: 'share-2', keywords: 'share 공유 docs gemini colab story sheets slides gist', immediate: true, run: openShareMenu },
             { id: 'connect-scholar-ai', label: 'ScholarAI 열기', detail: '학술 AI 사이드바 열기', category: 'AI', icon: 'sparkles', keywords: 'scholar ai 논문 연구', run: function () { return callGlobal('openScholarAIFromHeader'); } },
@@ -177,9 +180,11 @@
     function filterCommands(query) {
         const q = normalizeSearch(query);
         const commands = getCommands(!!q);
+        const jenaRequest = /^@?(?:jena|aijena)\s+([\s\S]+)$/i.exec(String(query || '').trim());
+        if (jenaRequest) return [{ id: 'jena-request', label: '@jena ' + jenaRequest[1], detail: 'Enter로 문서에 작성 · 사이드메뉴는 버튼을 눌러 열기', category: 'AI', icon: 'sparkles', keywords: 'jena', run: function () { return window.JenaBackground.write(jenaRequest[1]); } }];
         if (!q) {
             const featuredIds = [
-                'connect-sites', 'connect-share', 'connect-scholar-ai', 'connect-image-ai',
+                'jena', 'connect-sites', 'connect-share', 'connect-scholar-ai', 'connect-image-ai',
                 'tool-scholar-search', 'template-library', 'connect-calendar', 'connect-google-docs',
                 'tool-genslide', 'connect-settings', 'insert-user', 'format-bold',
                 'format-h1', 'format-bullet', 'insert-link', 'insert-image', 'insert-table',
@@ -371,6 +376,8 @@
         buildMenu();
         state.triggerStart = trigger.start;
         state.queryEnd = trigger.end;
+        state.triggerText = state.textarea.value.slice(trigger.start, trigger.end);
+        state.documentKey = typeof window.getTocDocumentKey === 'function' ? window.getTocDocumentKey() : null;
         state.query = trigger.query;
         state.selectedIndex = 0;
         state.open = true;
@@ -390,6 +397,8 @@
         state.open = false;
         state.triggerStart = -1;
         state.queryEnd = -1;
+        state.triggerText = '';
+        state.documentKey = null;
         state.query = '';
         state.items = [];
         state.selectedIndex = 0;
@@ -412,15 +421,27 @@
 
     function removeTriggerText() {
         const textarea = state.textarea;
-        if (!textarea || state.triggerStart < 0 || state.queryEnd < state.triggerStart) return;
+        if (!textarea || state.triggerStart < 0 || state.queryEnd < state.triggerStart) return false;
         const start = state.triggerStart;
         const end = state.queryEnd;
+        const source = textarea.value;
+        if (source.slice(start, end) !== state.triggerText ||
+            (state.documentKey !== null && state.documentKey !== window.getTocDocumentKey())) {
+            notify('문서가 변경되었습니다. @ 명령을 다시 입력하세요.');
+            return false;
+        }
         state.suppressInput = true;
         try {
-            if (typeof textarea.setRangeText === 'function') textarea.setRangeText('', start, end, 'end');
-            else textarea.value = textarea.value.slice(0, start) + textarea.value.slice(end);
+            const view = textarea.__mdCm6View;
+            if (view && typeof view.dispatch === 'function') {
+                // Native setRangeText changes only the hidden textarea, bypassing
+                // CodeMirror's document and its value compatibility accessor.
+                view.dispatch({ changes: { from: start, to: end, insert: '' }, selection: { anchor: start }, userEvent: 'input.at-command' });
+                if (textarea.__mdCm6WriteNativeValue) textarea.__mdCm6WriteNativeValue(view.state.doc.toString());
+            } else textarea.value = source.slice(0, start) + source.slice(end);
             textarea.setSelectionRange(start, start);
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            return true;
         } finally {
             state.suppressInput = false;
         }
@@ -428,7 +449,7 @@
 
     function executeCommand(command) {
         if (!command) return;
-        removeTriggerText();
+        if (!removeTriggerText()) { closeMenu(); return; }
         closeMenu();
         const run = function () {
             try {
@@ -436,12 +457,12 @@
                 if (result && typeof result.catch === 'function') {
                     result.catch(function (error) {
                         console.error('@ command failed:', command.id, error);
-                        notify('명령 실행 중 오류가 발생했습니다.');
+                        notify(error.message || '명령 실행 중 오류가 발생했습니다.');
                     });
                 }
             } catch (error) {
                 console.error('@ command failed:', command.id, error);
-                notify('명령 실행 중 오류가 발생했습니다.');
+                notify(error.message || '명령 실행 중 오류가 발생했습니다.');
             }
         };
         if (command.immediate) run();
@@ -457,7 +478,7 @@
     }
 
     function onKeydown(event) {
-        if (!state.open) return;
+        if (!state.open || event.isComposing || event.keyCode === 229) return;
         if (event.key === 'ArrowDown') {
             event.preventDefault();
             event.stopImmediatePropagation();

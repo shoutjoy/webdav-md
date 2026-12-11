@@ -3,13 +3,14 @@ import PanelResizeHandles from './PanelResizeHandles.jsx';
 import SystemUsage from './SystemUsage.jsx';
 import WindowControls from './WindowControls.jsx';
 import { createWebdavAutosave } from '../webdavAutosave.js';
+import ImageFilePreview from './ImageFilePreview.jsx';
 
 const FMA_WIDTH_KEY = 'webdav-fma-panel-width';
 const APP_BASE_URL = import.meta.env.BASE_URL;
 const MDPRO_URL = `${APP_BASE_URL}mdpro/index.html?webdav=1&editor=cm6&ui=20260912-mobile-header-portal-2&singleScroll=20260913-2&caretSync=20260913-1&modeScroll=20260915-1&codeCopy=20260920-2&selectionWrap=20260920-1&editorPlaceholder=20260920-1&screenCapture=20260920-capture-tool-1&lineCopy=20260922-1&aiProviders=20261019-mode-quality-3&sidebarCleanup=20261019-2&sidebarMiniPv=20261019-1`;
 const FMA_URL = `${APP_BASE_URL}mdpro/Apps/fmaviewer/index.html?embedded=1`;
 
-export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJenaRecords, onSaveJenaRecord, onSaveSettingsMset, onLoadSettingsMset, onReadCredentialVault, onWriteCredentialVault, selectedFile, content, binaryContent, fmaImportBatch, loading, saving, explorerWidth, panelResizeEnabled, onSave, onSaveAs, onDocumentChange, onSaveImageToFolder, onClose, onToggleExplorer, onShowDocumentExplorer, onOpenExplorer, onOpenFolderExplorer, onOpenRecentWork, onRequestCreateFile, onOpenTocPopup, onThemeChange, autosaveEnabled, autosaveMinutes, onAutosaveSettingsChange }) {
+export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJenaRecords, onSaveJenaRecord, onSaveSettingsMset, onLoadSettingsMset, onReadCredentialVault, onWriteCredentialVault, selectedFile, content, binaryContent, fmaImportBatch, loading, saving, explorerWidth, panelResizeEnabled, onSave, onSaveAs, onDocumentChange, onSaveImageToFolder, onSaveImageTranscript, onClose, onToggleExplorer, onShowDocumentExplorer, onOpenExplorer, onOpenFolderExplorer, onOpenRecentWork, onRequestCreateFile, onOpenTocPopup, onThemeChange, autosaveEnabled, autosaveMinutes, onAutosaveSettingsChange }) {
   const mdproFrameRef = useRef(null);
   const mdproStageRef = useRef(null);
   const fmaFrameRef = useRef(null);
@@ -245,6 +246,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
     <div className="mdpro-stage-bar" title="드래그하여 MDPRO 창 이동 · ENV에서 이동 방식 설정 · 더블클릭으로 원위치"><span className="mdpro-stage-dot"/><strong>MDPRO</strong><span className="mdpro-stage-path" title={stagePath || stageTitle}>{stageDirectory && <span className="mdpro-stage-directory">{stageDirectory}</span>}<span className="mdpro-stage-title">{stageTitle}</span></span><SystemUsage />{isFmaOpen && <button type="button" onClick={onClose}>FMA 닫기</button>}{windowChrome && <WindowControls {...windowChrome} label="MDPRO" />}</div>
     {loading && !saving && <div className="mdpro-loading">WebDAV 파일을 여는 중…</div>}
     {saving && <div className="mdpro-saving" role="status" aria-live="polite"><span>WebDAV에 저장합니다.</span></div>}
+    {isFmaOpen && binaryContent && <ImageFilePreview selectedFile={selectedFile} binaryContent={binaryContent} frameRef={mdproFrameRef} onSaveImageTranscript={onSaveImageTranscript} />}
     <div className="mdpro-workspace">
       <iframe key={MDPRO_URL} ref={mdproFrameRef} src={MDPRO_URL} onLoad={attachWebdavBridge} title="MDPRO 문서 편집기" className="mdpro-frame" />
       {isFmaOpen && <>

@@ -11,7 +11,7 @@
     background: #0f172a;
     color: #e2e8f0;
 }
-.md-youtube-embed > .md-youtube-frame {
+.md-youtube-player > .md-youtube-frame {
     display: block;
     width: 100%;
     height: auto;
@@ -33,6 +33,23 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+}
+.md-youtube-toggle {
+    min-height: 44px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    cursor: pointer;
+    font: 14px/24px system-ui, sans-serif;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+}
+.md-youtube-toggle:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: -3px;
+}
+.md-youtube-player[open] > .md-youtube-toggle > .md-youtube-expand-label,
+.md-youtube-player:not([open]) > .md-youtube-toggle > .md-youtube-collapse-label {
+    display: none;
 }
 @media print {
     .md-youtube-embed { display: none !important; }

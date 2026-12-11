@@ -1,6 +1,23 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261209-YOUTUBE-COLLAPSE: [YouTube 영상 접기·펼치기](changes/2026-12-09-youtube-collapse.md) — native 접기·iframe unload/reopen·재렌더 상태·main/miniPV/320·390px/키보드·43검사/웹 빌드 확인. 외부 PV 미완료, Viewer 이식/frontend/native/설치 대기.
+
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
+
+- MDPRO-20261209-JENA-FLOATING-VISIBILITY: [작성 상태 버튼 하단 노출·빛나는 그림자](changes/2026-12-09-jena-floating-visibility.md) — 자체 스타일/top layer/lazy 복구·CSS/JS 누락·스크롤·PC/모바일·35검사/웹 빌드 통과. Viewer 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-FLOATING-TELEMETRY: [Jena 플로팅 모델 로딩·진행바·tok/s](changes/2026-12-09-jena-floating-telemetry.md) — cold health 관찰·예상/실측 구분·FLM·58검사/브라우저/웹 빌드 통과, 실제 모델 검사1skip. Viewer 웹/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-REQUEST-DIALOG: [@jena 요청창 배치·CSS 누락 방어](changes/2026-12-09-jena-request-dialog.md) — 독립 스타일·제목/입력/버튼 분리·Ctrl+Enter 작성, 브라우저 8조건·IME/빈 입력 방어·UI29검사·웹 빌드 통과. Viewer 선행 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-COMMAND-CLEANUP: [@jena 호출 문자 잔여·본문 전용 지시](changes/2026-12-09-jena-command-cleanup.md) — CodeMirror transaction 적응·38검사/PC·모바일 native/호환 레이어/웹 빌드 통과. 실제 모델 문장 품질·Viewer 웹 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-MENTION-IMAGE: [@jena 백그라운드 작성·이미지 FMA/전사](changes/2026-12-09-jena-mention-image-transcription.md) — WebDAV 구현·53개 관련 검사/브라우저 모의 요청·클릭 경계/main·PV/웹 빌드 검증. 추가 기존 검사 실패는 기술문서 참조. 실제 공급자·NAS·Viewer 웹 이식/frontend/native/설치 검증 대기.
+
 
 - MDPRO-20261208-PANEL-SCROLL-RESIZE: [문서 스크롤바와 창 크기 조절 영역 분리](changes/2026-12-08-panel-scroll-resize.md) — WebDAV 부모 iframe 외곽 여백으로 겹침 제거·Chrome 3폭 편집/보기 wheel/drag 및 외곽 resize·웹 빌드 통과. Viewer 읽기 비교·미이식/대상 웹 검증/frontend/native/설치/배포 미실행.
 

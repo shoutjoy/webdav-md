@@ -1,6 +1,7 @@
 (function (global) {
     'use strict';
     const renderedLinks = new WeakMap();
+    const playerStates = new WeakMap();
 
     function parseTime(value) {
         const text = String(value || '').trim();
@@ -36,7 +37,7 @@
         return { id: id, start: start, src: embed.href, watch: 'https://www.youtube.com/watch?v=' + id + (start ? '&t=' + start + 's' : '') };
     }
 
-    function createCard(doc, video) {
+    function createCard(doc, video, states) {
         const card = doc.createElement('div');
         card.className = 'md-youtube-embed no-print';
         card.dataset.youtubeSrc = video.src;
@@ -49,7 +50,7 @@
         frame.referrerPolicy = 'strict-origin-when-cross-origin';
         frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
         frame.allowFullscreen = true;
-        frame.src = video.src;
+        if (states.get(video.src) !== false) frame.src = video.src;
         const caption = doc.createElement('p');
         caption.className = 'md-youtube-caption';
         caption.appendChild(doc.createTextNode('재생되지 않으면 '));
@@ -59,12 +60,36 @@
         link.rel = 'noopener';
         link.textContent = 'YouTube에서 보기';
         caption.appendChild(link);
-        card.append(frame, caption);
+        const player = doc.createElement('details');
+        player.className = 'md-youtube-player';
+        player.open = states.get(video.src) !== false;
+        const toggle = doc.createElement('summary');
+        toggle.className = 'md-youtube-toggle';
+        const collapseLabel = doc.createElement('span');
+        collapseLabel.className = 'md-youtube-collapse-label';
+        collapseLabel.textContent = '영상 접기';
+        const expandLabel = doc.createElement('span');
+        expandLabel.className = 'md-youtube-expand-label';
+        expandLabel.textContent = '영상 펼치기';
+        toggle.append(collapseLabel, expandLabel);
+        player.append(toggle, frame);
+        player.addEventListener('toggle', function () {
+            if (!player.isConnected) return;
+            states.set(video.src, player.open);
+            // Unload hidden media so a collapsed video cannot keep playing audio.
+            // Reopening starts a fresh player at the link's original timestamp.
+            if (player.open) {
+                if (!frame.hasAttribute('src')) frame.src = video.src;
+            } else frame.removeAttribute('src');
+        });
+        card.append(player, caption);
         return card;
     }
 
     function hydrate(root) {
         if (!root || typeof root.querySelectorAll !== 'function') return;
+        let states = playerStates.get(root);
+        if (!states) { states = new Map(); playerStates.set(root, states); }
         const groups = new Map();
         root.querySelectorAll('a[href]').forEach(function (link) {
             if (link.closest('pre,code,script,style,textarea,svg,math,mjx-container,.katex,.md-youtube-embed,.note-cover-page')) return;
@@ -104,7 +129,7 @@
             group.videos.forEach(function (entry) {
                 let card = existing.get(entry.video.src);
                 if (!card) {
-                    card = createCard(block.ownerDocument, entry.video);
+                    card = createCard(block.ownerDocument, entry.video, states);
                     if (group.append) block.appendChild(card);
                     else { tail.parentNode.insertBefore(card, tail.nextSibling); tail = card; }
                 }
