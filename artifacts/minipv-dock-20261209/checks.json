@@ -1,0 +1,11 @@
+{
+  "split": {
+    "editor": 144,
+    "panel": 170,
+    "edge": 144,
+    "left": 150,
+    "width": 320
+  },
+  "errors": [],
+  "passed": true
+}

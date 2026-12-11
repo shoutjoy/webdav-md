@@ -14,7 +14,7 @@
             display: flex;
             gap: 4px;
         }
-        .md-table-csv-actions[hidden], body:not(.viewer-view-mode) .md-table-csv-actions { display: none; }
+        .md-table-csv-actions[hidden] { display: none; }
         .md-table-csv, .md-table-copy {
             padding: 5px 10px;
             border: 1px solid #94a3b8;
@@ -4931,3 +4931,61 @@ body.img2math-docked #drop-zone { padding-right: var(--math-dock-width); box-siz
 #img2math-preview-close-after-send { width: 15px; height: 15px; accent-color: #0d9488; }
 #img2math-preview-send-status { font-size: 11px; color: #a7f3e8; overflow-wrap: anywhere; }
 @media (max-width: 520px) { #img2math-preview-dialog .img2math-preview-send-actions { padding: 8px; gap: 6px; } }
+
+/* miniPV uses the document area flex row, alongside any workspace Dock tools. */
+#drop-zone.mini-preview-split { display:flex; min-width:0; }
+#drop-zone.mini-preview-split > #content-viewport,
+#drop-zone.mini-preview-split > #viewer-container { flex:1; min-width:0; width:0; }
+#mini-preview-right-dock { position:relative; flex:none; min-width:0; height:100%; padding-left:6px; }
+#mini-preview-panel.mini-preview-right-docked { position:relative!important; inset:auto!important; width:100%!important; height:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; border-radius:0; box-shadow:none; }
+#mini-preview-panel:not(.hidden) { display:flex; flex-direction:column; }
+#mini-preview-content.mini-preview-content { flex:1; min-height:0; height:auto; }
+#mini-preview-header { flex:none; flex-wrap:wrap; }
+#mini-preview-actions { flex-wrap:wrap; flex-shrink:1; max-width:100%; }
+.mini-preview-right-docked #mini-preview-header { cursor:default; }
+.mini-preview-right-docked .mini-preview-resize-handle { display:none!important; }
+.mini-preview-dock-splitter { position:absolute; left:0; top:0; bottom:0; width:6px; background:#818cf8; cursor:ew-resize; touch-action:none; }
+.mini-preview-dock-splitter:focus-visible { outline:2px solid #4f46e5; outline-offset:-2px; }
+@media(max-width:600px) { #drop-zone.mini-preview-split > #content-viewport { padding-left:8px; padding-right:8px; } }
+
+/* miniPV follows the application theme in every host, including document Dock. */
+html:not(.dark) #mini-preview-content.markdown-body thead th {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+html.dark #mini-preview-content.markdown-body thead th {
+    background-color: #1e293b;
+    color: #f1f5f9;
+}
+
+/* Footer controls sit on light surfaces even though the footer itself is slate. */
+html:not(.dark) #app-status-footer button {
+    background-color: #f8fafc !important;
+    border: 1px solid #000 !important;
+    color: #000 !important;
+}
+html:not(.dark) #app-status-footer button:hover {
+    background-color: #e2e8f0 !important;
+}
+html:not(.dark) #app-status-footer .editor-layout-button[aria-pressed="true"] {
+    background-color: #dbeafe !important;
+    border-color: #000 !important;
+    color: #000 !important;
+}
+#app-status-footer #btn-editor-light {
+    background-color: #f8fafc !important;
+    border: 1px solid #000 !important;
+    color: #000 !important;
+}
+/* Keep nested labels/icons from inheriting the footer's pale status text. */
+html:not(.dark) #app-status-footer button :is(span, i, svg),
+#app-status-footer #btn-editor-light :is(i, svg) {
+    color: #000 !important;
+}
+#app-status-footer button:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+/* The normal editor keeps a preferred paper width; split editing must reflow. */
+#drop-zone.mini-preview-split > #content-viewport:not(.a4-active) #editor-doc-wrap { width:100%!important; max-width:100%!important; min-width:0; }

@@ -1,5 +1,8 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261211-MERGE-PUSH-RECOVERY: [Git pull 충돌 해결·푸시 복구](changes/2026-12-11-merge-push-recovery.md) — Jena 스타일·양쪽 개발 이력 보존, 64자동 검사/웹 빌드 통과. Viewer 미수정, Tauri 해당 없음·미실행.
+
+
 - MDPRO-20261209-YOUTUBE-COLLAPSE: [YouTube 영상 접기·펼치기](changes/2026-12-09-youtube-collapse.md) — native 접기·iframe unload/reopen·재렌더 상태·main/miniPV/320·390px/키보드·43검사/웹 빌드 확인. 외부 PV 미완료, Viewer 이식/frontend/native/설치 대기.
 
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
@@ -18,6 +21,11 @@
 
 - MDPRO-20261209-JENA-MENTION-IMAGE: [@jena 백그라운드 작성·이미지 FMA/전사](changes/2026-12-09-jena-mention-image-transcription.md) — WebDAV 구현·53개 관련 검사/브라우저 모의 요청·클릭 경계/main·PV/웹 빌드 검증. 추가 기존 검사 실패는 기술문서 참조. 실제 공급자·NAS·Viewer 웹 이식/frontend/native/설치 검증 대기.
 
+- MDPRO-20261209-MINIPV-RIGHT-DOCK: [miniPV 우측 분할 Dock·표 도구 이식](changes/2026-12-09-minipv-right-dock.md) — WebDAV 함수 단위 이식·50자동/Chrome Dock·기존 표 회귀/웹 빌드 통과. Viewer 원본 비교·미수정, Tauri frontend/native/설치·운영 배포 미실행.
+
+- MDPRO-20261209-MOBILE-WEBDAV-DOCK: [모바일 WebDAV 보관함 제거](changes/2026-12-09-mobile-webdav-dock.md) — 767px 이하 숨김·상단 탐색기 경로/데스크톱 복원 유지. Chrome 4폭·5자동 검사·웹 빌드 통과. Viewer 대응 UI 미발견/미수정, Tauri·운영 배포·실제 휴대폰 미검증.
+
+- MDPRO-20261208-PUBLISHED-SITE-LOGIN: [배포 사이트 열기·저장 계정 일회용 전달](changes/2026-12-08-published-site-login.md) — 새 EXE 버튼·exact origin/2분/일회용 bridge·최초 권한 클릭/자동 접속. 16자동/4 HTTPS 가짜 NAS Chrome/12트레이/Vite smoke/웹 빌드 통과. 실제 배포·라이브 상태는 변경 문서 참조. Viewer/Tauri 미실행.
 
 - MDPRO-20261208-PANEL-SCROLL-RESIZE: [문서 스크롤바와 창 크기 조절 영역 분리](changes/2026-12-08-panel-scroll-resize.md) — WebDAV 부모 iframe 외곽 여백으로 겹침 제거·Chrome 3폭 편집/보기 wheel/drag 및 외곽 resize·웹 빌드 통과. Viewer 읽기 비교·미이식/대상 웹 검증/frontend/native/설치/배포 미실행.
 

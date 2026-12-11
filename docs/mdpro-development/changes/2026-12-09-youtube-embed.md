@@ -77,3 +77,7 @@ app/A4 전체 파일을 덮어쓰지 말고 원문/저장/기존 UI를 보존하
 특히 PV body 준비 미완료와 페이지보다 큰 카드 포함 목록/표를 확인하고 미검증을 분리해 기록하라.
 문서·목록·Tauri 대기를 갱신하라. Tauri 빌드는 별도 요청 시에만 TAURI_BUILD.md에 따라 수행하라.
 ```
+
+## 커밋 및 원격 병합 기록
+
+기능 커밋 8d01144. 원격 main과 기존 로컬 커밋이 분기되어 양쪽을 보존해 병합했다. 원래 작업 폴더의 런처 EXE 파일 잠금 때문에 C:/Users/User/.codex/worktrees/youtube-embed/webdav-md의 codex/youtube-embed에서 병합했다. 충돌은 README/TAURI_BUILD_QUEUE 두 목록의 새 항목뿐이며 모두 보존했다. 병합 결과에서도 관련 43검사와 웹 빌드가 통과했다. 원래 폴더의 미커밋 작업은 커밋에 포함하지 않고 보존했다. 그 폴더의 main은 기능 커밋에 남고, 통합 결과를 origin/main에 푸시한다.

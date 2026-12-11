@@ -10,6 +10,8 @@ export default function LoginPage({
   saveLoginInfo,
   localLoginAvailable = false,
   localLoginNotice = '',
+  publishedLoginPending = false,
+  onPublishedLogin,
   loading,
   error,
   onUrlChange,
@@ -111,6 +113,7 @@ export default function LoginPage({
             <span>{localLoginAvailable ? '로컬 앱에 로그인 정보 저장' : '로그인 정보 저장'}</span>
           </label>
           {localLoginNotice && <p className="text-xs text-gray-500" role="status">{localLoginNotice}</p>}
+          {publishedLoginPending && <button type="button" disabled={loading} onClick={onPublishedLogin} className="w-full border border-blue-500 text-blue-600 rounded-md py-2 font-semibold hover:bg-blue-50 disabled:opacity-50">로컬 앱 저장 계정으로 접속</button>}
 
           {error && (
             <div className="p-3 bg-red-50 text-red-600 rounded-md text-sm flex items-start">
