@@ -42,6 +42,8 @@ const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({
     toDocsVisible: true,
     sitesVisible: true,
     macroVisible: false,
+    dictationVisible: false,
+    dictationNameVisible: true,
     characterCountVisible: false,
     characterCountNameVisible: true,
     templateVisible: false,
@@ -15624,6 +15626,7 @@ const FEATURE_TOOL_NAME_BINDINGS = Object.freeze({
     highlightNameVisible: { checkboxId: 'highlight-name-visible', buttonId: 'btn-highlight-popup', nameId: 'btn-highlight-popup-name' },
     toDocsNameVisible: { checkboxId: 'todocs-name-visible', buttonId: 'btn-export-gdocs', nameId: 'btn-export-gdocs-name' },
     sitesNameVisible: { checkboxId: 'sites-name-visible', buttonId: 'btn-sites-panel', nameId: 'btn-sites-panel-name' },
+    dictationNameVisible: { checkboxId: 'dictation-name-visible', buttonId: 'btn-dictation', nameId: 'btn-dictation-name' },
     characterCountNameVisible: { checkboxId: 'character-count-name-visible', buttonId: 'btn-character-count', nameId: 'btn-character-count-name' },
     macroNameVisible: { checkboxId: 'macro-name-visible', buttonId: 'btn-macro-run', nameId: 'btn-macro-run-name' },
     templateNameVisible: { checkboxId: 'template-name-visible', buttonId: 'btn-template-panel', nameId: 'btn-template-panel-name' },
@@ -16304,6 +16307,18 @@ async function toggleMacroVisibilitySection() {
     try { await setAiSettings({ macroVisible: enabled }); } catch (e) { console.error(e); }
 }
 
+function applyDictationVisibility(settings) {
+    const enabled = settings?.dictationVisible === true;
+    document.getElementById('btn-dictation')?.classList.toggle('hidden', !enabled);
+    const check = document.getElementById('dictation-visible');
+    if (check) check.checked = enabled;
+    syncHeaderFeatureToolsVisibility();
+}
+async function toggleDictationVisibilitySection() {
+    const patch = { dictationVisible: !!document.getElementById('dictation-visible')?.checked };
+    applyDictationVisibility(patch);
+    try { await setAiSettings(patch); } catch (error) { console.error(error); }
+}
 function applyCharacterCountVisibility(settings) {
     const enabled = settings?.characterCountVisible === true;
     const button = document.getElementById('btn-character-count');
@@ -16338,7 +16353,9 @@ function syncHeaderFeatureToolsVisibility() {
     const tts2audioEnabled = !!(tts2audioBtn && !tts2audioBtn.classList.contains('hidden'));
     const characterCountBtn = document.getElementById('btn-character-count');
     const characterCountEnabled = !!(characterCountBtn && !characterCountBtn.classList.contains('hidden'));
-    if (characterCountEnabled || scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
+    const dictationBtn = document.getElementById('btn-dictation');
+    const dictationEnabled = !!(dictationBtn && !dictationBtn.classList.contains('hidden'));
+    if (dictationEnabled || characterCountEnabled || scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
         wrap.style.display = 'flex';
@@ -17924,6 +17941,7 @@ async function persistAiSettingsFromModal() {
         scholarSearchVisible: scholarSearchVisible,
         highlightVisible: highlightVisible,
         sitesVisible: sitesVisible,
+        dictationVisible: !!document.getElementById('dictation-visible')?.checked,
         characterCountVisible: !!document.getElementById('character-count-visible')?.checked,
         macroVisible: macroVisible,
         templateVisible: templateVisible,
@@ -23195,6 +23213,7 @@ function restoreFeatureSettings(settings) {
     if (sitesCheck) sitesCheck.checked = settings.sitesVisible === true;
     const macroCheck = document.getElementById('macro-visible');
     if (macroCheck) macroCheck.checked = settings.macroVisible === true;
+    applyDictationVisibility(settings);
     applyCharacterCountVisibility(settings);
     const templateCheck = document.getElementById('template-visible');
     if (templateCheck) templateCheck.checked = settings.templateVisible === true;
@@ -23369,6 +23388,7 @@ async function loadAiSettingsToUI() {
         applyToDocsVisibility({ googleDocsUseEnabled: false, toDocsVisible: false, docSyncVisible: false });
         applySitesVisibility({ sitesVisible: false });
         applyMacroVisibility({ macroVisible: false });
+        applyDictationVisibility({ dictationVisible: false });
         applyCharacterCountVisibility({ characterCountVisible: false });
         applyTemplateVisibility({ templateVisible: false });
         applyNoteCoverInsertVisibility({ noteCoverInsertVisible: false });
@@ -23569,6 +23589,7 @@ async function initAiVisibility() {
     applyToDocsVisibility(settings || { toDocsVisible: false });
     applySitesVisibility(settings || { sitesVisible: false });
     applyMacroVisibility(settings || { macroVisible: false });
+    applyDictationVisibility(settings);
     applyCharacterCountVisibility(settings);
     applyTemplateVisibility(settings || { templateVisible: false });
     applyNoteCoverInsertVisibility(settings || { noteCoverInsertVisible: false });
@@ -25221,6 +25242,15 @@ function replaceRangeWithOptions(text, start, end, replacement) {
     };
 }
 
+window.getDictationDocumentKey = () => getCharacterCountDocumentKey();
+window.getDictationDocumentInfo = () => ({
+    id: String(currentDocumentRef?.id || window.__webdavHostDocument?.id || ''),
+    name: String(currentFileName || 'Untitled'),
+    path: String(window.__webdavHostDocument?.path || currentDocumentVirtualPath || currentFilePath || ''),
+    storageMode: window.__webdavHostDocument ? 'webdav' : String(currentDocumentRef?.storageMode || getActiveStorageMode()),
+    key: getCharacterCountDocumentKey()
+});
+window.canInsertDictation = () => !!(isEditMode && editorTextarea && !editorTextarea.readOnly && !editorTextarea.disabled && !editorTextarea.__mdCm6View?.state.readOnly);
 function getCharacterCountDocumentKey() {
     const host = window.__webdavHostDocument;
     return currentDocumentDisplayRequest + ':' + (host ? 'webdav:' + JSON.stringify(host.path || host.id || host) : getCurrentAutoSaveDocumentKey() + ':' + getTocDocumentKey());

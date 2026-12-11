@@ -1,14 +1,16 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261212-character-count-1';
+const CACHE_VERSION = '20261212-dictation-1';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
 const CORE_ASSETS = [
+  './js/editor/dictation.js?v=20261212-1',
+  './css/dictation.css?v=20261212-1',
   './js/editor/character-count.js?v=20261212-1',
   './css/character-count.css?v=20261212-1',
-  './js/command/at-command-menu.js?characterCount=20261212-1&jena=20261209-2&v=20260725-2',
+  './js/command/at-command-menu.js?dictation=20261212-1&characterCount=20261212-1&jena=20261209-2&v=20260725-2',
   './css/youtube-embed.css?v=20261209-2',
   './js/render/youtube-embed.js?v=20261209-2',
   './css/document-scrollbar.css?v=20261207-1',
