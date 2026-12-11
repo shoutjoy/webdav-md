@@ -42,6 +42,8 @@ const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({
     toDocsVisible: true,
     sitesVisible: true,
     macroVisible: false,
+    characterCountVisible: false,
+    characterCountNameVisible: true,
     templateVisible: false,
     templateNewFileVisible: true,
     noteCoverInsertVisible: true,
@@ -15622,6 +15624,7 @@ const FEATURE_TOOL_NAME_BINDINGS = Object.freeze({
     highlightNameVisible: { checkboxId: 'highlight-name-visible', buttonId: 'btn-highlight-popup', nameId: 'btn-highlight-popup-name' },
     toDocsNameVisible: { checkboxId: 'todocs-name-visible', buttonId: 'btn-export-gdocs', nameId: 'btn-export-gdocs-name' },
     sitesNameVisible: { checkboxId: 'sites-name-visible', buttonId: 'btn-sites-panel', nameId: 'btn-sites-panel-name' },
+    characterCountNameVisible: { checkboxId: 'character-count-name-visible', buttonId: 'btn-character-count', nameId: 'btn-character-count-name' },
     macroNameVisible: { checkboxId: 'macro-name-visible', buttonId: 'btn-macro-run', nameId: 'btn-macro-run-name' },
     templateNameVisible: { checkboxId: 'template-name-visible', buttonId: 'btn-template-panel', nameId: 'btn-template-panel-name' },
     templateNewFileNameVisible: { checkboxId: 'template-new-file-name-visible', buttonId: 'new-template-menu-item', nameId: 'new-template-menu-item-name' },
@@ -16301,6 +16304,21 @@ async function toggleMacroVisibilitySection() {
     try { await setAiSettings({ macroVisible: enabled }); } catch (e) { console.error(e); }
 }
 
+function applyCharacterCountVisibility(settings) {
+    const enabled = settings?.characterCountVisible === true;
+    const button = document.getElementById('btn-character-count');
+    if (button) button.classList.toggle('hidden', !enabled);
+    const check = document.getElementById('character-count-visible');
+    if (check) check.checked = enabled;
+    syncHeaderFeatureToolsVisibility();
+}
+
+async function toggleCharacterCountVisibilitySection() {
+    const patch = { characterCountVisible: !!document.getElementById('character-count-visible')?.checked };
+    applyCharacterCountVisibility(patch);
+    try { await setAiSettings(patch); } catch (error) { console.error(error); }
+}
+
 function syncHeaderFeatureToolsVisibility() {
     const wrap = document.getElementById('header-feature-tools-wrap');
     if (!wrap) return;
@@ -16318,7 +16336,9 @@ function syncHeaderFeatureToolsVisibility() {
     const infographicGeminiEnabled = !!(infographicGeminiBtn && !infographicGeminiBtn.classList.contains('hidden'));
     const infographicAutoEnabled = !!(infographicAutoBtn && !infographicAutoBtn.classList.contains('hidden'));
     const tts2audioEnabled = !!(tts2audioBtn && !tts2audioBtn.classList.contains('hidden'));
-    if (scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
+    const characterCountBtn = document.getElementById('btn-character-count');
+    const characterCountEnabled = !!(characterCountBtn && !characterCountBtn.classList.contains('hidden'));
+    if (characterCountEnabled || scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
         wrap.style.display = 'flex';
@@ -17904,6 +17924,7 @@ async function persistAiSettingsFromModal() {
         scholarSearchVisible: scholarSearchVisible,
         highlightVisible: highlightVisible,
         sitesVisible: sitesVisible,
+        characterCountVisible: !!document.getElementById('character-count-visible')?.checked,
         macroVisible: macroVisible,
         templateVisible: templateVisible,
         templateNewFileVisible: templateNewFileVisible,
@@ -23174,6 +23195,7 @@ function restoreFeatureSettings(settings) {
     if (sitesCheck) sitesCheck.checked = settings.sitesVisible === true;
     const macroCheck = document.getElementById('macro-visible');
     if (macroCheck) macroCheck.checked = settings.macroVisible === true;
+    applyCharacterCountVisibility(settings);
     const templateCheck = document.getElementById('template-visible');
     if (templateCheck) templateCheck.checked = settings.templateVisible === true;
     const templateNewFileCheck = document.getElementById('template-new-file-visible');
@@ -23347,6 +23369,7 @@ async function loadAiSettingsToUI() {
         applyToDocsVisibility({ googleDocsUseEnabled: false, toDocsVisible: false, docSyncVisible: false });
         applySitesVisibility({ sitesVisible: false });
         applyMacroVisibility({ macroVisible: false });
+        applyCharacterCountVisibility({ characterCountVisible: false });
         applyTemplateVisibility({ templateVisible: false });
         applyNoteCoverInsertVisibility({ noteCoverInsertVisible: false });
         applyPdfMergeVisibility({ pdfMergeVisible: false });
@@ -23546,6 +23569,7 @@ async function initAiVisibility() {
     applyToDocsVisibility(settings || { toDocsVisible: false });
     applySitesVisibility(settings || { sitesVisible: false });
     applyMacroVisibility(settings || { macroVisible: false });
+    applyCharacterCountVisibility(settings);
     applyTemplateVisibility(settings || { templateVisible: false });
     applyNoteCoverInsertVisibility(settings || { noteCoverInsertVisible: false });
     applyPdfMergeVisibility(settings || { pdfMergeVisible: false });
@@ -25196,6 +25220,60 @@ function replaceRangeWithOptions(text, start, end, replacement) {
         replacementEnd: start + replacement.length
     };
 }
+
+function getCharacterCountDocumentKey() {
+    const host = window.__webdavHostDocument;
+    return currentDocumentDisplayRequest + ':' + (host ? 'webdav:' + JSON.stringify(host.path || host.id || host) : getCurrentAutoSaveDocumentKey() + ':' + getTocDocumentKey());
+}
+
+window.CharacterCountEditor = {
+    saveMarkdown: async function (content) {
+        downloadBlobFile(new Blob([content], { type: 'text/markdown;charset=utf-8' }), '글자수세기.md');
+        return true;
+    },
+    read: function () {
+        if (!editorTextarea) return null;
+        const view = editorTextarea.__mdCm6View;
+        return { content: view ? view.state.doc.toString() : String(isEditMode ? editorTextarea.value : currentMarkdown || ''), documentKey: getCharacterCountDocumentKey() };
+    },
+    replace: function (base, start, end, replacement) {
+        const now = this.read();
+        const view = editorTextarea && editorTextarea.__mdCm6View;
+        if (!now || !base || now.documentKey !== base.documentKey || now.content !== base.content)
+            throw new Error('문서나 원문이 변경되었습니다. 선택을 다시 가져오세요.');
+        if (editorTextarea.readOnly || editorTextarea.disabled || view?.state.readOnly)
+            throw new Error('읽기 전용 문서에는 반영할 수 없습니다.');
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > now.content.length)
+            throw new Error('선택 범위가 유효하지 않습니다. 다시 가져오세요.');
+        const next = now.content.slice(0, start) + replacement + now.content.slice(end);
+        const caret = start + replacement.length;
+        if (!view && !isEditMode) pushReplaceUndoSnapshot();
+        if (view) {
+            view.dispatch({ changes: { from: start, to: end, insert: replacement }, selection: { anchor: caret }, userEvent: 'input.characterCount' });
+            editorTextarea.value = view.state.doc.toString();
+        } else if (isEditMode) {
+            pushReplaceUndoSnapshot();
+            editorTextarea.focus();
+            editorTextarea.setSelectionRange(start, end);
+            document.execCommand(replacement ? 'insertText' : 'delete', false, replacement);
+            if (editorTextarea.value !== next) {
+                editorTextarea.value = next;
+                editorTextarea.setSelectionRange(caret, caret);
+            }
+        } else {
+            // The view-mode input sink owns focus. A native insertText command can
+            // report success there without editing the hidden source textarea.
+            editorTextarea.value = next;
+            editorTextarea.setSelectionRange(caret, caret);
+        }
+        editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        currentMarkdown = editorTextarea.value;
+        performAutoSave();
+        if (!isEditMode) renderMarkdown();
+        if (activeSidebarTab === 'toc') renderTOC();
+        return this.read();
+    }
+};
 
 function replaceTextareaContentWithUndo(nextText, selectionStart, selectionEnd) {
     if (!editorTextarea) return;

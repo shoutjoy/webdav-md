@@ -1,5 +1,8 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261212-CHARACTER-COUNT: [글자수세기 이식](changes/2026-12-12-character-count.md) — WebDAV Unicode·선택/원문 반영·MD/inDB·ENV/@·popup/Dock/전체 구현, Chrome 2스크립트·33회귀·웹 빌드 통과. 실제 CM6/터치/Viewer 웹/frontend/native/설치 검증 미실행.
+
+
 - MDPRO-20261211-JENA-LAUNCHER-LIFECYCLE: [Jena 중복 플로팅·완료 후 잔류 제거](changes/2026-12-11-jena-launcher-lifecycle.md) — 설정 기반 상단 표시·작업 하단 종료·lazy cleanup, PC/모바일 on/off·성공/오류/중지·35검사/웹 빌드 통과. Viewer 이식/frontend/native/설치 대기.
 
 

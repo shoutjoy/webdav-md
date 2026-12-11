@@ -120,6 +120,7 @@
             { id: 'format-mermaid', label: 'Mermaid 다이어그램', detail: 'Mermaid 블록 삽입', category: '편집', icon: 'workflow', keywords: 'diagram flowchart mermaid', run: function () { return callGlobal('insertAtCursor', 'mermaid'); } },
 
             { id: 'tool-find', label: '찾기 및 바꾸기', detail: '문서 검색 도구 열기', category: '도구', icon: 'search', keywords: 'find replace 검색 치환', run: function () { return callGlobal('openFindReplace'); } },
+            { id: 'tool-character-count', label: '글자수세기', detail: '한영 혼합 선택·수정 실시간 글자수', category: '도구', icon: 'case-sensitive', keywords: '글자수세기 글자 수 세기 문자수 character count', immediate: true, run: function () { return window.CharacterCount.open(); } },
             { id: 'tool-tidy', label: '문서 Tidy', detail: 'Markdown 간격과 구분선 정리', category: '도구', icon: 'wand-sparkles', keywords: 'tidy 정리 서식', run: function () { return callGlobal('tidySeparatorSpacingInEditor'); } },
             { id: 'tool-merge', label: '문서 합치기', detail: 'Merge 도구 열기', category: '도구', icon: 'combine', keywords: 'merge 병합 합치기', run: function () { return callGlobal('openMergeModal'); } },
             { id: 'tool-highlight', label: 'Highlight', detail: '하이라이트 도구 열기', category: '도구', icon: 'highlighter', keywords: 'highlight 형광펜', run: function () { return callGlobal('openHighlightPopup'); } },
