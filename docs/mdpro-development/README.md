@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261212-HELIUM-WEBDAV-SAVE: [Helium WebDAV 원본 저장 경로 보존](changes/2026-12-12-helium-webdav-save.md) — 일반 저장·Ctrl+S 원본 경로/ACK 연결, 44자동·Chrome picker 유무·웹 빌드 통과. Arch/Helium·실제 NAS·배포 미검증, Viewer 비교·미수정/Tauri 미실행.
+
 - MDPRO-20261212-DICTATION: [받아적기 STT UI·기능](changes/2026-12-12-dictation.md) — WebDAV ENV/@·비모달·커서 삽입·DB10→11/히스토리·Chrome 모의 STT/실제 DB·29계약/웹 빌드 통과. 실제 마이크/CM6/Viewer 웹 동등성/frontend/native/설치 검증 대기; 빌드 미요청.
 
 - MDPRO-20261212-CHARACTER-COUNT: [글자수세기 이식](changes/2026-12-12-character-count.md) — WebDAV Unicode·선택/원문 반영·MD/inDB·ENV/@·popup/Dock/전체 구현, Chrome 2스크립트·33회귀·웹 빌드 통과. 실제 CM6/터치/Viewer 웹/frontend/native/설치 검증 미실행.

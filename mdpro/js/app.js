@@ -3808,6 +3808,11 @@ window.onload = async () => {
         const isSaveModifier = e.ctrlKey || e.metaKey;
         if (isSaveModifier && e.key.toLowerCase() === 's') {
             e.preventDefault();
+            if (window.__webdavHostDocument?.path && typeof window.saveCurrentDocumentToWebDav === 'function') {
+                if (e.shiftKey) window.saveCurrentDocumentToWebDavAs();
+                else saveToDB();
+                return;
+            }
             if (e.shiftKey) saveFileAs();
             else saveCurrentFile();
             return;
@@ -24512,6 +24517,12 @@ async function saveToSelectedStorage(targetSource, options) {
 }
 
 async function saveToDB(options) {
+    // The embedded WebDAV path is the document's save target on every OS.
+    // Local picker support and the sidebar storage selection do not change it.
+    if (window.__webdavHostDocument?.path && typeof window.saveCurrentDocumentToWebDav === 'function') {
+        syncCurrentMarkdownFromEditor();
+        return window.saveCurrentDocumentToWebDav(options);
+    }
     const origin = getCurrentDocumentStorageOrigin();
     const targetSource = getSelectedSaveStorageSource();
     if (origin && origin.source !== targetSource) {
