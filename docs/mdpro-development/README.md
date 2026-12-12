@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261212-MINIPV-DOCK-SYNC: [Dock miniPV 편집기 동기화 복구](changes/2026-12-12-minipv-dock-sync.md) — 스크롤/커서 구분·ED OFF/ON·PV 일회 이동, Chrome 재현 전후/50자동/웹 빌드 통과. Viewer 비교·미수정, 대상 frontend/native/설치·배포 미실행.
+
 - MDPRO-20261212-HELIUM-WEBDAV-SAVE: [Helium WebDAV 원본 저장 경로 보존](changes/2026-12-12-helium-webdav-save.md) — 일반 저장·Ctrl+S 원본 경로/ACK 연결, 44자동·Chrome picker 유무·웹 빌드 통과. Arch/Helium·실제 NAS·배포 미검증, Viewer 비교·미수정/Tauri 미실행.
 
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
