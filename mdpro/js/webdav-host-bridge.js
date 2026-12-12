@@ -5,16 +5,31 @@
     let savedDocumentText = '';
     let lastReportedDocumentText = '';
     const styleSaves = new Map();
-    window.persistMermaidStylesToWebDav = function () {
+    function requestWebDavSave(closeAfterSave) {
         const host = window.__webdavHostDocument;
         if (!host?.path) return Promise.reject(Error('먼저 문서 저장 위치를 선택하세요.'));
         const requestId = 'mermaid-style-' + crypto.randomUUID(), content = currentDocumentText();
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => { styleSaves.delete(requestId); reject(Error('WebDAV 저장 확인 시간이 초과되었습니다. 문서를 다시 저장하세요.')); }, 30000);
             styleSaves.set(requestId, { resolve, reject, timer, path: host.path, content });
-            window.parent.postMessage({ type: 'webdav-save-document', requestId, path: host.path, fileName: host.fileName, content }, location.origin);
+            window.parent.postMessage({ type: closeAfterSave ? 'webdav-save-document-and-close' : 'webdav-save-document', requestId, path: host.path, fileName: host.fileName, content }, location.origin);
         });
+    }
+    window.persistMermaidStylesToWebDav = () => requestWebDavSave(false);
+    window.saveCurrentDocumentToWebDav = async function (options) {
+        if (!window.__webdavHostDocument?.path) {
+            saveToWebDav(true);
+            return false; // Opening Save As is not a completed write.
+        }
+        try {
+            await requestWebDavSave(options?.closeAfterSave === true);
+            return true;
+        } catch (error) {
+            if (typeof window.showToast === 'function') window.showToast(error.message || String(error), 'error');
+            return false;
+        }
     };
+    window.saveCurrentDocumentToWebDavAs = () => saveToWebDav(true);
 
     // This synchronous hook also serves the shared main/PV/miniPV link handler.
     window.openWebdavDocumentLink = function (href) {
@@ -44,7 +59,7 @@
 
     function saveToWebDav(saveAs, closeAfterSave) {
         const hostDocument = window.__webdavHostDocument;
-        if (!hostDocument && !saveAs) return saveToWebDav(true, closeAfterSave);
+        if (!hostDocument?.path && !saveAs) return saveToWebDav(true, closeAfterSave);
         window.parent.postMessage({
             type: saveAs ? 'webdav-save-document-as' : (closeAfterSave ? 'webdav-save-document-and-close' : 'webdav-save-document'),
             path: hostDocument?.path || '',
@@ -164,7 +179,7 @@
             menu.querySelector('[data-action="save-close"]').addEventListener('click', function () {
                 menu.classList.add('hidden');
                 toggle.setAttribute('aria-expanded', 'false');
-                saveToWebDav(false, true);
+                window.saveCurrentDocumentToWebDav({ closeAfterSave: true });
             });
             document.addEventListener('click', function (event) {
                 if (!wrap.contains(event.target)) {

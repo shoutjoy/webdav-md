@@ -96,7 +96,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
     const script = frameDocument.createElement('script');
     script.id = 'webdav-host-bridge-script';
     frameDocument.addEventListener('keydown', event => { if (event.key === 'Escape') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261207-style-persist-1`;
+    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261212-webdav-save-1`;
     frameDocument.body.appendChild(script);
   };
 

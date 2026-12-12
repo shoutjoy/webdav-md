@@ -1,0 +1,133 @@
+{
+  "runtime": "Windows Chrome; simulated picker availability; mock WebDAV host",
+  "results": [
+    {
+      "pickerAvailable": false,
+      "writes": [
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        }
+      ],
+      "saves": [
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-64cbd7b8-a49c-4960-81d5-9d5ac4bedb5a",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-03c8b57d-da75-454b-96c6-3d37284a397f",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-f255b0a4-4bc2-4d83-b35e-6903d39fb603",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-and-close",
+          "requestId": "mermaid-style-5da969bd-7e20-41bb-977f-6b270e891f31",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-and-close",
+          "requestId": "mermaid-style-d041bc49-9f81-4da6-aea1-bd638eac1912",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-as",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        }
+      ]
+    },
+    {
+      "pickerAvailable": true,
+      "writes": [
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "path": "/한글/원본.md",
+          "content": "# 수정\n저장할 내용"
+        }
+      ],
+      "saves": [
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-a3548bb5-9302-42db-8bdf-5f0b418bfe86",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-adbc155a-bca6-42cc-bae0-22ad9ebbcc1d",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document",
+          "requestId": "mermaid-style-61309a54-7397-4814-9043-3a1c6977ccda",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-and-close",
+          "requestId": "mermaid-style-d9c45959-6f35-4d38-ae96-47543c2241e1",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-and-close",
+          "requestId": "mermaid-style-93b6bf5e-6a6a-41ec-a773-ecc505cd1da8",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        },
+        {
+          "type": "webdav-save-document-as",
+          "path": "/한글/원본.md",
+          "fileName": "원본.md",
+          "content": "# 수정\n저장할 내용"
+        }
+      ]
+    }
+  ]
+}
