@@ -97,7 +97,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
     const script = frameDocument.createElement('script');
     script.id = 'webdav-host-bridge-script';
     frameDocument.addEventListener('keydown', event => { if (event.key === 'Escape') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261212-webdav-save-1`;
+    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261212-webdav-binding-2`;
     frameDocument.body.appendChild(script);
   };
 
@@ -149,7 +149,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
           autosaveSettingsRef.current.onChange?.(event.data.enabled === true, event.data.minutes);
         }
         if (event.data.type === 'webdav-autosave-settings-request') publishAutosaveSettings();
-        if (event.data.type === 'mdpro-ready') {
+        if (event.data.type === 'mdpro-ready' || event.data.type === 'mdpro-bridge-ready') {
           publishAutosaveSettings();
           const current = documentRef.current;
           if (current.selectedFile && current.selectedFile.viewMode !== 'fma') {
@@ -166,7 +166,8 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
             if (!saved) { reply(false, '문서 저장에 실패했습니다. 연결과 쓰기 권한을 확인하세요.'); return; }
             reply(true);
             mdproFrameRef.current?.contentWindow?.postMessage({ type: 'webdav-document-saved', path: event.data.path, content: String(event.data.content ?? '') }, window.location.origin);
-            if (event.data.type === 'webdav-save-document-and-close') {
+            if (event.data.type === 'webdav-save-document-and-close' && request.path === documentRef.current.selectedFile?.remotePath) {
+              event.source?.postMessage({ type: 'webdav-document-closed', path: request.path }, window.location.origin);
               callbacksRef.current.onClose?.({ skipConfirm: true });
               callbacksRef.current.onShowDocumentExplorer?.();
             }

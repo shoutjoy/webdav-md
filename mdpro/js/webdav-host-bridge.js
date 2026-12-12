@@ -5,9 +5,26 @@
     let savedDocumentText = '';
     let lastReportedDocumentText = '';
     const styleSaves = new Map();
+    let boundDocument = window.__webdavHostDocument?.path ? { ...window.__webdavHostDocument } : null;
+    let pendingOpenDocument = null;
+    let explicitlyDetached = false;
+    // Keep the host binding independent of mutable app globals and DB startup.
+    window.getWebDavHostDocument = function () {
+        if (explicitlyDetached) return null;
+        if (!boundDocument && window.__webdavHostDocument?.path) boundDocument = { ...window.__webdavHostDocument };
+        if (boundDocument) window.__webdavHostDocument = { ...boundDocument };
+        return boundDocument ? { ...boundDocument } : null;
+    };
+    window.detachWebDavHostDocument = function () {
+        explicitlyDetached = true;
+        boundDocument = null;
+        pendingOpenDocument = null;
+        window.__webdavHostDocument = null;
+    };
     function requestWebDavSave(closeAfterSave) {
-        const host = window.__webdavHostDocument;
-        if (!host?.path) return Promise.reject(Error('먼저 문서 저장 위치를 선택하세요.'));
+        const host = window.getWebDavHostDocument();
+        if (!host?.path) return Promise.reject(Error('원본 WebDAV 파일 연결을 확인하지 못했습니다. 문서 내용을 보존한 채 WebDAV 목록에서 원본을 다시 열어 주세요.'));
+        if (pendingOpenDocument) return Promise.reject(Error('WebDAV 문서를 여는 중입니다. 문서가 표시된 뒤 다시 저장하세요.'));
         const requestId = 'mermaid-style-' + crypto.randomUUID(), content = currentDocumentText();
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => { styleSaves.delete(requestId); reject(Error('WebDAV 저장 확인 시간이 초과되었습니다. 문서를 다시 저장하세요.')); }, 30000);
@@ -17,10 +34,6 @@
     }
     window.persistMermaidStylesToWebDav = () => requestWebDavSave(false);
     window.saveCurrentDocumentToWebDav = async function (options) {
-        if (!window.__webdavHostDocument?.path) {
-            saveToWebDav(true);
-            return false; // Opening Save As is not a completed write.
-        }
         try {
             await requestWebDavSave(options?.closeAfterSave === true);
             return true;
@@ -58,8 +71,8 @@
     }
 
     function saveToWebDav(saveAs, closeAfterSave) {
-        const hostDocument = window.__webdavHostDocument;
-        if (!hostDocument?.path && !saveAs) return saveToWebDav(true, closeAfterSave);
+        const hostDocument = window.getWebDavHostDocument();
+        if (!saveAs) return window.saveCurrentDocumentToWebDav({ closeAfterSave: closeAfterSave === true });
         window.parent.postMessage({
             type: saveAs ? 'webdav-save-document-as' : (closeAfterSave ? 'webdav-save-document-and-close' : 'webdav-save-document'),
             path: hostDocument?.path || '',
@@ -96,7 +109,7 @@
     }
 
     function reportDocumentChange(force) {
-        if (!window.__webdavHostDocument) return;
+        if (!window.getWebDavHostDocument() || pendingOpenDocument) return;
         const content = currentDocumentText();
         if (!force && content === lastReportedDocumentText) return;
         lastReportedDocumentText = content;
@@ -210,7 +223,7 @@
             window.toggleSidebarVisibility();
         }
         const editButton = document.querySelector('[onclick*="toggleMode"][onclick*="edit"]');
-        const hostDocument = window.__webdavHostDocument;
+        const hostDocument = window.getWebDavHostDocument();
         const rendersAsHtml = !!(hostDocument
             && typeof window.getRenderableHtmlDocument === 'function'
             && window.getRenderableHtmlDocument(currentDocumentText(), hostDocument.fileName) !== null);
@@ -278,6 +291,17 @@
             if (typeof window.toggleMiniPreview === 'function') window.toggleMiniPreview();
             return;
         }
+        if (data?.type === 'webdav-document-closed') {
+            if (data.path !== window.getWebDavHostDocument()?.path) return;
+            window.detachWebDavHostDocument();
+            savedDocumentText = lastReportedDocumentText = '';
+            if (typeof window.createNewFile === 'function') {
+                Promise.resolve(window.createNewFile({ skipSavePrompt: true })).catch(function (error) {
+                    if (typeof window.showToast === 'function') window.showToast(error.message || String(error), 'error');
+                });
+            }
+            return;
+        }
         if (data?.type === 'webdav-document-saved') {
             if (!window.__webdavHostDocument || String(data.path || '') !== window.__webdavHostDocument.path) return;
             savedDocumentText = typeof data.content === 'string' ? data.content : currentDocumentText();
@@ -286,12 +310,15 @@
             return;
         }
         if (data?.type !== 'webdav-open-document') return;
+        explicitlyDetached = false;
+        boundDocument = { path: String(data.path || ''), fileName: String(data.fileName || 'document.md') };
+        window.__webdavHostDocument = { ...boundDocument };
         if (!window.__mdproAppInitialized) {
-            // DB startup may still restore/clear the editor after iframe load.
-            // The host resends its latest document on mdpro-ready below.
+            // Retain the latest host message even if storage startup is delayed.
+            pendingOpenDocument = data;
             return;
         }
-        window.__webdavHostDocument = { path: String(data.path || ''), fileName: String(data.fileName || 'document.md') };
+        pendingOpenDocument = null;
         savedDocumentText = String(data.content ?? '');
         lastReportedDocumentText = savedDocumentText;
         if (data.binaryContent && /\.docx$/i.test(window.__webdavHostDocument.fileName) && typeof window.openDocxInEditor === 'function') {
@@ -337,6 +364,13 @@
     function announceReady() {
         window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
     }
+    window.addEventListener('mdpro-app-initialized', function () {
+        const pending = pendingOpenDocument;
+        if (pending) window.dispatchEvent(new MessageEvent('message', { data: pending, source: window.parent, origin: location.origin }));
+        announceReady();
+    }, { once: true });
+    // The bridge may be injected after DOMContentLoaded, or before async DB init.
+    if (document.readyState === 'complete' || document.readyState === 'interactive') installUi();
+    window.parent.postMessage({ type: 'mdpro-bridge-ready' }, location.origin);
     if (window.__mdproAppInitialized) announceReady();
-    else window.addEventListener('mdpro-app-initialized', announceReady, { once: true });
 })();

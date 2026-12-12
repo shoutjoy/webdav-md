@@ -53,8 +53,8 @@ test('host false/throw and document switches reject rather than announce success
 });
 
 test('unbound documents do not invent a WebDAV path', async () => {
-    const f=fixture(()=>true);f.ctx.window.__webdavHostDocument=null;
-    await assert.rejects(f.ctx.window.persistMermaidStylesToWebDav(),/저장 위치/);
+    const f=fixture(()=>true);f.ctx.window.detachWebDavHostDocument();
+    await assert.rejects(f.ctx.window.persistMermaidStylesToWebDav(),/원본 WebDAV/);
     assert.equal(f.saved.length,0);
 });
 
@@ -76,10 +76,20 @@ test('ordinary WebDAV save waits for the actual host write and returns its resul
     }
 });
 
-test('ordinary save without a path requests Save As without claiming persistence', async () => {
-    const f=fixture(()=>true);f.ctx.window.__webdavHostDocument={path:'',fileName:'new.md'};
+test('ordinary save without a path preserves content and does not open Save As', async () => {
+    const f=fixture(()=>true);f.ctx.window.detachWebDavHostDocument();
     assert.equal(await f.ctx.window.saveCurrentDocumentToWebDav(),false);
-    assert.equal(f.requests.at(-1).type,'webdav-save-document-as');
-    assert.equal(f.requests.at(-1).path,'');
+    assert.equal(f.requests.some(r=>r.type==='webdav-save-document-as'),false);
     assert.equal(f.saved.length,0);
+});
+
+test('a completed save of the former path cannot close the newly selected document',async()=>{
+ let finish;let closed=0;
+ const f=fixture(()=>new Promise(resolve=>finish=resolve));
+ f.hostCtx.callbacksRef.current.onClose=()=>closed++;
+ f.hostCtx.callbacksRef.current.onShowDocumentExplorer=()=>{};
+ const task=f.ctx.window.saveCurrentDocumentToWebDav({closeAfterSave:true});
+ await new Promise(resolve=>setImmediate(resolve));
+ f.hostCtx.documentRef.current.selectedFile.remotePath='/other.md';finish(true);
+ assert.equal(await task,true);assert.equal(closed,0);
 });

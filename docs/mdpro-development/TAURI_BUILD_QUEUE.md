@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261212-HELIUM-BINDING-RECOVERY: [Helium 저장 후 닫기·원본 연결 복구](changes/2026-12-12-helium-webdav-binding-recovery.md) — 원본 snapshot·초기 메시지 보존·자동 Save As 제거·닫기 ACK, 실제 React/SDK 합성 NAS 검사 및 웹 빌드. Arch/Helium 실기기·실제 NAS 미검증, Viewer 비교·미수정/Tauri 미실행.
+
 - MDPRO-20261212-CLOUD-PROVIDER-KEYS-TOKENS: [클라우드 API 키 링크·자동 토큰](changes/2026-12-12-cloud-provider-keys-tokens.md) — 선택별 10개 콘솔·모델 링크/공식·API 한도/수동값 보존·Chrome ENV/Jena/모의 이어쓰기·63자동·웹 빌드 통과. 기존 과거 context 검사7실패, 실제 공급자·Viewer 이식/frontend/native/설치·배포 미실행.
 
 - MDPRO-20261212-MODEL-TOKEN-CONTINUATION: [모델별 토큰 설정·클라우드 이어쓰기](changes/2026-12-12-model-token-continuation.md) — WebDAV ENV/Jena MAX·모델/계정 한도·취소 가능한 재시도·Chrome 합성 JSON/SSE 이어쓰기/45직접 검사/웹 빌드 통과. 확대67/70(3실패), 수정 전 context7실패. 실제 공급자 미검증, Viewer 비교만·웹 이식/frontend/native/설치·배포 미실행.

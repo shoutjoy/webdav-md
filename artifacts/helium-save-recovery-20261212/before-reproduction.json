@@ -1,0 +1,11 @@
+{
+  "base": "0c690fd",
+  "runtime": "Windows Chrome, Linux UA and no local picker simulated",
+  "fixture": "real React App + MDpro iframe + WebDAV SDK, all DAV requests intercepted with synthetic data",
+  "injection": "window.__webdavHostDocument=null after opening and successfully saving the bound WebDAV document",
+  "action": "click WebDAV menu save-close",
+  "observedSaveAsDialogs": 1,
+  "expectedSaveAsDialogs": 0,
+  "outcome": "assertion failed before fix; no original PUT for close",
+  "limitation": "Helium-specific trigger for lost binding was not observed"
+}
