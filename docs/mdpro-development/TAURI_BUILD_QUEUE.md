@@ -1,5 +1,7 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
+- MDPRO-20261212-MINIPV-DOCK-SYNC: [Dock miniPV 편집기 동기화 복구](changes/2026-12-12-minipv-dock-sync.md) — 스크롤/커서 구분·ED OFF/ON·PV 일회 이동, Chrome 재현 전후/50자동/웹 빌드 통과. Viewer 비교·미수정, 대상 frontend/native/설치·배포 미실행.
+
 - MDPRO-20261212-HELIUM-WEBDAV-SAVE: [Helium WebDAV 원본 저장 경로 보존](changes/2026-12-12-helium-webdav-save.md) — WebDAV iframe 호스트 전용 저장 연결·ACK. Viewer 독립 저장 구조 읽기 비교·미수정. 상대 웹 이식/검증/frontend/native/설치 미실행, 직접 복사할 자산 없음. 실제 Arch/Helium·NAS·운영 배포 미검증.
 
 - MDPRO-20261212-DICTATION: [받아적기 STT UI·기능](changes/2026-12-12-dictation.md) — WebDAV ENV/@·비모달·커서 삽입·DB10→11/히스토리·Chrome 모의 STT/실제 DB·29계약/웹 빌드 통과. 실제 마이크/CM6/Viewer 웹 동등성/frontend/native/설치 검증 대기; 빌드 미요청.

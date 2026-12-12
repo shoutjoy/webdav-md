@@ -44,6 +44,9 @@ let miniPreviewZoom = 1;
 let miniPreviewViewMode = 'preview';
 let miniPreviewEditorSyncEnabled = getMiniPreviewEditorSyncEnabledFromLocal();
 let miniPreviewSyncTimer = null;
+// Keep the latest navigation intent through delayed renders and Dock resizes.
+let miniPreviewSyncFollowsScroll = false;
+let miniPreviewLastSelectionKey = null;
 let miniPreviewDragOffsetX = 0;
 let miniPreviewDragOffsetY = 0;
 let miniPreviewStartX = 0;
@@ -413,6 +416,7 @@ function getMiniPreviewSourceMarkdown() {
 }
 
 function applyMiniPreviewLineSync() {
+    if (!miniPreviewEditorSyncEnabled || miniPreviewSyncFollowsScroll) return;
     const activeTocLine = getActiveTocSyncLine();
     if (activeTocLine !== null) miniPreviewPendingLineSync = activeTocLine;
     if (!Number.isFinite(miniPreviewPendingLineSync) && miniPreviewPendingLineSync !== 0) return;
@@ -595,12 +599,13 @@ function scrollMiniPreviewHeaderToReadingOffset(header, behavior) {
 function syncMiniPreviewToLine(lineIndex, ctx, options) {
     const opts = options || {};
     if (miniPreviewViewMode !== 'preview') return;
-    if (!miniPreviewEnabled || !isEditMode) return;
+    if (!miniPreviewEnabled || !isEditMode || !miniPreviewEditorSyncEnabled) return;
     if (!miniPreviewContent || !miniPreviewPanel || miniPreviewPanel.classList.contains('hidden')) return;
 
     const requestToken = ++miniPreviewLineSyncToken;
     const markdownText = ctx && typeof ctx.markdown === 'string' ? ctx.markdown : String(currentMarkdown ?? '');
     const safeLineIndex = Math.max(0, Math.min(Number(lineIndex) || 0, Math.max(0, getMiniPreviewLineCount(markdownText) - 1)));
+    miniPreviewSyncFollowsScroll = false;
     if (!opts.keepPending) {
         miniPreviewPendingLineSync = safeLineIndex;
         miniPreviewLineSyncUntil = Date.now() + 1200;
@@ -631,12 +636,12 @@ function syncMiniPreviewScrollToEditor() {
     if (!miniPreviewEditorSyncEnabled || !miniPreviewEnabled || !isEditMode) return;
     const syncContext = getMiniPreviewSyncContext();
     const caretLine = getMiniPreviewEditorCaretLine(syncContext);
-    if (Number.isFinite(caretLine)) {
+    if (!miniPreviewSyncFollowsScroll && Number.isFinite(caretLine)) {
         syncMiniPreviewToLine(caretLine, syncContext, { keepPending: false });
         return;
     }
     const activeTocLine = getActiveTocSyncLine();
-    if (activeTocLine !== null) {
+    if (!miniPreviewSyncFollowsScroll && activeTocLine !== null) {
         miniPreviewPendingLineSync = activeTocLine;
         applyMiniPreviewLineSync();
         return;
@@ -654,8 +659,16 @@ function syncMiniPreviewScrollToEditor() {
     setMiniPreviewScrollRootTop(miniMax * clamp01(ratio));
 }
 
-function scheduleMiniPreviewScrollSync(delayMs) {
+function scheduleMiniPreviewScrollSync(delayMs, origin) {
     if (miniPreviewViewMode !== 'preview') return;
+    if (origin === 'scroll') {
+        miniPreviewSyncFollowsScroll = true;
+        miniPreviewPendingLineSync = null;
+        miniPreviewLineSyncUntil = 0;
+        miniPreviewLineSyncToken += 1;
+    } else if (origin === 'caret') {
+        miniPreviewSyncFollowsScroll = false;
+    }
     if (!miniPreviewEditorSyncEnabled) return;
     if (miniPreviewSyncTimer !== null) {
         clearTimeout(miniPreviewSyncTimer);
@@ -1047,7 +1060,7 @@ function bindMiniPreviewInteractions() {
 
     document.addEventListener('scroll', function (event) {
         if (event.target !== getMiniPreviewEditorScrollRoot()) return;
-        scheduleMiniPreviewScrollSync(0);
+        scheduleMiniPreviewScrollSync(0, 'scroll');
     }, { passive: true, capture: true });
 
     document.addEventListener('selectionchange', function () {
@@ -1056,7 +1069,18 @@ function bindMiniPreviewInteractions() {
         const editorHasFocus = !!(cmView && cmView.hasFocus)
             || document.activeElement === editor;
         if (!editorHasFocus) return;
-        scheduleMiniPreviewScrollSync(0);
+        const selection = cmView && cmView.state && cmView.state.selection && cmView.state.selection.main;
+        const key = selection ? selection.anchor + ':' + selection.head : editor.selectionStart + ':' + editor.selectionEnd;
+        if (key === miniPreviewLastSelectionKey) return;
+        miniPreviewLastSelectionKey = key;
+        scheduleMiniPreviewScrollSync(0, 'caret');
+    });
+
+    document.addEventListener('input', function (event) {
+        const cmView = editorTextarea && editorTextarea.__mdCm6View;
+        if (event.target === editorTextarea || (cmView && cmView.dom && cmView.dom.contains(event.target))) {
+            scheduleMiniPreviewScrollSync(0, 'caret');
+        }
     });
 
     if (miniPreviewContent) {

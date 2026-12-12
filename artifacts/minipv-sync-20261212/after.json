@@ -1,0 +1,64 @@
+{
+  "dock": {
+    "ed": 0.6000088847426757,
+    "pv": 0.6000122620397903,
+    "caret": 0,
+    "edRoot": "content-viewport"
+  },
+  "afterRender": {
+    "ed": 0.6000088847426757,
+    "pv": 0.6000122620397903,
+    "caret": 0,
+    "edRoot": "content-viewport"
+  },
+  "caret": {
+    "following": false,
+    "top": 4884
+  },
+  "afterCaret": {
+    "ed": 0.8000044423713378,
+    "pv": 0.8000061310198952,
+    "caret": 15194,
+    "edRoot": "content-viewport"
+  },
+  "off": {
+    "ed": 0.29999333644299325,
+    "pv": 0.8000061310198952,
+    "caret": 15194,
+    "edRoot": "content-viewport"
+  },
+  "resumed": {
+    "ed": 0.39999111525732434,
+    "pv": 0.3999877379602097,
+    "caret": 101348,
+    "edRoot": "content-viewport"
+  },
+  "manual": 0.2499944534421938,
+  "manualOn": {
+    "ed": 0.24999444703582774,
+    "pv": 0.24999233622513106
+  },
+  "popup": {
+    "ed": 0.5000164144315682,
+    "pv": 0.5000217485863419,
+    "caret": 101348,
+    "edRoot": "content-viewport"
+  },
+  "sidebar": {
+    "ed": 0.6500114901020978,
+    "pv": 0.6500147754137116,
+    "caret": 101348,
+    "edRoot": "content-viewport"
+  },
+  "returned": {
+    "ed": 0.7000066635570067,
+    "pv": 0.7000091965298427,
+    "caret": 101348,
+    "edRoot": "content-viewport"
+  },
+  "wheel": {
+    "ed": 0.7133337775704671,
+    "pv": 0.7133441648018147
+  },
+  "errors": []
+}
