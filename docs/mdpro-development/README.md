@@ -1,5 +1,7 @@
 # MDpro 개발 기록과 양방향 이식 절차
 
+- MDPRO-20261212-HELIUM-DOCUMENT-OPEN: [Helium 문서 열기·내부 DB 초기화 분리](changes/2026-12-12-helium-document-open.md) — 핵심 에디터 준비·지연 복구 덮어쓰기 방지·DB 실패 중 단축키, 49자동/DB대기·거부·지연 3조건 실제 앱·배포 빌드 통과. 기존 설정 VM2실패, Arch/Helium·NAS 실기기 미검증, Viewer/Tauri 미실행.
+
 - MDPRO-20261212-HELIUM-BINDING-RECOVERY: [Helium 저장 후 닫기·원본 연결 복구](changes/2026-12-12-helium-webdav-binding-recovery.md) — 원본 snapshot·초기 메시지 보존·자동 Save As 제거·닫기 ACK, 실제 React/SDK 합성 NAS 검사 및 웹 빌드. Arch/Helium 실기기·실제 NAS 미검증, Viewer 비교·미수정/Tauri 미실행.
 
 - MDPRO-20261212-CLOUD-PROVIDER-KEYS-TOKENS: [클라우드 API 키 링크·자동 토큰](changes/2026-12-12-cloud-provider-keys-tokens.md) — 선택별 10개 콘솔·모델 링크/공식·API 한도/수동값 보존·Chrome ENV/Jena/모의 이어쓰기·63자동·웹 빌드 통과. 기존 과거 context 검사7실패, 실제 공급자·Viewer 이식/frontend/native/설치·배포 미실행.

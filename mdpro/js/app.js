@@ -3372,9 +3372,6 @@ registerEssentialEditorCommands();
 
 window.onload = async () => {
     try {
-        if (window.MiniPreviewUI && window.MiniPreviewUI.ready && typeof window.MiniPreviewUI.ready.then === 'function') {
-            await window.MiniPreviewUI.ready;
-        }
         initTheme();
         setMainHeaderBackgroundRemoved(mainHeaderBackgroundRemoved, false);
         initSettings();
@@ -3390,6 +3387,13 @@ window.onload = async () => {
         initializeOptionalPerformanceBenchmark();
         initializeOptionalCodeMirrorPrototype();
         toggleMode('edit');
+        // Remote documents need the editor, not optional preview/DB startup.
+        window.__mdproEditorReady = true;
+        window.dispatchEvent(new Event('mdpro-editor-ready'));
+
+        if (window.MiniPreviewUI && window.MiniPreviewUI.ready && typeof window.MiniPreviewUI.ready.then === 'function') {
+            await window.MiniPreviewUI.ready;
+        }
 
         await initDB();
         if (window.TextStyleTool && typeof window.TextStyleTool.setDatabase === 'function') {
@@ -3489,40 +3493,42 @@ window.onload = async () => {
         ]);
         renderDBList();
 
-        if (pendingExternalContent) {
-            loadFromExternalContent(pendingExternalContent.content, pendingExternalContent.title, {
-                notebookLmSeparators: !!pendingExternalContent.notebookLmSeparators
-            });
-            pendingExternalContent = null;
-            if (typeof showToast === 'function') showToast("Content loaded from external source.");
-        } else {
-            const sessionOpened = await tryLoadFromElectronSessionStorage();
-            if (sessionOpened && sessionOpened.hasText) {
-                const loaded = await applyIncomingOpenedFile(sessionOpened, { askBeforeReplace: false, toastMessage: 'Opened external file.' });
-                if (loaded) receivedExternalContent = true;
+        if (!window.getWebDavHostDocument?.()?.path) {
+            if (pendingExternalContent) {
+                loadFromExternalContent(pendingExternalContent.content, pendingExternalContent.title, {
+                    notebookLmSeparators: !!pendingExternalContent.notebookLmSeparators
+                });
+                pendingExternalContent = null;
+                if (typeof showToast === 'function') showToast("Content loaded from external source.");
+            } else {
+                const sessionOpened = await tryLoadFromElectronSessionStorage();
+                if (sessionOpened && sessionOpened.hasText) {
+                    const loaded = await applyIncomingOpenedFile(sessionOpened, { askBeforeReplace: false, toastMessage: 'Opened external file.' });
+                    if (loaded) receivedExternalContent = true;
+                }
             }
-        }
 
-        if (!pendingExternalContent && !receivedExternalContent) {
-            const viaElectronApi = await tryGetOpenedFileViaElectronApi();
-            if (viaElectronApi && viaElectronApi.hasText) {
-                await applyIncomingOpenedFile(viaElectronApi, { askBeforeReplace: false, toastMessage: 'Loaded initial file.' });
-                receivedExternalContent = true;
+            if (!pendingExternalContent && !receivedExternalContent) {
+                const viaElectronApi = await tryGetOpenedFileViaElectronApi();
+                if (viaElectronApi && viaElectronApi.hasText) {
+                    await applyIncomingOpenedFile(viaElectronApi, { askBeforeReplace: false, toastMessage: 'Loaded initial file.' });
+                    receivedExternalContent = true;
+                }
             }
-        }
 
-        if (!receivedExternalContent) {
-            const urlContent = tryLoadFromUrl();
-            if (!urlContent) updateContent('');
-        }
+            if (!receivedExternalContent) {
+                const urlContent = tryLoadFromUrl();
+                if (!urlContent) updateContent('');
+            }
 
-        if (editorTextarea && currentMarkdown !== editorTextarea.value) {
-            editorTextarea.value = currentMarkdown;
+            if (editorTextarea && currentMarkdown !== editorTextarea.value) {
+                editorTextarea.value = currentMarkdown;
+            }
+            renderMarkdown();
+            renderTOC();
+            markPersistedState();
+            if (!receivedExternalContent) await checkAutoSave();
         }
-        renderMarkdown();
-        renderTOC();
-        markPersistedState();
-        if (!receivedExternalContent) await checkAutoSave();
 
         if (isEditMode && editorTextarea) editorTextarea.focus();
         scheduleNonCriticalStartupTasks();
@@ -3898,7 +3904,9 @@ window.onload = async () => {
     });
     } catch (e) {
         console.error('Initialization failed.', e);
-        if (typeof showToast === 'function') showToast('Initialization failed. Please refresh and try again.');
+        if (typeof showToast === 'function') showToast(window.getWebDavHostDocument?.()?.path
+            ? '일부 기능 초기화를 완료하지 못했습니다. 열린 WebDAV 문서는 계속 사용할 수 있습니다.'
+            : 'Initialization failed. Please refresh and try again.');
     }
 };
 

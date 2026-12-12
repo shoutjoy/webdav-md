@@ -97,7 +97,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
     const script = frameDocument.createElement('script');
     script.id = 'webdav-host-bridge-script';
     frameDocument.addEventListener('keydown', event => { if (event.key === 'Escape') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261212-webdav-binding-2`;
+    script.src = `${APP_BASE_URL}mdpro/js/webdav-host-bridge.js?v=20261212-webdav-open-3`;
     frameDocument.body.appendChild(script);
   };
 
@@ -153,7 +153,7 @@ export default function MdproEditor({ windowChrome, onOpenDocumentLink, onReadJe
           publishAutosaveSettings();
           const current = documentRef.current;
           if (current.selectedFile && current.selectedFile.viewMode !== 'fma') {
-            mdproFrameRef.current.contentWindow.postMessage({ type: 'webdav-open-document', content: current.content, binaryContent: current.binaryContent, fileName: current.selectedFile.name, path: current.selectedFile.remotePath }, window.location.origin);
+            mdproFrameRef.current.contentWindow.postMessage({ type: 'webdav-open-document', preserveCurrentEdits: true, content: current.content, binaryContent: current.binaryContent, fileName: current.selectedFile.name, path: current.selectedFile.remotePath }, window.location.origin);
           }
         }
         if (event.data.type === 'webdav-save-document' || event.data.type === 'webdav-save-document-and-close') {

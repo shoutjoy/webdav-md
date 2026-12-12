@@ -56,3 +56,14 @@ test('a delayed close message cannot detach a different currently opened documen
  f.message({type:'webdav-document-closed',path:'/notes/b.md'});
  assert.equal(f.window.getWebDavHostDocument(),null);
 });
+
+test('core editor readiness opens queued WebDAV content while DB startup remains pending',async()=>{
+ const f=fixture(null,false);
+ f.message({type:'webdav-open-document',path:'/remote.md',fileName:'remote.md',content:'remote content'});
+ f.window.__mdproEditorReady=true;f.window.dispatchEvent({type:'mdpro-editor-ready'});
+ assert.equal(f.window.__mdproAppInitialized,false);assert.equal(f.editor.value,'remote content');
+ f.editor.value='edited before DB startup';
+ f.message({type:'webdav-open-document',preserveCurrentEdits:true,path:'/remote.md',fileName:'remote.md',content:'remote content'});
+ assert.equal(f.editor.value,'edited before DB startup');
+ const task=f.window.saveCurrentDocumentToWebDav();assert.equal(f.sent.at(-1).data.content,'edited before DB startup');f.ack();assert.equal(await task,true);
+});
