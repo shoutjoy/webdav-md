@@ -8,6 +8,7 @@
     let boundDocument = window.__webdavHostDocument?.path ? { ...window.__webdavHostDocument } : null;
     let pendingOpenDocument = null;
     let explicitlyDetached = false;
+    let appliedHostPath = '';
     // Keep the host binding independent of mutable app globals and DB startup.
     window.getWebDavHostDocument = function () {
         if (explicitlyDetached) return null;
@@ -18,6 +19,7 @@
     window.detachWebDavHostDocument = function () {
         explicitlyDetached = true;
         boundDocument = null;
+        appliedHostPath = '';
         pendingOpenDocument = null;
         window.__webdavHostDocument = null;
     };
@@ -43,6 +45,15 @@
         }
     };
     window.saveCurrentDocumentToWebDavAs = () => saveToWebDav(true);
+    document.addEventListener('keydown', function (event) {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key?.toLowerCase() !== 's' || !window.getWebDavHostDocument()?.path) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (event.shiftKey) window.saveCurrentDocumentToWebDavAs();
+        else if (typeof window.saveToDB === 'function') window.saveToDB();
+        else window.saveCurrentDocumentToWebDav();
+    }, true);
+
 
     // This synchronous hook also serves the shared main/PV/miniPV link handler.
     window.openWebdavDocumentLink = function (href) {
@@ -310,15 +321,17 @@
             return;
         }
         if (data?.type !== 'webdav-open-document') return;
+        if (data.preserveCurrentEdits === true && appliedHostPath === String(data.path || '') && !pendingOpenDocument) return;
         explicitlyDetached = false;
         boundDocument = { path: String(data.path || ''), fileName: String(data.fileName || 'document.md') };
         window.__webdavHostDocument = { ...boundDocument };
-        if (!window.__mdproAppInitialized) {
+        if (!window.__mdproEditorReady && !window.__mdproAppInitialized) {
             // Retain the latest host message even if storage startup is delayed.
             pendingOpenDocument = data;
             return;
         }
         pendingOpenDocument = null;
+        if (appliedHostPath === boundDocument.path && currentDocumentText() === String(data.content ?? '')) return;
         savedDocumentText = String(data.content ?? '');
         lastReportedDocumentText = savedDocumentText;
         if (data.binaryContent && /\.docx$/i.test(window.__webdavHostDocument.fileName) && typeof window.openDocxInEditor === 'function') {
@@ -336,6 +349,7 @@
             const requestedContent = String(data.content ?? '');
             const requestedPath = window.__webdavHostDocument.path;
             const appliedContent = window.loadFromExternalContent(requestedContent, window.__webdavHostDocument.fileName, { notebookLmSeparators: false });
+            appliedHostPath = requestedPath;
             setTimeout(function () {
                 if (!window.__webdavHostDocument || window.__webdavHostDocument.path !== requestedPath) return;
                 savedDocumentText = currentDocumentText();
@@ -364,13 +378,15 @@
     function announceReady() {
         window.parent.postMessage({ type: 'mdpro-ready' }, location.origin);
     }
-    window.addEventListener('mdpro-app-initialized', function () {
+    function applyPendingHostDocument() {
         const pending = pendingOpenDocument;
         if (pending) window.dispatchEvent(new MessageEvent('message', { data: pending, source: window.parent, origin: location.origin }));
         announceReady();
-    }, { once: true });
+    }
+    window.addEventListener('mdpro-editor-ready', applyPendingHostDocument, { once: true });
+    window.addEventListener('mdpro-app-initialized', applyPendingHostDocument, { once: true });
     // The bridge may be injected after DOMContentLoaded, or before async DB init.
     if (document.readyState === 'complete' || document.readyState === 'interactive') installUi();
     window.parent.postMessage({ type: 'mdpro-bridge-ready' }, location.origin);
-    if (window.__mdproAppInitialized) announceReady();
+    if (window.__mdproEditorReady || window.__mdproAppInitialized) announceReady();
 })();
