@@ -1,0 +1,703 @@
+✔ original mode bypasses both selected tones without changing the saved choice (1.9613ms)
+✔ original requests bypass real-time and FAST formatting while preserving document streaming (3.0762ms)
+✔ original mode preserves model-authored sections and bypasses bridge mode instructions (5.3981ms)
+✔ existing academic and polite modes retain their required style prompts (1.6185ms)
+✔ general answer checkbox is persisted and synchronized with the UI (0.433ms)
+✔ AI Jena migrates the default opening layout to Alt+2 Dock once (0.437ms)
+✔ Lemonade incomplete response offers continuation below token budget (2.1111ms)
+✔ interrupted stream is retained as resumable answer; empty streams create nothing (1.0019ms)
+✔ interrupted continuation keeps previous answer and stores only new stream (1.7464ms)
+✔ AI Jena keeps every primary header control (2.0391ms)
+✔ AI Jena exposes both Lemonade providers and their runtime bridges (9.5426ms)
+✔ AI Jena keeps the Alt+4 movement and compact real-time behavior (2.4097ms)
+✔ Alt+4 exposes four edge resize handles and a southeast corner handle without expanding compact mode (1.1811ms)
+✔ Alt+4 uses one menu toggle in compact and expanded states while keeping the main close control (0.9424ms)
+✔ Alt+4 uses recognizable compact action icons (1.1664ms)
+✔ FAST detail controls remain readable in the narrow AI Jena dock (0.4461ms)
+✔ Lemonade model can be loaded directly from AI Jena detail settings (1.275ms)
+✔ AI Jena uses one shared mode-limit panel without duplicate Ollama controls (1.4027ms)
+✔ AI Jena upgrades and validates its IndexedDB conversation store (0.4316ms)
+✔ generated AI images open the large preview by mouse or keyboard (0.9662ms)
+✔ AI Jena CSV attachments open as an accessible table while XLSX extraction stays unchanged (2.7509ms)
+✔ Lemonade image models use the image generation endpoint and existing AI Jena image result flow (5.1813ms)
+✔ AI Jena edits generated images with the active Lemonade image model (1.4473ms)
+✔ ImgG switches from Lemonade to AI Studio image models (2.5308ms)
+✔ selection import reflows by the AI Jena composer width (0.5559ms)
+✔ AI Jena exposes and applies FAST, quick, reasoning, and hard output token limits (1.4663ms)
+✔ local native providers use a compact quality prompt without mandatory wrapper tags (0.8298ms)
+✔ AI Jena applies model-sized token profiles with a 180 second limit (1.5499ms)
+✔ realtime writing streams one response directly into the document and retains the chat record (3.9873ms)
+✔ Lemonade enables thinking in reasoning mode and displays streamed reasoning (1.2436ms)
+✔ AI Jena offers an editable continuation prompt with persisted Auto approval (1.7068ms)
+✔ Alt+4 settings stay inside the visible browser viewport (1.3528ms)
+✔ AI Jena uses only the main provider settings control (0.4906ms)
+✔ expanded AI Jena layouts keep the header actions available (0.3006ms)
+✔ new chat stays visible while copy and save remain controlled by ENV settings (1.0662ms)
+✔ the AI Jena menu button toggles the panel closed in Alt+4 and every other layout (0.677ms)
+✔ ENV keeps Gemini loading out of LM Studio and exposes local model and server controls (0.5832ms)
+✔ ENV writing style prompt accumulates weighted reference documents (2.7374ms)
+✔ Ollama mode settings change the actual request, including FAST limits and thinking (4.5508ms)
+✔ stored settings survive reads and normalize invalid values without losing zero temperature (0.7119ms)
+✔ context budget caps output and rejects oversized fixed input before sending (1.0233ms)
+✔ FAST timeout cancels the stream and releases the timer (0.8427ms)
+✔ user stop remains AbortError rather than a timeout (0.9317ms)
+✔ Jena tasks pass their output budget and use a bounded context without changing chat settings (0.6888ms)
+✔ realtime doc write controls are rendered in composer actions (0.8327ms)
+✔ realtime doc write state and storage keys are configured and synchronized (0.3919ms)
+✔ realtime doc write control methods exist in ai-chat.js (0.4442ms)
+✔ AIChatBridge in app.js implements realtime doc streaming API (3.2475ms)
+✔ streamDeltaToRealtimeDoc filters out explanation/answer tags during streaming (0.3329ms)
+✔ realtime doc CSS styles exist for toolbar, buttons, and light theme (0.2933ms)
+✖ sentence button has been moved to compose toolbar and top toggle is hidden (1.8001ms)
+✖ selection replacement in document stream is implemented (2.2832ms)
+✖ realtime document answers remain available as collapsed AI Jena records (2.1564ms)
+✔ Alt+4 settings can close and scroll within a mobile viewport (0.8131ms)
+✔ reasoning mode asks for an expert, nuanced, long-form answer (0.995ms)
+✔ reasoning mode sends the full available conversation for budget-aware retention (0.8218ms)
+✔ gemini-3.1-flash-lite instant sends compatible thinking policy and preserves output (2.9708ms)
+✔ gemini-3.1-flash-lite-preview instant sends compatible thinking policy and preserves output (0.708ms)
+✔ gemini-3-flash-preview instant sends compatible thinking policy and preserves output (0.6128ms)
+✔ gemini-3.1-pro-preview instant sends compatible thinking policy and preserves output (0.5735ms)
+✔ gemini-3.1-flash-lite reasoning sends compatible thinking policy and preserves output (0.5187ms)
+✔ gemini-2.5-flash instant sends compatible thinking policy and preserves output (0.5073ms)
+✔ gemini-2.5-flash reasoning sends compatible thinking policy and preserves output (0.5264ms)
+✔ model/endpoint profiles are independent and metadata caps output (4.304ms)
+✔ budget applies account and context limits without mutating continuation messages (3.078ms)
+✔ explicit OTPM error reduces request once and persists account limit (23.6943ms)
+✔ authentication and combined TPM failures are not retried as output limits (4.146ms)
+✔ rate-limit wait is abortable before a second request (2.4179ms)
+✔ unknown API limit allows a manually configured larger budget (1.8436ms)
+✔ API maximum and cached metadata survive automatic mode and model switches (1.3735ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 67
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.1267
+
+✖ failing tests:
+
+test at tests\aiRealtimeDocWrite.test.mjs:63:1
+✖ sentence button has been moved to compose toolbar and top toggle is hidden (1.8001ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /class="ai-chat-rt-sentence-text">문장<\/span>/. Input:
+
+  '/* AI Jena - persistent floating multi-turn chat for LM Studio, AI Studio, Ollama, DeepSeek, and OpenAI. */\r\n' +
+    '(function (root) {\r\n' +
+    "  'use strict';\r\n" +
+    '\r\n' +
+    '  // In the WebDAV shell MDpro runs in an iframe. Popup mode is adopted into\r\n' +
+    '  // the parent document so it can float over both the explorer and editor.\r\n' +
+    '  // Keep DOM lookups working after adoption while Dock/fullscreen stay local.\r\n' +
+    '  var frameDocument = root.document;\r\n' +
+    '  var shellDocument = null;\r\n' +
+    '  try {\r\n' +
+    '    if (root.parent && root.parent !== root && root.parent.location.origin === root.location.origin) {\r\n' +
+    '      shellDocument = root.parent.document;\r\n' +
+    '    }\r\n' +
+    '  } catch (_) {}\r\n' +
+    '  var document = new Proxy(frameDocument, {\r\n' +
+    '    get: function (target, property) {\r\n' +
+    "      if (property === 'getElementById') return function (id) {\r\n" +
+    '        return (shellDocument && shellDocument.getElementById(id)) || target.getElementById(id);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'querySelector') return function (selector) {\r\n" +
+    '        return (shellDocument && shellDocument.querySelector(selector)) || target.querySelector(selector);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'querySelectorAll') return function (selector) {\r\n" +
+    '        var shellMatches = shellDocument && shellDocument.querySelectorAll(selector);\r\n' +
+    '        return shellMatches && shellMatches.length ? shellMatches : target.querySelectorAll(selector);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'addEventListener') return function (type, listener, options) {\r\n" +
+    '        target.addEventListener(type, listener, options);\r\n' +
+    '        // Keyboard events from an adopted popup bubble in the shell document,\r\n' +
+    '        // not the iframe document where AI Jena was initialized.\r\n' +
+    "        if (shellDocument && type === 'keydown') shellDocument.addEventListener(type, listener, options);\r\n" +
+    '      };\r\n' +
+    "      if (property === 'activeElement') {\r\n" +
+    '        var active = shellDocument && shellDocument.activeElement;\r\n' +
+    '        return active && active !== shellDocument.body ? active : target.activeElement;\r\n' +
+    '      }\r\n' +
+    '      var value = target[property];\r\n' +
+    "      return typeof value === 'function' ? value.bind(target) : value;\r\n" +
+    '    }\r\n' +
+    '  });\r\n' +
+    '\r\n' +
+    '  function popupWindow() {\r\n' +
+    '    return shellDocument ? root.parent : root;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  function ensurePopupStylesInShell() {\r\n' +
+    "    if (!shellDocument || shellDocument.getElementById('ai-chat-shell-styles')) return;\r\n" +
+    '    var source = Array.from(frameDocument.styleSheets || []).find(function (sheet) {\r\n' +
+    '      return sheet.href && /AI_App\\/aiChat\\/ai-chat\\.css(?:\\?|$)/.test(sheet.href);\r\n' +
+    '    });\r\n' +
+    '    if (!source) return;\r\n' +
+    "    var link = shellDocument.createElement('link');\r\n" +
+    "    link.id = 'ai-chat-shell-styles';\r\n" +
+    "    link.rel = 'stylesheet';\r\n" +
+    '    link.href = source.href;\r\n' +
+    '    shellDocument.head.appendChild(link);\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  function popupHost() {\r\n' +
+    '    if (!shellDocument) return frameDocument.body;\r\n' +
+    '    ensurePopupStylesInShell();\r\n' +
+    "    var host = shellDocument.getElementById('ai-chat-shell-popup-root');\r\n" +
+    '    if (!host) {\r\n' +
+    "      host = shellDocument.createElement('div');\r\n" +
+    "      host.id = 'ai-chat-shell-popup-root';\r\n" +
+    '      shellDocument.body.appendChild(host);\r\n' +
+    '    }\r\n' +
+    '    return host;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    "  var ENABLED_KEY = 'ss_ai_chat_enabled';\r\n" +
+    "  var HEADER_UTILITIES_KEY = 'ss_ai_chat_header_utilities_enabled';\r\n" +
+    "  var PROVIDER_KEY = 'ss_ai_chat_provider';\r\n" +
+    "  var LOCAL_PROVIDER_DEFAULT_KEY = 'ss_ai_chat_local_provider_default_v1';\r\n" +
+    "  var GEMINI_MODEL_KEY = 'ss_ai_chat_gemini_model';\r\n" +
+    "  var DEEPSEEK_MODEL_KEY = 'ss_ai_chat_deepseek_model';\r\n" +
+    "  var OPENAI_MODEL_KEY = 'ss_ai_chat_openai_model';\r\n" +
+    "  var OPENAI_COMPATIBLE_MODEL_KEY = 'ss_ai_chat_openai_compatible_model';\r\n" +
+    "  var LEMONADE_MODEL_KEY = 'ss_ai_chat_lemonade_model';\r\n" +
+    "  var MODEL_TOKEN_PROFILE_KEY = 'ss_ai_chat_model_token_profile';\r\n" +
+    "  var LEMONADE_DEFAULT_MODEL = 'Gemma-4-E4B-it-GGUF';\r\n" +
+    "  var OLLAMA_MODEL_KEY = 'ss_ai_chat_ollama_model';\r\n" +
+    "  var NPU_MODEL_KEY = 'ss_ai_chat_npu_model';\r\n" +
+    "  var LITERTLM_MODEL_KEY = 'ss_ai_chat_litertlm_model';\r\n" +
+    "  var WRITING_STYLE_KEY = 'ss_ai_chat_writing_style';\r\n" +
+    "  var GENERAL_ANSWER_KEY = 'ss_ai_chat_general_answer';\r\n" +
+    "  var ANSWER_APPEARANCE_KEY = 'ss_ai_chat_answer_appearance';\r\n" +
+    "  var ANSWER_FONT_SIZE_KEY = 'ss_ai_chat_answer_font_size';\r\n" +
+    "  var ANSWER_APPEARANCE_DEFAULT_REVISION_KEY = 'ss_ai_chat_answer_appearance_default_revision';\r\n" +
+    "  var WRITING_STYLE_DEFAULT_REVISION_KEY = 'ss_ai_chat_writing_style_default_revision';\r\n" +
+    "  var INSERT_EXPAND_KEY = 'ss_ai_chat_insert_actions_expanded';\r\n" +
+    "  var AUTO_CONTINUE_KEY = 'ss_ai_chat_auto_continue_enabled';\r\n" +
+    '  var DOCUMENT_INSERT_OPTIONS = [\r\n' +
+    "    { mode: 'replace', label: '대체 삽입', shortLabel: '대체', title: '선택한 내용을 AI 답변(Markdown 원문)으로 대체합니다.' },\r\n" +
+    "    { mode: 'cursor', label: '커서 위치에 삽입 · Ctrl+I', shortLabel: '커서', title: '현재 커서 위치에 Markdown 원문을 삽입합니다.' },\r\n" +
+    "    { mode: 'line-below', label: '한 줄 아래 삽입', shortLabel: '한 줄 아래', title: '커서 줄 바로 아래에 Markdown 원문을 삽입합니다.' },\r\n" +
+    "    { mode: 'document-end', label: '문서 맨 아래에 삽입', shortLabel: '맨 아래', title: 'Markdown 원문을 문서 맨 아래에 삽입합니다.' }\r\n" +
+    '  ];\r\n' +
+    "  var RESPONSE_MODE_KEY = 'ss_ai_chat_response_mode';\r\n" +
+    "  var FAST_MODE_KEY = 'ss_ai_chat_fast_mode';\r\n" +
+    "  var SENTENCE_ONLY_KEY = 'ss_ai_chat_sentence_only';\r\n" +
+    "  var REALTIME_DOC_WRITE_KEY = 'ss_ai_chat_realtime_doc_write';\r\n" +
+    "  var REALTIME_DOC_TARGET_KEY = 'ss_ai_chat_realtime_doc_target';\r\n" +
+    "  var BUILTIN_PROMPT_RULE_REVISION_KEY = 'ss_ai_chat_builtin_prompt_rules_revision';\r\n" +
+    "  var SHOW_REASONING_KEY = 'ss_ai_chat_show_reasoning';\r\n" +
+    "  var ACADEMIC_SEARCH_KEY = 'ss_ai_chat_academic_search_enabled';\r\n" +
+    "  var ACADEMIC_COUNT_KEY = 'ss_ai_chat_academic_search_count';\r\n" +
+    "  var INTERNET_SEARCH_KEY = 'ss_ai_chat_internet_search_enabled';\r\n" +
+    "  var PROVIDER_CONTROLS_KEY = 'ss_ai_chat_provider_controls_open';\r\n" +
+    "  var HISTORY_KEY = 'ss_ai_chat_history_v1';\r\n" +
+    "  var HISTORY_SORT_KEY = 'ss_ai_chat_history_sort';\r\n" +
+    "  var HISTORY_WIDTH_KEY = 'ss_ai_chat_history_width';\r\n" +
+    "  var LAYOUT_KEY = 'ss_ai_chat_layout';\r\n" +
+    "  var START_LAYOUT_KEY = 'ss_ai_chat_start_layout';\r\n" +
+    "  var START_LAYOUT_DEFAULT_REVISION_KEY = 'ss_ai_chat_start_layout_default_revision';\r\n" +
+    "  var POPUP_RECT_KEY = 'ss_ai_chat_popup_rect';\r\n" +
+    "  var FLOATING_POSITION_KEY = 'ss_ai_chat_floating_position';\r\n" +
+    "  var FLOATING_SIZE_KEY = 'ss_ai_chat_floating_size';\r\n" +
+    "  var FLOATING_COMPACT_SIZE_KEY = 'ss_ai_chat_floating_compact_size';\r\n" +
+    "  var POPUP_SIZE_REVISION_KEY = 'ss_ai_chat_popup_size_revision';\r\n" +
+    "  var DOCK_WIDTH_KEY = 'ss_ai_chat_dock_width';\r\n" +
+    "  var LAUNCHER_POSITION_KEY = 'ss_ai_chat_launcher_position';\r\n" +
+    "  var CURRENT_CONVERSATION_KEY = 'ss_ai_chat_current_conversation_id';\r\n" +
+    "  var MIGRATION_KEY = 'ss_ai_chat_idb_migrated_v1';\r\n" +
+    '  var SQLITE_SYNC_KEYS = new Set([\r\n' +
+    '    ENABLED_KEY, PROVIDER_KEY, GEMINI_MODEL_KEY, DEEPSEEK_MODEL_KEY, OPENAI_MODEL_KEY, OPENAI_COMPATIBLE_MODEL_KEY, LEMONADE_MODEL_KEY,\r\n' +
+    '    OLLAMA_MODEL_KEY, LITERTLM_MODEL_KEY, WRITING_STYLE_KEY, GENERAL_ANSWER_KEY, ANSWER_APPEARANCE_KEY, ANSWER_FONT_SIZE_KEY, RESPONSE_MODE_KEY, FAST_MODE_KEY, SENTENCE_ONLY_KEY, REALTIME_DOC_WRITE_KEY, REALTIME_DOC_TARGET_KEY, SHOW_REASONING_KEY,\r\n' +
+    '    ACADEMIC_SEARCH_KEY, ACADEMIC_COUNT_KEY, INTERNET_SEARCH_KEY, LAYOUT_KEY, START_LAYOUT_KEY\r\n' +
+    '  ]);\r\n' +
+    "  var CHAT_DB_NAME = 'md_viewer_ai_chat';\r\n" +
+    '  var CHAT_DB_VERSION = 2;\r\n' +
+    "  var CONVERSATION_STORE = 'conversations';\r\n" +
+    '  var MAX_STORED_MESSAGES = 100;\r\n' +
+    '  var MAX_CONTEXT_MESSAGES = 100;\r\n' +
+    '  var DEFAULT_CHAT_WIDTH = 380;\r\n' +
+    '  var MIN_CHAT_WIDTH = 340;\r\n' +
+    '  var DEFAULT_POPUP_HEIGHT = 585;\r\n' +
+    "  var IMG_GEN_PRIMARY_MODEL = 'gemini-3.1-flash-image-preview';\r\n" +
+    "  var IMG_GEN_FALLBACK_MODEL = 'gemini-2.5-flash-image';\r\n" +
+    '  var DEFAULT_GEMINI_MODELS = [\r\n' +
+    "    'gemini-3.5-flash-lite',\r\n" +
+    "    'gemini-3.7-flash',\r\n" +
+    "    'gemini-3.6-flash',\r\n" +
+    "    'gemini-3.5-flash',\r\n" +
+    "    'gemini-3.1-flash-lite',\r\n" +
+    "    'gemini-3.1-pro-preview',\r\n" +
+    "    'gemini-3-flash-preview',\r\n" +
+    "    'gemini-2.5-flash',\r\n" +
+    "    'gemini-2.5-pro',\r\n" +
+    "    'gemini-2.5-flash-lite'\r\n" +
+    '  ];\r\n' +
+    '  var DEFAULT_DEEPSEEK_MODELS = [\r\n' +
+    "    'deepseek-v4-flash',\r\n" +
+    "    'deepseek-v4-pro'\r\n" +
+    '  ];\r\n' +
+    '  var DEFAULT_OPENAI_MODELS = [\r\n' +
+    "    'gpt-5.6-sol',\r\n" +
+    "    'gpt-5.6-terra',\r\n" +
+    "    'gpt-5.6-luna'\r\n" +
+    '  ];\r\n' +
+    '  var MERMAID_DARK_MODE_PROMPT_RULE = [\r\n' +
+    "    'Mermaid 다이어그램은 현재 앱의 다크 모드에서 읽기 쉬워야 한다.',\r\n" +
+    "    '다크 모드에서 노드·클러스터·결정 노드의 배경을 흰색 또는 매우 밝은 색으로 강제하지 않는다.',\r\n" +
+    "    '배경색과 글자색은 충분한 명도 대비를 유지하며, 강조 노드도 글자가 흐려지지 않게 짙은 배경과 밝은 글자 또는 밝은 배경과 매우 짙은 글자를 함께 지정한다.',\r\n" +
+    "    'themeVariables와 classDef를 사용할 때 page background, primaryColor, secondaryColor, tertiaryColor, primaryTextColor, lineColor의 조합을 다크 테마 기준으로 검토한다.',\r\n" +
+    `    'Mermaid 노드 라벨이나 엣지 라벨에 괄호, 대괄호, 중괄호, 콜론, 세미콜론, 슬래시, 역슬래시, 파이프, 앰퍼샌드, 등호, 비교 기호 또는 Mermaid 문법으로 해석될 수 있는 특수문자가 들어가면 라벨 전체를 큰따옴표로 감싼다. 예: A["처리 (1단계): 입력/검증"], A -->|"성공: 100%"| B.',\r\n` +
+    "    '라벨 내부의 큰따옴표는 그대로 중첩하지 말고 작은따옴표로 바꾸거나 HTML 엔티티로 이스케이프하여 Mermaid 구문 오류를 방지한다.',\r\n" +
+    "    '사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.'\r\n" +
+    "  ].join(' ');\r\n" +
+    '// https://aistudio.google.com/rate-limit?timeRange=last-28-days\r\n' +
+    "  var MERMAID_GENERATION_RULE = '먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';\r\n" +
+    "  MERMAID_DARK_MODE_PROMPT_RULE += ' ' + MERMAID_GENERATION_RULE;\r\n" +
+    '\r\n' +
+    '  function hasMermaidSkillMention(value) {\r\n' +
+    "    var text = String(value || '')\r\n" +
+    "      .replace(/(^|\\n)[ \\t]*(`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:\\n[ \\t]*\\2[ \\t]*(?=\\n|$)|$)/g, ' ')\r\n" +
+    "      .replace(/`+[^`\\n]*`+/g, ' ');\r\n" +
+    '    return /(?:^|[\\s([{,:;!?])@mermaid(?![\\w-])/i.test(text);\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  async function applyMermaidSkillRequest(request) {\r\n' +
+    '    if (!request.mermaidSkillRequested || request.independent) return request;\r\n' +
+    "    if (!root.MermaidAIQuality || typeof root.MermaidAIQuality.getSystemInstruction !== 'function') {\r\n" +
+    "      throw new Error('Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.');\r\n" +
+    '    }\r\n' +
+    '    var revision = generationStopRevision;\r\n' +
+    "    var lastUser = (request.messages || []).filter(function (message) { return message.role === 'user'; }).slice(-1)[0];\r\n" +
+    '    var instruction = await root.MermaidAIQuality.getSystemIn'... 416490 more characters
+
+      at TestContext.<anonymous> (file:///C:/CusorApps/Webdav_md/webdav-md/tests/aiRealtimeDocWrite.test.mjs:66:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/* AI Jena - persistent floating multi-turn chat for LM Studio, AI Studio, Ollama, DeepSeek, and OpenAI. */\r\n(function (root) {\r\n  \'use strict\';\r\n\r\n  // In the WebDAV shell MDpro runs in an iframe. Popup mode is adopted into\r\n  // the parent document so it can float over both the explorer and editor.\r\n  // Keep DOM lookups working after adoption while Dock/fullscreen stay local.\r\n  var frameDocument = root.document;\r\n  var shellDocument = null;\r\n  try {\r\n    if (root.parent && root.parent !== root && root.parent.location.origin === root.location.origin) {\r\n      shellDocument = root.parent.document;\r\n    }\r\n  } catch (_) {}\r\n  var document = new Proxy(frameDocument, {\r\n    get: function (target, property) {\r\n      if (property === \'getElementById\') return function (id) {\r\n        return (shellDocument && shellDocument.getElementById(id)) || target.getElementById(id);\r\n      };\r\n      if (property === \'querySelector\') return function (selector) {\r\n        return (shellDocument && shellDocument.querySelector(selector)) || target.querySelector(selector);\r\n      };\r\n      if (property === \'querySelectorAll\') return function (selector) {\r\n        var shellMatches = shellDocument && shellDocument.querySelectorAll(selector);\r\n        return shellMatches && shellMatches.length ? shellMatches : target.querySelectorAll(selector);\r\n      };\r\n      if (property === \'addEventListener\') return function (type, listener, options) {\r\n        target.addEventListener(type, listener, options);\r\n        // Keyboard events from an adopted popup bubble in the shell document,\r\n        // not the iframe document where AI Jena was initialized.\r\n        if (shellDocument && type === \'keydown\') shellDocument.addEventListener(type, listener, options);\r\n      };\r\n      if (property === \'activeElement\') {\r\n        var active = shellDocument && shellDocument.activeElement;\r\n        return active && active !== shellDocument.body ? active : target.activeElement;\r\n      }\r\n      var value = target[property];\r\n      return typeof value === \'function\' ? value.bind(target) : value;\r\n    }\r\n  });\r\n\r\n  function popupWindow() {\r\n    return shellDocument ? root.parent : root;\r\n  }\r\n\r\n  function ensurePopupStylesInShell() {\r\n    if (!shellDocument || shellDocument.getElementById(\'ai-chat-shell-styles\')) return;\r\n    var source = Array.from(frameDocument.styleSheets || []).find(function (sheet) {\r\n      return sheet.href && /AI_App\\/aiChat\\/ai-chat\\.css(?:\\?|$)/.test(sheet.href);\r\n    });\r\n    if (!source) return;\r\n    var link = shellDocument.createElement(\'link\');\r\n    link.id = \'ai-chat-shell-styles\';\r\n    link.rel = \'stylesheet\';\r\n    link.href = source.href;\r\n    shellDocument.head.appendChild(link);\r\n  }\r\n\r\n  function popupHost() {\r\n    if (!shellDocument) return frameDocument.body;\r\n    ensurePopupStylesInShell();\r\n    var host = shellDocument.getElementById(\'ai-chat-shell-popup-root\');\r\n    if (!host) {\r\n      host = shellDocument.createElement(\'div\');\r\n      host.id = \'ai-chat-shell-popup-root\';\r\n      shellDocument.body.appendChild(host);\r\n    }\r\n    return host;\r\n  }\r\n\r\n  var ENABLED_KEY = \'ss_ai_chat_enabled\';\r\n  var HEADER_UTILITIES_KEY = \'ss_ai_chat_header_utilities_enabled\';\r\n  var PROVIDER_KEY = \'ss_ai_chat_provider\';\r\n  var LOCAL_PROVIDER_DEFAULT_KEY = \'ss_ai_chat_local_provider_default_v1\';\r\n  var GEMINI_MODEL_KEY = \'ss_ai_chat_gemini_model\';\r\n  var DEEPSEEK_MODEL_KEY = \'ss_ai_chat_deepseek_model\';\r\n  var OPENAI_MODEL_KEY = \'ss_ai_chat_openai_model\';\r\n  var OPENAI_COMPATIBLE_MODEL_KEY = \'ss_ai_chat_openai_compatible_model\';\r\n  var LEMONADE_MODEL_KEY = \'ss_ai_chat_lemonade_model\';\r\n  var MODEL_TOKEN_PROFILE_KEY = \'ss_ai_chat_model_token_profile\';\r\n  var LEMONADE_DEFAULT_MODEL = \'Gemma-4-E4B-it-GGUF\';\r\n  var OLLAMA_MODEL_KEY = \'ss_ai_chat_ollama_model\';\r\n  var NPU_MODEL_KEY = \'ss_ai_chat_npu_model\';\r\n  var LITERTLM_MODEL_KEY = \'ss_ai_chat_litertlm_model\';\r\n  var WRITING_STYLE_KEY = \'ss_ai_chat_writing_style\';\r\n  var GENERAL_ANSWER_KEY = \'ss_ai_chat_general_answer\';\r\n  var ANSWER_APPEARANCE_KEY = \'ss_ai_chat_answer_appearance\';\r\n  var ANSWER_FONT_SIZE_KEY = \'ss_ai_chat_answer_font_size\';\r\n  var ANSWER_APPEARANCE_DEFAULT_REVISION_KEY = \'ss_ai_chat_answer_appearance_default_revision\';\r\n  var WRITING_STYLE_DEFAULT_REVISION_KEY = \'ss_ai_chat_writing_style_default_revision\';\r\n  var INSERT_EXPAND_KEY = \'ss_ai_chat_insert_actions_expanded\';\r\n  var AUTO_CONTINUE_KEY = \'ss_ai_chat_auto_continue_enabled\';\r\n  var DOCUMENT_INSERT_OPTIONS = [\r\n    { mode: \'replace\', label: \'대체 삽입\', shortLabel: \'대체\', title: \'선택한 내용을 AI 답변(Markdown 원문)으로 대체합니다.\' },\r\n    { mode: \'cursor\', label: \'커서 위치에 삽입 · Ctrl+I\', shortLabel: \'커서\', title: \'현재 커서 위치에 Markdown 원문을 삽입합니다.\' },\r\n    { mode: \'line-below\', label: \'한 줄 아래 삽입\', shortLabel: \'한 줄 아래\', title: \'커서 줄 바로 아래에 Markdown 원문을 삽입합니다.\' },\r\n    { mode: \'document-end\', label: \'문서 맨 아래에 삽입\', shortLabel: \'맨 아래\', title: \'Markdown 원문을 문서 맨 아래에 삽입합니다.\' }\r\n  ];\r\n  var RESPONSE_MODE_KEY = \'ss_ai_chat_response_mode\';\r\n  var FAST_MODE_KEY = \'ss_ai_chat_fast_mode\';\r\n  var SENTENCE_ONLY_KEY = \'ss_ai_chat_sentence_only\';\r\n  var REALTIME_DOC_WRITE_KEY = \'ss_ai_chat_realtime_doc_write\';\r\n  var REALTIME_DOC_TARGET_KEY = \'ss_ai_chat_realtime_doc_target\';\r\n  var BUILTIN_PROMPT_RULE_REVISION_KEY = \'ss_ai_chat_builtin_prompt_rules_revision\';\r\n  var SHOW_REASONING_KEY = \'ss_ai_chat_show_reasoning\';\r\n  var ACADEMIC_SEARCH_KEY = \'ss_ai_chat_academic_search_enabled\';\r\n  var ACADEMIC_COUNT_KEY = \'ss_ai_chat_academic_search_count\';\r\n  var INTERNET_SEARCH_KEY = \'ss_ai_chat_internet_search_enabled\';\r\n  var PROVIDER_CONTROLS_KEY = \'ss_ai_chat_provider_controls_open\';\r\n  var HISTORY_KEY = \'ss_ai_chat_history_v1\';\r\n  var HISTORY_SORT_KEY = \'ss_ai_chat_history_sort\';\r\n  var HISTORY_WIDTH_KEY = \'ss_ai_chat_history_width\';\r\n  var LAYOUT_KEY = \'ss_ai_chat_layout\';\r\n  var START_LAYOUT_KEY = \'ss_ai_chat_start_layout\';\r\n  var START_LAYOUT_DEFAULT_REVISION_KEY = \'ss_ai_chat_start_layout_default_revision\';\r\n  var POPUP_RECT_KEY = \'ss_ai_chat_popup_rect\';\r\n  var FLOATING_POSITION_KEY = \'ss_ai_chat_floating_position\';\r\n  var FLOATING_SIZE_KEY = \'ss_ai_chat_floating_size\';\r\n  var FLOATING_COMPACT_SIZE_KEY = \'ss_ai_chat_floating_compact_size\';\r\n  var POPUP_SIZE_REVISION_KEY = \'ss_ai_chat_popup_size_revision\';\r\n  var DOCK_WIDTH_KEY = \'ss_ai_chat_dock_width\';\r\n  var LAUNCHER_POSITION_KEY = \'ss_ai_chat_launcher_position\';\r\n  var CURRENT_CONVERSATION_KEY = \'ss_ai_chat_current_conversation_id\';\r\n  var MIGRATION_KEY = \'ss_ai_chat_idb_migrated_v1\';\r\n  var SQLITE_SYNC_KEYS = new Set([\r\n    ENABLED_KEY, PROVIDER_KEY, GEMINI_MODEL_KEY, DEEPSEEK_MODEL_KEY, OPENAI_MODEL_KEY, OPENAI_COMPATIBLE_MODEL_KEY, LEMONADE_MODEL_KEY,\r\n    OLLAMA_MODEL_KEY, LITERTLM_MODEL_KEY, WRITING_STYLE_KEY, GENERAL_ANSWER_KEY, ANSWER_APPEARANCE_KEY, ANSWER_FONT_SIZE_KEY, RESPONSE_MODE_KEY, FAST_MODE_KEY, SENTENCE_ONLY_KEY, REALTIME_DOC_WRITE_KEY, REALTIME_DOC_TARGET_KEY, SHOW_REASONING_KEY,\r\n    ACADEMIC_SEARCH_KEY, ACADEMIC_COUNT_KEY, INTERNET_SEARCH_KEY, LAYOUT_KEY, START_LAYOUT_KEY\r\n  ]);\r\n  var CHAT_DB_NAME = \'md_viewer_ai_chat\';\r\n  var CHAT_DB_VERSION = 2;\r\n  var CONVERSATION_STORE = \'conversations\';\r\n  var MAX_STORED_MESSAGES = 100;\r\n  var MAX_CONTEXT_MESSAGES = 100;\r\n  var DEFAULT_CHAT_WIDTH = 380;\r\n  var MIN_CHAT_WIDTH = 340;\r\n  var DEFAULT_POPUP_HEIGHT = 585;\r\n  var IMG_GEN_PRIMARY_MODEL = \'gemini-3.1-flash-image-preview\';\r\n  var IMG_GEN_FALLBACK_MODEL = \'gemini-2.5-flash-image\';\r\n  var DEFAULT_GEMINI_MODELS = [\r\n    \'gemini-3.5-flash-lite\',\r\n    \'gemini-3.7-flash\',\r\n    \'gemini-3.6-flash\',\r\n    \'gemini-3.5-flash\',\r\n    \'gemini-3.1-flash-lite\',\r\n    \'gemini-3.1-pro-preview\',\r\n    \'gemini-3-flash-preview\',\r\n    \'gemini-2.5-flash\',\r\n    \'gemini-2.5-pro\',\r\n    \'gemini-2.5-flash-lite\'\r\n  ];\r\n  var DEFAULT_DEEPSEEK_MODELS = [\r\n    \'deepseek-v4-flash\',\r\n    \'deepseek-v4-pro\'\r\n  ];\r\n  var DEFAULT_OPENAI_MODELS = [\r\n    \'gpt-5.6-sol\',\r\n    \'gpt-5.6-terra\',\r\n    \'gpt-5.6-luna\'\r\n  ];\r\n  var MERMAID_DARK_MODE_PROMPT_RULE = [\r\n    \'Mermaid 다이어그램은 현재 앱의 다크 모드에서 읽기 쉬워야 한다.\',\r\n    \'다크 모드에서 노드·클러스터·결정 노드의 배경을 흰색 또는 매우 밝은 색으로 강제하지 않는다.\',\r\n    \'배경색과 글자색은 충분한 명도 대비를 유지하며, 강조 노드도 글자가 흐려지지 않게 짙은 배경과 밝은 글자 또는 밝은 배경과 매우 짙은 글자를 함께 지정한다.\',\r\n    \'themeVariables와 classDef를 사용할 때 page background, primaryColor, secondaryColor, tertiaryColor, primaryTextColor, lineColor의 조합을 다크 테마 기준으로 검토한다.\',\r\n    \'Mermaid 노드 라벨이나 엣지 라벨에 괄호, 대괄호, 중괄호, 콜론, 세미콜론, 슬래시, 역슬래시, 파이프, 앰퍼샌드, 등호, 비교 기호 또는 Mermaid 문법으로 해석될 수 있는 특수문자가 들어가면 라벨 전체를 큰따옴표로 감싼다. 예: A["처리 (1단계): 입력/검증"], A -->|"성공: 100%"| B.\',\r\n    \'라벨 내부의 큰따옴표는 그대로 중첩하지 말고 작은따옴표로 바꾸거나 HTML 엔티티로 이스케이프하여 Mermaid 구문 오류를 방지한다.\',\r\n    \'사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.\'\r\n  ].join(\' \');\r\n// https://aistudio.google.com/rate-limit?timeRange=last-28-days\r\n  var MERMAID_GENERATION_RULE = \'먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.\';\r\n  MERMAID_DARK_MODE_PROMPT_RULE += \' \' + MERMAID_GENERATION_RULE;\r\n\r\n  function hasMermaidSkillMention(value) {\r\n    var text = String(value || \'\')\r\n      .replace(/(^|\\n)[ \\t]*(`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:\\n[ \\t]*\\2[ \\t]*(?=\\n|$)|$)/g, \' \')\r\n      .replace(/`+[^`\\n]*`+/g, \' \');\r\n    return /(?:^|[\\s([{,:;!?])@mermaid(?![\\w-])/i.test(text);\r\n  }\r\n\r\n  async function applyMermaidSkillRequest(request) {\r\n    if (!request.mermaidSkillRequested || request.independent) return request;\r\n    if (!root.MermaidAIQuality || typeof root.MermaidAIQuality.getSystemInstruction !== \'function\') {\r\n      throw new Error(\'Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.\');\r\n    }\r\n    var revision = generationStopRevision;\r\n    var lastUser = (request.messages || []).filter(function (message) { return message.role === \'user\'; }).slice(-1)[0];\r\n    var instruction = await root.MermaidAIQuality.getSystemIn'... 416490 more characters,
+    expected: /class="ai-chat-rt-sentence-text">문장<\/span>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\aiRealtimeDocWrite.test.mjs:69:1
+✖ selection replacement in document stream is implemented (2.2832ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /선택한 텍스트를 대체하여/. Input:
+
+  '/* AI Jena - persistent floating multi-turn chat for LM Studio, AI Studio, Ollama, DeepSeek, and OpenAI. */\r\n' +
+    '(function (root) {\r\n' +
+    "  'use strict';\r\n" +
+    '\r\n' +
+    '  // In the WebDAV shell MDpro runs in an iframe. Popup mode is adopted into\r\n' +
+    '  // the parent document so it can float over both the explorer and editor.\r\n' +
+    '  // Keep DOM lookups working after adoption while Dock/fullscreen stay local.\r\n' +
+    '  var frameDocument = root.document;\r\n' +
+    '  var shellDocument = null;\r\n' +
+    '  try {\r\n' +
+    '    if (root.parent && root.parent !== root && root.parent.location.origin === root.location.origin) {\r\n' +
+    '      shellDocument = root.parent.document;\r\n' +
+    '    }\r\n' +
+    '  } catch (_) {}\r\n' +
+    '  var document = new Proxy(frameDocument, {\r\n' +
+    '    get: function (target, property) {\r\n' +
+    "      if (property === 'getElementById') return function (id) {\r\n" +
+    '        return (shellDocument && shellDocument.getElementById(id)) || target.getElementById(id);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'querySelector') return function (selector) {\r\n" +
+    '        return (shellDocument && shellDocument.querySelector(selector)) || target.querySelector(selector);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'querySelectorAll') return function (selector) {\r\n" +
+    '        var shellMatches = shellDocument && shellDocument.querySelectorAll(selector);\r\n' +
+    '        return shellMatches && shellMatches.length ? shellMatches : target.querySelectorAll(selector);\r\n' +
+    '      };\r\n' +
+    "      if (property === 'addEventListener') return function (type, listener, options) {\r\n" +
+    '        target.addEventListener(type, listener, options);\r\n' +
+    '        // Keyboard events from an adopted popup bubble in the shell document,\r\n' +
+    '        // not the iframe document where AI Jena was initialized.\r\n' +
+    "        if (shellDocument && type === 'keydown') shellDocument.addEventListener(type, listener, options);\r\n" +
+    '      };\r\n' +
+    "      if (property === 'activeElement') {\r\n" +
+    '        var active = shellDocument && shellDocument.activeElement;\r\n' +
+    '        return active && active !== shellDocument.body ? active : target.activeElement;\r\n' +
+    '      }\r\n' +
+    '      var value = target[property];\r\n' +
+    "      return typeof value === 'function' ? value.bind(target) : value;\r\n" +
+    '    }\r\n' +
+    '  });\r\n' +
+    '\r\n' +
+    '  function popupWindow() {\r\n' +
+    '    return shellDocument ? root.parent : root;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  function ensurePopupStylesInShell() {\r\n' +
+    "    if (!shellDocument || shellDocument.getElementById('ai-chat-shell-styles')) return;\r\n" +
+    '    var source = Array.from(frameDocument.styleSheets || []).find(function (sheet) {\r\n' +
+    '      return sheet.href && /AI_App\\/aiChat\\/ai-chat\\.css(?:\\?|$)/.test(sheet.href);\r\n' +
+    '    });\r\n' +
+    '    if (!source) return;\r\n' +
+    "    var link = shellDocument.createElement('link');\r\n" +
+    "    link.id = 'ai-chat-shell-styles';\r\n" +
+    "    link.rel = 'stylesheet';\r\n" +
+    '    link.href = source.href;\r\n' +
+    '    shellDocument.head.appendChild(link);\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  function popupHost() {\r\n' +
+    '    if (!shellDocument) return frameDocument.body;\r\n' +
+    '    ensurePopupStylesInShell();\r\n' +
+    "    var host = shellDocument.getElementById('ai-chat-shell-popup-root');\r\n" +
+    '    if (!host) {\r\n' +
+    "      host = shellDocument.createElement('div');\r\n" +
+    "      host.id = 'ai-chat-shell-popup-root';\r\n" +
+    '      shellDocument.body.appendChild(host);\r\n' +
+    '    }\r\n' +
+    '    return host;\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    "  var ENABLED_KEY = 'ss_ai_chat_enabled';\r\n" +
+    "  var HEADER_UTILITIES_KEY = 'ss_ai_chat_header_utilities_enabled';\r\n" +
+    "  var PROVIDER_KEY = 'ss_ai_chat_provider';\r\n" +
+    "  var LOCAL_PROVIDER_DEFAULT_KEY = 'ss_ai_chat_local_provider_default_v1';\r\n" +
+    "  var GEMINI_MODEL_KEY = 'ss_ai_chat_gemini_model';\r\n" +
+    "  var DEEPSEEK_MODEL_KEY = 'ss_ai_chat_deepseek_model';\r\n" +
+    "  var OPENAI_MODEL_KEY = 'ss_ai_chat_openai_model';\r\n" +
+    "  var OPENAI_COMPATIBLE_MODEL_KEY = 'ss_ai_chat_openai_compatible_model';\r\n" +
+    "  var LEMONADE_MODEL_KEY = 'ss_ai_chat_lemonade_model';\r\n" +
+    "  var MODEL_TOKEN_PROFILE_KEY = 'ss_ai_chat_model_token_profile';\r\n" +
+    "  var LEMONADE_DEFAULT_MODEL = 'Gemma-4-E4B-it-GGUF';\r\n" +
+    "  var OLLAMA_MODEL_KEY = 'ss_ai_chat_ollama_model';\r\n" +
+    "  var NPU_MODEL_KEY = 'ss_ai_chat_npu_model';\r\n" +
+    "  var LITERTLM_MODEL_KEY = 'ss_ai_chat_litertlm_model';\r\n" +
+    "  var WRITING_STYLE_KEY = 'ss_ai_chat_writing_style';\r\n" +
+    "  var GENERAL_ANSWER_KEY = 'ss_ai_chat_general_answer';\r\n" +
+    "  var ANSWER_APPEARANCE_KEY = 'ss_ai_chat_answer_appearance';\r\n" +
+    "  var ANSWER_FONT_SIZE_KEY = 'ss_ai_chat_answer_font_size';\r\n" +
+    "  var ANSWER_APPEARANCE_DEFAULT_REVISION_KEY = 'ss_ai_chat_answer_appearance_default_revision';\r\n" +
+    "  var WRITING_STYLE_DEFAULT_REVISION_KEY = 'ss_ai_chat_writing_style_default_revision';\r\n" +
+    "  var INSERT_EXPAND_KEY = 'ss_ai_chat_insert_actions_expanded';\r\n" +
+    "  var AUTO_CONTINUE_KEY = 'ss_ai_chat_auto_continue_enabled';\r\n" +
+    '  var DOCUMENT_INSERT_OPTIONS = [\r\n' +
+    "    { mode: 'replace', label: '대체 삽입', shortLabel: '대체', title: '선택한 내용을 AI 답변(Markdown 원문)으로 대체합니다.' },\r\n" +
+    "    { mode: 'cursor', label: '커서 위치에 삽입 · Ctrl+I', shortLabel: '커서', title: '현재 커서 위치에 Markdown 원문을 삽입합니다.' },\r\n" +
+    "    { mode: 'line-below', label: '한 줄 아래 삽입', shortLabel: '한 줄 아래', title: '커서 줄 바로 아래에 Markdown 원문을 삽입합니다.' },\r\n" +
+    "    { mode: 'document-end', label: '문서 맨 아래에 삽입', shortLabel: '맨 아래', title: 'Markdown 원문을 문서 맨 아래에 삽입합니다.' }\r\n" +
+    '  ];\r\n' +
+    "  var RESPONSE_MODE_KEY = 'ss_ai_chat_response_mode';\r\n" +
+    "  var FAST_MODE_KEY = 'ss_ai_chat_fast_mode';\r\n" +
+    "  var SENTENCE_ONLY_KEY = 'ss_ai_chat_sentence_only';\r\n" +
+    "  var REALTIME_DOC_WRITE_KEY = 'ss_ai_chat_realtime_doc_write';\r\n" +
+    "  var REALTIME_DOC_TARGET_KEY = 'ss_ai_chat_realtime_doc_target';\r\n" +
+    "  var BUILTIN_PROMPT_RULE_REVISION_KEY = 'ss_ai_chat_builtin_prompt_rules_revision';\r\n" +
+    "  var SHOW_REASONING_KEY = 'ss_ai_chat_show_reasoning';\r\n" +
+    "  var ACADEMIC_SEARCH_KEY = 'ss_ai_chat_academic_search_enabled';\r\n" +
+    "  var ACADEMIC_COUNT_KEY = 'ss_ai_chat_academic_search_count';\r\n" +
+    "  var INTERNET_SEARCH_KEY = 'ss_ai_chat_internet_search_enabled';\r\n" +
+    "  var PROVIDER_CONTROLS_KEY = 'ss_ai_chat_provider_controls_open';\r\n" +
+    "  var HISTORY_KEY = 'ss_ai_chat_history_v1';\r\n" +
+    "  var HISTORY_SORT_KEY = 'ss_ai_chat_history_sort';\r\n" +
+    "  var HISTORY_WIDTH_KEY = 'ss_ai_chat_history_width';\r\n" +
+    "  var LAYOUT_KEY = 'ss_ai_chat_layout';\r\n" +
+    "  var START_LAYOUT_KEY = 'ss_ai_chat_start_layout';\r\n" +
+    "  var START_LAYOUT_DEFAULT_REVISION_KEY = 'ss_ai_chat_start_layout_default_revision';\r\n" +
+    "  var POPUP_RECT_KEY = 'ss_ai_chat_popup_rect';\r\n" +
+    "  var FLOATING_POSITION_KEY = 'ss_ai_chat_floating_position';\r\n" +
+    "  var FLOATING_SIZE_KEY = 'ss_ai_chat_floating_size';\r\n" +
+    "  var FLOATING_COMPACT_SIZE_KEY = 'ss_ai_chat_floating_compact_size';\r\n" +
+    "  var POPUP_SIZE_REVISION_KEY = 'ss_ai_chat_popup_size_revision';\r\n" +
+    "  var DOCK_WIDTH_KEY = 'ss_ai_chat_dock_width';\r\n" +
+    "  var LAUNCHER_POSITION_KEY = 'ss_ai_chat_launcher_position';\r\n" +
+    "  var CURRENT_CONVERSATION_KEY = 'ss_ai_chat_current_conversation_id';\r\n" +
+    "  var MIGRATION_KEY = 'ss_ai_chat_idb_migrated_v1';\r\n" +
+    '  var SQLITE_SYNC_KEYS = new Set([\r\n' +
+    '    ENABLED_KEY, PROVIDER_KEY, GEMINI_MODEL_KEY, DEEPSEEK_MODEL_KEY, OPENAI_MODEL_KEY, OPENAI_COMPATIBLE_MODEL_KEY, LEMONADE_MODEL_KEY,\r\n' +
+    '    OLLAMA_MODEL_KEY, LITERTLM_MODEL_KEY, WRITING_STYLE_KEY, GENERAL_ANSWER_KEY, ANSWER_APPEARANCE_KEY, ANSWER_FONT_SIZE_KEY, RESPONSE_MODE_KEY, FAST_MODE_KEY, SENTENCE_ONLY_KEY, REALTIME_DOC_WRITE_KEY, REALTIME_DOC_TARGET_KEY, SHOW_REASONING_KEY,\r\n' +
+    '    ACADEMIC_SEARCH_KEY, ACADEMIC_COUNT_KEY, INTERNET_SEARCH_KEY, LAYOUT_KEY, START_LAYOUT_KEY\r\n' +
+    '  ]);\r\n' +
+    "  var CHAT_DB_NAME = 'md_viewer_ai_chat';\r\n" +
+    '  var CHAT_DB_VERSION = 2;\r\n' +
+    "  var CONVERSATION_STORE = 'conversations';\r\n" +
+    '  var MAX_STORED_MESSAGES = 100;\r\n' +
+    '  var MAX_CONTEXT_MESSAGES = 100;\r\n' +
+    '  var DEFAULT_CHAT_WIDTH = 380;\r\n' +
+    '  var MIN_CHAT_WIDTH = 340;\r\n' +
+    '  var DEFAULT_POPUP_HEIGHT = 585;\r\n' +
+    "  var IMG_GEN_PRIMARY_MODEL = 'gemini-3.1-flash-image-preview';\r\n" +
+    "  var IMG_GEN_FALLBACK_MODEL = 'gemini-2.5-flash-image';\r\n" +
+    '  var DEFAULT_GEMINI_MODELS = [\r\n' +
+    "    'gemini-3.5-flash-lite',\r\n" +
+    "    'gemini-3.7-flash',\r\n" +
+    "    'gemini-3.6-flash',\r\n" +
+    "    'gemini-3.5-flash',\r\n" +
+    "    'gemini-3.1-flash-lite',\r\n" +
+    "    'gemini-3.1-pro-preview',\r\n" +
+    "    'gemini-3-flash-preview',\r\n" +
+    "    'gemini-2.5-flash',\r\n" +
+    "    'gemini-2.5-pro',\r\n" +
+    "    'gemini-2.5-flash-lite'\r\n" +
+    '  ];\r\n' +
+    '  var DEFAULT_DEEPSEEK_MODELS = [\r\n' +
+    "    'deepseek-v4-flash',\r\n" +
+    "    'deepseek-v4-pro'\r\n" +
+    '  ];\r\n' +
+    '  var DEFAULT_OPENAI_MODELS = [\r\n' +
+    "    'gpt-5.6-sol',\r\n" +
+    "    'gpt-5.6-terra',\r\n" +
+    "    'gpt-5.6-luna'\r\n" +
+    '  ];\r\n' +
+    '  var MERMAID_DARK_MODE_PROMPT_RULE = [\r\n' +
+    "    'Mermaid 다이어그램은 현재 앱의 다크 모드에서 읽기 쉬워야 한다.',\r\n" +
+    "    '다크 모드에서 노드·클러스터·결정 노드의 배경을 흰색 또는 매우 밝은 색으로 강제하지 않는다.',\r\n" +
+    "    '배경색과 글자색은 충분한 명도 대비를 유지하며, 강조 노드도 글자가 흐려지지 않게 짙은 배경과 밝은 글자 또는 밝은 배경과 매우 짙은 글자를 함께 지정한다.',\r\n" +
+    "    'themeVariables와 classDef를 사용할 때 page background, primaryColor, secondaryColor, tertiaryColor, primaryTextColor, lineColor의 조합을 다크 테마 기준으로 검토한다.',\r\n" +
+    `    'Mermaid 노드 라벨이나 엣지 라벨에 괄호, 대괄호, 중괄호, 콜론, 세미콜론, 슬래시, 역슬래시, 파이프, 앰퍼샌드, 등호, 비교 기호 또는 Mermaid 문법으로 해석될 수 있는 특수문자가 들어가면 라벨 전체를 큰따옴표로 감싼다. 예: A["처리 (1단계): 입력/검증"], A -->|"성공: 100%"| B.',\r\n` +
+    "    '라벨 내부의 큰따옴표는 그대로 중첩하지 말고 작은따옴표로 바꾸거나 HTML 엔티티로 이스케이프하여 Mermaid 구문 오류를 방지한다.',\r\n" +
+    "    '사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.'\r\n" +
+    "  ].join(' ');\r\n" +
+    '// https://aistudio.google.com/rate-limit?timeRange=last-28-days\r\n' +
+    "  var MERMAID_GENERATION_RULE = '먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.';\r\n" +
+    "  MERMAID_DARK_MODE_PROMPT_RULE += ' ' + MERMAID_GENERATION_RULE;\r\n" +
+    '\r\n' +
+    '  function hasMermaidSkillMention(value) {\r\n' +
+    "    var text = String(value || '')\r\n" +
+    "      .replace(/(^|\\n)[ \\t]*(`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:\\n[ \\t]*\\2[ \\t]*(?=\\n|$)|$)/g, ' ')\r\n" +
+    "      .replace(/`+[^`\\n]*`+/g, ' ');\r\n" +
+    '    return /(?:^|[\\s([{,:;!?])@mermaid(?![\\w-])/i.test(text);\r\n' +
+    '  }\r\n' +
+    '\r\n' +
+    '  async function applyMermaidSkillRequest(request) {\r\n' +
+    '    if (!request.mermaidSkillRequested || request.independent) return request;\r\n' +
+    "    if (!root.MermaidAIQuality || typeof root.MermaidAIQuality.getSystemInstruction !== 'function') {\r\n" +
+    "      throw new Error('Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.');\r\n" +
+    '    }\r\n' +
+    '    var revision = generationStopRevision;\r\n' +
+    "    var lastUser = (request.messages || []).filter(function (message) { return message.role === 'user'; }).slice(-1)[0];\r\n" +
+    '    var instruction = await root.MermaidAIQuality.getSystemIn'... 416490 more characters
+
+      at TestContext.<anonymous> (file:///C:/CusorApps/Webdav_md/webdav-md/tests/aiRealtimeDocWrite.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/* AI Jena - persistent floating multi-turn chat for LM Studio, AI Studio, Ollama, DeepSeek, and OpenAI. */\r\n(function (root) {\r\n  \'use strict\';\r\n\r\n  // In the WebDAV shell MDpro runs in an iframe. Popup mode is adopted into\r\n  // the parent document so it can float over both the explorer and editor.\r\n  // Keep DOM lookups working after adoption while Dock/fullscreen stay local.\r\n  var frameDocument = root.document;\r\n  var shellDocument = null;\r\n  try {\r\n    if (root.parent && root.parent !== root && root.parent.location.origin === root.location.origin) {\r\n      shellDocument = root.parent.document;\r\n    }\r\n  } catch (_) {}\r\n  var document = new Proxy(frameDocument, {\r\n    get: function (target, property) {\r\n      if (property === \'getElementById\') return function (id) {\r\n        return (shellDocument && shellDocument.getElementById(id)) || target.getElementById(id);\r\n      };\r\n      if (property === \'querySelector\') return function (selector) {\r\n        return (shellDocument && shellDocument.querySelector(selector)) || target.querySelector(selector);\r\n      };\r\n      if (property === \'querySelectorAll\') return function (selector) {\r\n        var shellMatches = shellDocument && shellDocument.querySelectorAll(selector);\r\n        return shellMatches && shellMatches.length ? shellMatches : target.querySelectorAll(selector);\r\n      };\r\n      if (property === \'addEventListener\') return function (type, listener, options) {\r\n        target.addEventListener(type, listener, options);\r\n        // Keyboard events from an adopted popup bubble in the shell document,\r\n        // not the iframe document where AI Jena was initialized.\r\n        if (shellDocument && type === \'keydown\') shellDocument.addEventListener(type, listener, options);\r\n      };\r\n      if (property === \'activeElement\') {\r\n        var active = shellDocument && shellDocument.activeElement;\r\n        return active && active !== shellDocument.body ? active : target.activeElement;\r\n      }\r\n      var value = target[property];\r\n      return typeof value === \'function\' ? value.bind(target) : value;\r\n    }\r\n  });\r\n\r\n  function popupWindow() {\r\n    return shellDocument ? root.parent : root;\r\n  }\r\n\r\n  function ensurePopupStylesInShell() {\r\n    if (!shellDocument || shellDocument.getElementById(\'ai-chat-shell-styles\')) return;\r\n    var source = Array.from(frameDocument.styleSheets || []).find(function (sheet) {\r\n      return sheet.href && /AI_App\\/aiChat\\/ai-chat\\.css(?:\\?|$)/.test(sheet.href);\r\n    });\r\n    if (!source) return;\r\n    var link = shellDocument.createElement(\'link\');\r\n    link.id = \'ai-chat-shell-styles\';\r\n    link.rel = \'stylesheet\';\r\n    link.href = source.href;\r\n    shellDocument.head.appendChild(link);\r\n  }\r\n\r\n  function popupHost() {\r\n    if (!shellDocument) return frameDocument.body;\r\n    ensurePopupStylesInShell();\r\n    var host = shellDocument.getElementById(\'ai-chat-shell-popup-root\');\r\n    if (!host) {\r\n      host = shellDocument.createElement(\'div\');\r\n      host.id = \'ai-chat-shell-popup-root\';\r\n      shellDocument.body.appendChild(host);\r\n    }\r\n    return host;\r\n  }\r\n\r\n  var ENABLED_KEY = \'ss_ai_chat_enabled\';\r\n  var HEADER_UTILITIES_KEY = \'ss_ai_chat_header_utilities_enabled\';\r\n  var PROVIDER_KEY = \'ss_ai_chat_provider\';\r\n  var LOCAL_PROVIDER_DEFAULT_KEY = \'ss_ai_chat_local_provider_default_v1\';\r\n  var GEMINI_MODEL_KEY = \'ss_ai_chat_gemini_model\';\r\n  var DEEPSEEK_MODEL_KEY = \'ss_ai_chat_deepseek_model\';\r\n  var OPENAI_MODEL_KEY = \'ss_ai_chat_openai_model\';\r\n  var OPENAI_COMPATIBLE_MODEL_KEY = \'ss_ai_chat_openai_compatible_model\';\r\n  var LEMONADE_MODEL_KEY = \'ss_ai_chat_lemonade_model\';\r\n  var MODEL_TOKEN_PROFILE_KEY = \'ss_ai_chat_model_token_profile\';\r\n  var LEMONADE_DEFAULT_MODEL = \'Gemma-4-E4B-it-GGUF\';\r\n  var OLLAMA_MODEL_KEY = \'ss_ai_chat_ollama_model\';\r\n  var NPU_MODEL_KEY = \'ss_ai_chat_npu_model\';\r\n  var LITERTLM_MODEL_KEY = \'ss_ai_chat_litertlm_model\';\r\n  var WRITING_STYLE_KEY = \'ss_ai_chat_writing_style\';\r\n  var GENERAL_ANSWER_KEY = \'ss_ai_chat_general_answer\';\r\n  var ANSWER_APPEARANCE_KEY = \'ss_ai_chat_answer_appearance\';\r\n  var ANSWER_FONT_SIZE_KEY = \'ss_ai_chat_answer_font_size\';\r\n  var ANSWER_APPEARANCE_DEFAULT_REVISION_KEY = \'ss_ai_chat_answer_appearance_default_revision\';\r\n  var WRITING_STYLE_DEFAULT_REVISION_KEY = \'ss_ai_chat_writing_style_default_revision\';\r\n  var INSERT_EXPAND_KEY = \'ss_ai_chat_insert_actions_expanded\';\r\n  var AUTO_CONTINUE_KEY = \'ss_ai_chat_auto_continue_enabled\';\r\n  var DOCUMENT_INSERT_OPTIONS = [\r\n    { mode: \'replace\', label: \'대체 삽입\', shortLabel: \'대체\', title: \'선택한 내용을 AI 답변(Markdown 원문)으로 대체합니다.\' },\r\n    { mode: \'cursor\', label: \'커서 위치에 삽입 · Ctrl+I\', shortLabel: \'커서\', title: \'현재 커서 위치에 Markdown 원문을 삽입합니다.\' },\r\n    { mode: \'line-below\', label: \'한 줄 아래 삽입\', shortLabel: \'한 줄 아래\', title: \'커서 줄 바로 아래에 Markdown 원문을 삽입합니다.\' },\r\n    { mode: \'document-end\', label: \'문서 맨 아래에 삽입\', shortLabel: \'맨 아래\', title: \'Markdown 원문을 문서 맨 아래에 삽입합니다.\' }\r\n  ];\r\n  var RESPONSE_MODE_KEY = \'ss_ai_chat_response_mode\';\r\n  var FAST_MODE_KEY = \'ss_ai_chat_fast_mode\';\r\n  var SENTENCE_ONLY_KEY = \'ss_ai_chat_sentence_only\';\r\n  var REALTIME_DOC_WRITE_KEY = \'ss_ai_chat_realtime_doc_write\';\r\n  var REALTIME_DOC_TARGET_KEY = \'ss_ai_chat_realtime_doc_target\';\r\n  var BUILTIN_PROMPT_RULE_REVISION_KEY = \'ss_ai_chat_builtin_prompt_rules_revision\';\r\n  var SHOW_REASONING_KEY = \'ss_ai_chat_show_reasoning\';\r\n  var ACADEMIC_SEARCH_KEY = \'ss_ai_chat_academic_search_enabled\';\r\n  var ACADEMIC_COUNT_KEY = \'ss_ai_chat_academic_search_count\';\r\n  var INTERNET_SEARCH_KEY = \'ss_ai_chat_internet_search_enabled\';\r\n  var PROVIDER_CONTROLS_KEY = \'ss_ai_chat_provider_controls_open\';\r\n  var HISTORY_KEY = \'ss_ai_chat_history_v1\';\r\n  var HISTORY_SORT_KEY = \'ss_ai_chat_history_sort\';\r\n  var HISTORY_WIDTH_KEY = \'ss_ai_chat_history_width\';\r\n  var LAYOUT_KEY = \'ss_ai_chat_layout\';\r\n  var START_LAYOUT_KEY = \'ss_ai_chat_start_layout\';\r\n  var START_LAYOUT_DEFAULT_REVISION_KEY = \'ss_ai_chat_start_layout_default_revision\';\r\n  var POPUP_RECT_KEY = \'ss_ai_chat_popup_rect\';\r\n  var FLOATING_POSITION_KEY = \'ss_ai_chat_floating_position\';\r\n  var FLOATING_SIZE_KEY = \'ss_ai_chat_floating_size\';\r\n  var FLOATING_COMPACT_SIZE_KEY = \'ss_ai_chat_floating_compact_size\';\r\n  var POPUP_SIZE_REVISION_KEY = \'ss_ai_chat_popup_size_revision\';\r\n  var DOCK_WIDTH_KEY = \'ss_ai_chat_dock_width\';\r\n  var LAUNCHER_POSITION_KEY = \'ss_ai_chat_launcher_position\';\r\n  var CURRENT_CONVERSATION_KEY = \'ss_ai_chat_current_conversation_id\';\r\n  var MIGRATION_KEY = \'ss_ai_chat_idb_migrated_v1\';\r\n  var SQLITE_SYNC_KEYS = new Set([\r\n    ENABLED_KEY, PROVIDER_KEY, GEMINI_MODEL_KEY, DEEPSEEK_MODEL_KEY, OPENAI_MODEL_KEY, OPENAI_COMPATIBLE_MODEL_KEY, LEMONADE_MODEL_KEY,\r\n    OLLAMA_MODEL_KEY, LITERTLM_MODEL_KEY, WRITING_STYLE_KEY, GENERAL_ANSWER_KEY, ANSWER_APPEARANCE_KEY, ANSWER_FONT_SIZE_KEY, RESPONSE_MODE_KEY, FAST_MODE_KEY, SENTENCE_ONLY_KEY, REALTIME_DOC_WRITE_KEY, REALTIME_DOC_TARGET_KEY, SHOW_REASONING_KEY,\r\n    ACADEMIC_SEARCH_KEY, ACADEMIC_COUNT_KEY, INTERNET_SEARCH_KEY, LAYOUT_KEY, START_LAYOUT_KEY\r\n  ]);\r\n  var CHAT_DB_NAME = \'md_viewer_ai_chat\';\r\n  var CHAT_DB_VERSION = 2;\r\n  var CONVERSATION_STORE = \'conversations\';\r\n  var MAX_STORED_MESSAGES = 100;\r\n  var MAX_CONTEXT_MESSAGES = 100;\r\n  var DEFAULT_CHAT_WIDTH = 380;\r\n  var MIN_CHAT_WIDTH = 340;\r\n  var DEFAULT_POPUP_HEIGHT = 585;\r\n  var IMG_GEN_PRIMARY_MODEL = \'gemini-3.1-flash-image-preview\';\r\n  var IMG_GEN_FALLBACK_MODEL = \'gemini-2.5-flash-image\';\r\n  var DEFAULT_GEMINI_MODELS = [\r\n    \'gemini-3.5-flash-lite\',\r\n    \'gemini-3.7-flash\',\r\n    \'gemini-3.6-flash\',\r\n    \'gemini-3.5-flash\',\r\n    \'gemini-3.1-flash-lite\',\r\n    \'gemini-3.1-pro-preview\',\r\n    \'gemini-3-flash-preview\',\r\n    \'gemini-2.5-flash\',\r\n    \'gemini-2.5-pro\',\r\n    \'gemini-2.5-flash-lite\'\r\n  ];\r\n  var DEFAULT_DEEPSEEK_MODELS = [\r\n    \'deepseek-v4-flash\',\r\n    \'deepseek-v4-pro\'\r\n  ];\r\n  var DEFAULT_OPENAI_MODELS = [\r\n    \'gpt-5.6-sol\',\r\n    \'gpt-5.6-terra\',\r\n    \'gpt-5.6-luna\'\r\n  ];\r\n  var MERMAID_DARK_MODE_PROMPT_RULE = [\r\n    \'Mermaid 다이어그램은 현재 앱의 다크 모드에서 읽기 쉬워야 한다.\',\r\n    \'다크 모드에서 노드·클러스터·결정 노드의 배경을 흰색 또는 매우 밝은 색으로 강제하지 않는다.\',\r\n    \'배경색과 글자색은 충분한 명도 대비를 유지하며, 강조 노드도 글자가 흐려지지 않게 짙은 배경과 밝은 글자 또는 밝은 배경과 매우 짙은 글자를 함께 지정한다.\',\r\n    \'themeVariables와 classDef를 사용할 때 page background, primaryColor, secondaryColor, tertiaryColor, primaryTextColor, lineColor의 조합을 다크 테마 기준으로 검토한다.\',\r\n    \'Mermaid 노드 라벨이나 엣지 라벨에 괄호, 대괄호, 중괄호, 콜론, 세미콜론, 슬래시, 역슬래시, 파이프, 앰퍼샌드, 등호, 비교 기호 또는 Mermaid 문법으로 해석될 수 있는 특수문자가 들어가면 라벨 전체를 큰따옴표로 감싼다. 예: A["처리 (1단계): 입력/검증"], A -->|"성공: 100%"| B.\',\r\n    \'라벨 내부의 큰따옴표는 그대로 중첩하지 말고 작은따옴표로 바꾸거나 HTML 엔티티로 이스케이프하여 Mermaid 구문 오류를 방지한다.\',\r\n    \'사용자가 Mermaid 코드만 요청하거나 FAST 모드에서 Mermaid를 요청하면 설명, 머리말, 사용법 없이 mermaid 코드 블록 하나만 반환한다.\'\r\n  ].join(\' \');\r\n// https://aistudio.google.com/rate-limit?timeRange=last-28-days\r\n  var MERMAID_GENERATION_RULE = \'먼저 다이어그램 종류를 선택하고 해당 Mermaid 언어의 공식 문법을 사용한다. flowchart/graph일 때만 N1, N2 같은 단순 ID와 큰따옴표 노드 라벨을 사용하고 노드와 연결을 별도 줄에 선언한다. sequenceDiagram, xychart, classDiagram 등 다른 언어에 flowchart 노드나 subgraph 문법을 섞지 않는다. 코드 블록과 해당 언어의 구획을 닫고 요청하지 않은 HTML·아이콘·클릭 동작은 생략한다. 완결된 mermaid 코드 블록을 직접 작성한다.\';\r\n  MERMAID_DARK_MODE_PROMPT_RULE += \' \' + MERMAID_GENERATION_RULE;\r\n\r\n  function hasMermaidSkillMention(value) {\r\n    var text = String(value || \'\')\r\n      .replace(/(^|\\n)[ \\t]*(`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:\\n[ \\t]*\\2[ \\t]*(?=\\n|$)|$)/g, \' \')\r\n      .replace(/`+[^`\\n]*`+/g, \' \');\r\n    return /(?:^|[\\s([{,:;!?])@mermaid(?![\\w-])/i.test(text);\r\n  }\r\n\r\n  async function applyMermaidSkillRequest(request) {\r\n    if (!request.mermaidSkillRequested || request.independent) return request;\r\n    if (!root.MermaidAIQuality || typeof root.MermaidAIQuality.getSystemInstruction !== \'function\') {\r\n      throw new Error(\'Mermaid 공통 스킬 모듈이 준비되지 않았습니다. 앱을 새로고침하세요.\');\r\n    }\r\n    var revision = generationStopRevision;\r\n    var lastUser = (request.messages || []).filter(function (message) { return message.role === \'user\'; }).slice(-1)[0];\r\n    var instruction = await root.MermaidAIQuality.getSystemIn'... 416490 more characters,
+    expected: /선택한 텍스트를 대체하여/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\aiRealtimeDocWrite.test.mjs:77:1
+✖ realtime document answers remain available as collapsed AI Jena records (2.1564ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ai-chat\.js\?v=20261019-lemonade-image-models-1/. Input:
+
+  '// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\n' +
+    'let db;\r\n' +
+    "const AI_SETTINGS_KEY = 'ai_settings';\r\n" +
+    "const AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\n" +
+    "const AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n" +
+    '// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\n' +
+    'const AI_AUTHENTICATION_REQUIRED = false;\r\n' +
+    "const ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\n" +
+    "const SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\n" +
+    "const VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\n" +
+    "const VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\n" +
+    'const DEFAULT_VIEW_PADDING = 24;\r\n' +
+    "const EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\n" +
+    "const DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\n" +
+    "const SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\n" +
+    "const SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\n" +
+    "const FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\n" +
+    "const DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\n" +
+    "const MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\n" +
+    "const HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\n" +
+    "const DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\n" +
+    "const HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\n" +
+    "const HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\n" +
+    "const AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\n" +
+    "const AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\n" +
+    "const SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\n" +
+    "const SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\n" +
+    "const AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\n" +
+    "const SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\n" +
+    "const GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\n" +
+    "const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\n" +
+    "const GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\n" +
+    "const GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\n" +
+    "const VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\n" +
+    'const VIEW_COPY_FAB_EDGE_GAP = 8;\r\n' +
+    'const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n' +
+    '    aiMasterEnabled: true,\r\n' +
+    '    scholarAI: true,\r\n' +
+    '    sspimgAI: false,\r\n' +
+    '    scholarSearchVisible: true,\r\n' +
+    '    highlightVisible: true,\r\n' +
+    '    toDocsVisible: true,\r\n' +
+    '    sitesVisible: true,\r\n' +
+    '    macroVisible: false,\r\n' +
+    '    templateVisible: false,\r\n' +
+    '    templateNewFileVisible: true,\r\n' +
+    '    noteCoverInsertVisible: true,\r\n' +
+    '    pdfMergeVisible: false,\r\n' +
+    '    infographicAutoVisible: false,\r\n' +
+    '    tts2audioVisible: false,\r\n' +
+    '    recentWorkVisible: true,\r\n' +
+    '    chromeSplitTabVisible: false,\r\n' +
+    '    recentWorkNameVisible: true,\r\n' +
+    '    chromeSplitTabNameVisible: false,\r\n' +
+    '    scholarSearchNameVisible: false,\r\n' +
+    '    highlightNameVisible: true,\r\n' +
+    '    toDocsNameVisible: false,\r\n' +
+    '    sitesNameVisible: false,\r\n' +
+    '    macroNameVisible: true,\r\n' +
+    '    templateNameVisible: false,\r\n' +
+    '    templateNewFileNameVisible: true,\r\n' +
+    '    noteCoverInsertNameVisible: true,\r\n' +
+    '    pdfMergeNameVisible: false,\r\n' +
+    '    infographicGeminiNameVisible: false,\r\n' +
+    '    infographicAutoNameVisible: false,\r\n' +
+    '    tts2audioNameVisible: false,\r\n' +
+    '    imageUploadToolbarNameVisible: true,\r\n' +
+    '    html2pptVisible: true,\r\n' +
+    '    html2pptNameVisible: false,\r\n' +
+    '    fmaViewerVisible: true,\r\n' +
+    '    fmaViewerNameVisible: false,\r\n' +
+    '    imageUploadEnabled: true\r\n' +
+    '});\r\n' +
+    '\r\n' +
+    'function withFirstRunAiSettingsDefaults(settings) {\r\n' +
+    '    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function getHeaderFileActionStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFileActionStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFileActionStyle(style) {\r\n' +
+    '    applyHeaderFileActionStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\n' +
+    'applyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderFeatureKeyStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : 'button';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFeatureKeyStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFeatureKeyStyle(style) {\r\n' +
+    '    applyHeaderFeatureKeyStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\n' +
+    'applyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderHeadingDisplay() {\r\n' +
+    "    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderHeadingDisplay(display, persist) {\r\n' +
+    "    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    "    const expanded = document.getElementById('heading-tools-expanded');\r\n" +
+    "    const collapsed = document.getElementById('heading-tools-collapsed');\r\n" +
+    "    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n" +
+    "    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n" +
+    `    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    "    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n" +
+    '    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderHeadingDisplay(display) {\r\n' +
+    '    applyHeaderHeadingDisplay(display, true);\r\n' +
+    "    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\n' +
+    "document.addEventListener('DOMContentLoaded', function () {\r\n" +
+    '    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n' +
+    '});\r\n' +
+    'const OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n' +
+    "    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n" +
+    "    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n" +
+    "    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n" +
+    "    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n" +
+    "    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n" +
+    "    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n" +
+    "    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n" +
+    "    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n" +
+    "    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n" +
+    "    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n" +
+    "    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n" +
+    "    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n" +
+    "    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&groq=20261212-1&modelTokens=20261212-1',\r\n" +
+    "    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n" +
+    "    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n" +
+    "    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n" +
+    '});\r\n' +
+    'const optionalScriptLoads = new Map();\r\n' +
+    '\r\n' +
+    'function loadOptionalScript(key, isReady, options) {\r\n' +
+    "    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n" +
+    '    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n' +
+    '    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n' +
+    "    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n" +
+    '    const promise = new Promise(function (resolve, reject) {\r\n' +
+    '        const existing = Array.from(document.scripts).find(function (script) {\r\n' +
+    '            return script.dataset.optionalScript === key;\r\n' +
+    '        });\r\n' +
+    "        const script = existing || document.createElement('script');\r\n" +
+    '        const finish = function () {\r\n' +
+    "            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n" +
+    "            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n" +
+    '        };\r\n' +
+    '        const fail = function () {\r\n' +
+    '            optionalScriptLoads.delete(key);\r\n' +
+    '            // A failed lazy script must not remain discoverable. Otherwise a\r\n' +
+    '            // later recovery attempt finds the dead element, attaches another\r\n' +
+    '            // load listener to it, and waits forever for an event that already\r\n' +
+    '            // fired.\r\n'... 1227155 more characters
+
+      at TestContext.<anonymous> (file:///C:/CusorApps/Webdav_md/webdav-md/tests/aiRealtimeDocWrite.test.mjs:85:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\nlet db;\r\nconst AI_SETTINGS_KEY = 'ai_settings';\r\nconst AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\nconst AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\nconst AI_AUTHENTICATION_REQUIRED = false;\r\nconst ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\nconst SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\nconst VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\nconst VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\nconst DEFAULT_VIEW_PADDING = 24;\r\nconst EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\nconst DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\nconst SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\nconst SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\nconst FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\nconst DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\nconst MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\nconst HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\nconst DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\nconst HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\nconst HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\nconst AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\nconst AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\nconst SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\nconst SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\nconst AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\nconst SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\nconst GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\nconst GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\nconst GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\nconst GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\nconst VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\nconst VIEW_COPY_FAB_EDGE_GAP = 8;\r\nconst FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n    aiMasterEnabled: true,\r\n    scholarAI: true,\r\n    sspimgAI: false,\r\n    scholarSearchVisible: true,\r\n    highlightVisible: true,\r\n    toDocsVisible: true,\r\n    sitesVisible: true,\r\n    macroVisible: false,\r\n    templateVisible: false,\r\n    templateNewFileVisible: true,\r\n    noteCoverInsertVisible: true,\r\n    pdfMergeVisible: false,\r\n    infographicAutoVisible: false,\r\n    tts2audioVisible: false,\r\n    recentWorkVisible: true,\r\n    chromeSplitTabVisible: false,\r\n    recentWorkNameVisible: true,\r\n    chromeSplitTabNameVisible: false,\r\n    scholarSearchNameVisible: false,\r\n    highlightNameVisible: true,\r\n    toDocsNameVisible: false,\r\n    sitesNameVisible: false,\r\n    macroNameVisible: true,\r\n    templateNameVisible: false,\r\n    templateNewFileNameVisible: true,\r\n    noteCoverInsertNameVisible: true,\r\n    pdfMergeNameVisible: false,\r\n    infographicGeminiNameVisible: false,\r\n    infographicAutoNameVisible: false,\r\n    tts2audioNameVisible: false,\r\n    imageUploadToolbarNameVisible: true,\r\n    html2pptVisible: true,\r\n    html2pptNameVisible: false,\r\n    fmaViewerVisible: true,\r\n    fmaViewerNameVisible: false,\r\n    imageUploadEnabled: true\r\n});\r\n\r\nfunction withFirstRunAiSettingsDefaults(settings) {\r\n    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n}\r\n\r\nfunction getHeaderFileActionStyle() {\r\n    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n}\r\n\r\nfunction applyHeaderFileActionStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFileActionStyle(style) {\r\n    applyHeaderFileActionStyle(style, true);\r\n    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\napplyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n\r\nfunction getHeaderFeatureKeyStyle() {\r\n    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : 'button';\r\n}\r\n\r\nfunction applyHeaderFeatureKeyStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFeatureKeyStyle(style) {\r\n    applyHeaderFeatureKeyStyle(style, true);\r\n    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\napplyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n\r\nfunction getHeaderHeadingDisplay() {\r\n    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n}\r\n\r\nfunction applyHeaderHeadingDisplay(display, persist) {\r\n    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n    const expanded = document.getElementById('heading-tools-expanded');\r\n    const collapsed = document.getElementById('heading-tools-collapsed');\r\n    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderHeadingDisplay(display) {\r\n    applyHeaderHeadingDisplay(display, true);\r\n    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n}\r\nwindow.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\ndocument.addEventListener('DOMContentLoaded', function () {\r\n    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n});\r\nconst OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&groq=20261212-1&modelTokens=20261212-1',\r\n    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n});\r\nconst optionalScriptLoads = new Map();\r\n\r\nfunction loadOptionalScript(key, isReady, options) {\r\n    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n    const promise = new Promise(function (resolve, reject) {\r\n        const existing = Array.from(document.scripts).find(function (script) {\r\n            return script.dataset.optionalScript === key;\r\n        });\r\n        const script = existing || document.createElement('script');\r\n        const finish = function () {\r\n            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n        };\r\n        const fail = function () {\r\n            optionalScriptLoads.delete(key);\r\n            // A failed lazy script must not remain discoverable. Otherwise a\r\n            // later recovery attempt finds the dead element, attaches another\r\n            // load listener to it, and waits forever for an event that already\r\n            // fired.\r\n`... 1227155 more characters,
+    expected: /ai-chat\.js\?v=20261019-lemonade-image-models-1/,
+    operator: 'match',
+    diff: 'simple'
+  }

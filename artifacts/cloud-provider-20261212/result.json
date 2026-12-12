@@ -1,0 +1,54 @@
+{
+  "checkedLinks": [
+    [
+      "exaone",
+      "https://docs.exaone.ai/ko/docs/overview"
+    ],
+    [
+      "orcarouter",
+      "https://www.orcarouter.ai/console/token"
+    ],
+    [
+      "openrouter",
+      "https://openrouter.ai/settings/keys"
+    ],
+    [
+      "groq",
+      "https://console.groq.com/keys"
+    ],
+    [
+      "together",
+      "https://api.together.ai/settings/api-keys"
+    ],
+    [
+      "mistral",
+      "https://console.mistral.ai/api-keys"
+    ],
+    [
+      "xai",
+      "https://console.x.ai/"
+    ],
+    [
+      "perplexity",
+      "https://console.perplexity.ai/"
+    ],
+    [
+      "cerebras",
+      "https://cloud.cerebras.ai/"
+    ],
+    [
+      "fireworks",
+      "https://app.fireworks.ai/settings/users/api-keys"
+    ]
+  ],
+  "checks": [
+    "Groq official defaults",
+    "manual ENV/Jena sync",
+    "every model metadata profile",
+    "model/provider isolation",
+    "reload persistence",
+    "reset auto",
+    "390px layout"
+  ],
+  "errors": []
+}

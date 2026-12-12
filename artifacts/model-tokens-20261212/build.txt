@@ -1,0 +1,34 @@
+
+> webdav-viewer@0.0.0 build
+> npm run build:mdpro-apps && vite build
+
+
+> webdav-viewer@0.0.0 build:mdpro-apps
+> node scripts/build-mdpro-apps.mjs
+
+vite v8.0.1 building client environment for production...
+[2K
+transforming...✓ 22 modules transformed.
+rendering chunks...
+computing gzip size...
+mdpro/Apps/textToAudio/tts-creator.css         55.72 kB │ gzip: 10.78 kB
+mdpro/Apps/textToAudio/tts-creator.bundle.js  262.51 kB │ gzip: 81.66 kB
+
+✓ built in 169ms
+vite v8.0.1 building client environment for production...
+[2K
+transforming...✓ 1811 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                          0.92 kB │ gzip:   0.42 kB
+dist/assets/CodeEditPage-Cc2558kp.css    5.85 kB │ gzip:   1.53 kB
+dist/assets/index-Z-y76seM.css         245.05 kB │ gzip:  33.90 kB
+dist/assets/CodeEditPage-C98qMwWm.js   340.88 kB │ gzip: 111.32 kB
+dist/assets/index-B-E2rOlL.js          693.61 kB │ gzip: 227.08 kB
+
+✓ built in 1.47s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

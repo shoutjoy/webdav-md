@@ -1,0 +1,455 @@
+✔ AI Jena keeps every primary header control (0.8905ms)
+✔ AI Jena exposes both Lemonade providers and their runtime bridges (6.5983ms)
+✔ AI Jena keeps the Alt+4 movement and compact real-time behavior (1.6008ms)
+✔ Alt+4 exposes four edge resize handles and a southeast corner handle without expanding compact mode (1.1421ms)
+✔ Alt+4 uses one menu toggle in compact and expanded states while keeping the main close control (1.164ms)
+✔ Alt+4 uses recognizable compact action icons (0.8313ms)
+✔ FAST detail controls remain readable in the narrow AI Jena dock (0.2696ms)
+✔ Lemonade model can be loaded directly from AI Jena detail settings (1.0833ms)
+✔ AI Jena uses one shared mode-limit panel without duplicate Ollama controls (0.8642ms)
+✔ AI Jena upgrades and validates its IndexedDB conversation store (0.2023ms)
+✔ generated AI images open the large preview by mouse or keyboard (0.48ms)
+✖ AI Jena CSV attachments open as an accessible table while XLSX extraction stays unchanged (3.4977ms)
+✔ Lemonade image models use the image generation endpoint and existing AI Jena image result flow (3.683ms)
+✔ AI Jena edits generated images with the active Lemonade image model (1.3681ms)
+✔ ImgG switches from Lemonade to AI Studio image models (1.7429ms)
+✖ selection import reflows by the AI Jena composer width (1.3751ms)
+✔ AI Jena exposes and applies FAST, quick, reasoning, and hard output token limits (1.0628ms)
+✔ local native providers use a compact quality prompt without mandatory wrapper tags (0.5818ms)
+✔ AI Jena applies model-sized token profiles with a 180 second limit (0.8324ms)
+✔ realtime writing streams one response directly into the document and retains the chat record (2.9493ms)
+✔ Lemonade enables thinking in reasoning mode and displays streamed reasoning (1.0203ms)
+✔ AI Jena offers an editable continuation prompt with persisted Auto approval (1.4917ms)
+✔ Alt+4 settings stay inside the visible browser viewport (0.7485ms)
+✔ AI Jena uses only the main provider settings control (0.288ms)
+✔ expanded AI Jena layouts keep the header actions available (0.2101ms)
+✔ new chat stays visible while copy and save remain controlled by ENV settings (0.7009ms)
+✔ the AI Jena menu button toggles the panel closed in Alt+4 and every other layout (0.4206ms)
+✔ ENV keeps Gemini loading out of LM Studio and exposes local model and server controls (0.4437ms)
+✔ ENV writing style prompt accumulates weighted reference documents (2.3344ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 27
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.159
+
+✖ failing tests:
+
+test at tests\aiJenaUiContract.test.mjs:170:1
+✖ AI Jena CSV attachments open as an accessible table while XLSX extraction stays unchanged (3.4977ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ai-chat\.js\?imageQuality=20261027-2&v=20261026-image-actions-1/. Input:
+
+  '// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\n' +
+    'let db;\r\n' +
+    "const AI_SETTINGS_KEY = 'ai_settings';\r\n" +
+    "const AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\n" +
+    "const AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n" +
+    '// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\n' +
+    'const AI_AUTHENTICATION_REQUIRED = false;\r\n' +
+    "const ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\n" +
+    "const SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\n" +
+    "const VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\n" +
+    "const VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\n" +
+    'const DEFAULT_VIEW_PADDING = 24;\r\n' +
+    "const EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\n" +
+    "const DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\n" +
+    "const SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\n" +
+    "const SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\n" +
+    "const FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\n" +
+    "const DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\n" +
+    "const MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\n" +
+    "const HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\n" +
+    "const DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\n" +
+    "const HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\n" +
+    "const HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\n" +
+    "const AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\n" +
+    "const AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\n" +
+    "const SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\n" +
+    "const SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\n" +
+    "const AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\n" +
+    "const SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\n" +
+    "const GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\n" +
+    "const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\n" +
+    "const GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\n" +
+    "const GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\n" +
+    "const VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\n" +
+    'const VIEW_COPY_FAB_EDGE_GAP = 8;\r\n' +
+    'const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n' +
+    '    aiMasterEnabled: true,\r\n' +
+    '    scholarAI: true,\r\n' +
+    '    sspimgAI: false,\r\n' +
+    '    scholarSearchVisible: true,\r\n' +
+    '    highlightVisible: true,\r\n' +
+    '    toDocsVisible: true,\r\n' +
+    '    sitesVisible: true,\r\n' +
+    '    macroVisible: false,\r\n' +
+    '    templateVisible: false,\r\n' +
+    '    templateNewFileVisible: true,\r\n' +
+    '    noteCoverInsertVisible: true,\r\n' +
+    '    pdfMergeVisible: false,\r\n' +
+    '    infographicAutoVisible: false,\r\n' +
+    '    tts2audioVisible: false,\r\n' +
+    '    recentWorkVisible: true,\r\n' +
+    '    chromeSplitTabVisible: false,\r\n' +
+    '    recentWorkNameVisible: true,\r\n' +
+    '    chromeSplitTabNameVisible: false,\r\n' +
+    '    scholarSearchNameVisible: false,\r\n' +
+    '    highlightNameVisible: true,\r\n' +
+    '    toDocsNameVisible: false,\r\n' +
+    '    sitesNameVisible: false,\r\n' +
+    '    macroNameVisible: true,\r\n' +
+    '    templateNameVisible: false,\r\n' +
+    '    templateNewFileNameVisible: true,\r\n' +
+    '    noteCoverInsertNameVisible: true,\r\n' +
+    '    pdfMergeNameVisible: false,\r\n' +
+    '    infographicGeminiNameVisible: false,\r\n' +
+    '    infographicAutoNameVisible: false,\r\n' +
+    '    tts2audioNameVisible: false,\r\n' +
+    '    imageUploadToolbarNameVisible: true,\r\n' +
+    '    html2pptVisible: true,\r\n' +
+    '    html2pptNameVisible: false,\r\n' +
+    '    fmaViewerVisible: true,\r\n' +
+    '    fmaViewerNameVisible: false,\r\n' +
+    '    imageUploadEnabled: true\r\n' +
+    '});\r\n' +
+    '\r\n' +
+    'function withFirstRunAiSettingsDefaults(settings) {\r\n' +
+    '    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function getHeaderFileActionStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFileActionStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFileActionStyle(style) {\r\n' +
+    '    applyHeaderFileActionStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\n' +
+    'applyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderFeatureKeyStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : 'button';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFeatureKeyStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFeatureKeyStyle(style) {\r\n' +
+    '    applyHeaderFeatureKeyStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\n' +
+    'applyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderHeadingDisplay() {\r\n' +
+    "    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderHeadingDisplay(display, persist) {\r\n' +
+    "    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    "    const expanded = document.getElementById('heading-tools-expanded');\r\n" +
+    "    const collapsed = document.getElementById('heading-tools-collapsed');\r\n" +
+    "    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n" +
+    "    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n" +
+    `    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    "    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n" +
+    '    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderHeadingDisplay(display) {\r\n' +
+    '    applyHeaderHeadingDisplay(display, true);\r\n' +
+    "    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\n' +
+    "document.addEventListener('DOMContentLoaded', function () {\r\n" +
+    '    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n' +
+    '});\r\n' +
+    'const OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n' +
+    "    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n" +
+    "    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n" +
+    "    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n" +
+    "    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n" +
+    "    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n" +
+    "    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n" +
+    "    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n" +
+    "    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n" +
+    "    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n" +
+    "    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n" +
+    "    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n" +
+    "    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n" +
+    "    aiChat: './AI_App/aiChat/ai-chat.js?groq=20261212-1&imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1',\r\n" +
+    "    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n" +
+    "    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n" +
+    "    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n" +
+    '});\r\n' +
+    'const optionalScriptLoads = new Map();\r\n' +
+    '\r\n' +
+    'function loadOptionalScript(key, isReady, options) {\r\n' +
+    "    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n" +
+    '    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n' +
+    '    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n' +
+    "    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n" +
+    '    const promise = new Promise(function (resolve, reject) {\r\n' +
+    '        const existing = Array.from(document.scripts).find(function (script) {\r\n' +
+    '            return script.dataset.optionalScript === key;\r\n' +
+    '        });\r\n' +
+    "        const script = existing || document.createElement('script');\r\n" +
+    '        const finish = function () {\r\n' +
+    "            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n" +
+    "            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n" +
+    '        };\r\n' +
+    '        const fail = function () {\r\n' +
+    '            optionalScriptLoads.delete(key);\r\n' +
+    '            // A failed lazy script must not remain discoverable. Otherwise a\r\n' +
+    '            // later recovery attempt finds the dead element, attaches another\r\n' +
+    '            // load listener to it, and waits forever for an event that already\r\n' +
+    '            // fired.\r\n' +
+    '            if (script.'... 1224854 more characters
+
+      at TestContext.<anonymous> (file:///C:/CusorApps/Webdav_md/webdav-md/tests/aiJenaUiContract.test.mjs:183:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\nlet db;\r\nconst AI_SETTINGS_KEY = 'ai_settings';\r\nconst AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\nconst AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\nconst AI_AUTHENTICATION_REQUIRED = false;\r\nconst ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\nconst SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\nconst VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\nconst VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\nconst DEFAULT_VIEW_PADDING = 24;\r\nconst EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\nconst DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\nconst SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\nconst SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\nconst FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\nconst DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\nconst MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\nconst HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\nconst DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\nconst HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\nconst HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\nconst AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\nconst AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\nconst SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\nconst SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\nconst AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\nconst SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\nconst GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\nconst GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\nconst GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\nconst GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\nconst VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\nconst VIEW_COPY_FAB_EDGE_GAP = 8;\r\nconst FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n    aiMasterEnabled: true,\r\n    scholarAI: true,\r\n    sspimgAI: false,\r\n    scholarSearchVisible: true,\r\n    highlightVisible: true,\r\n    toDocsVisible: true,\r\n    sitesVisible: true,\r\n    macroVisible: false,\r\n    templateVisible: false,\r\n    templateNewFileVisible: true,\r\n    noteCoverInsertVisible: true,\r\n    pdfMergeVisible: false,\r\n    infographicAutoVisible: false,\r\n    tts2audioVisible: false,\r\n    recentWorkVisible: true,\r\n    chromeSplitTabVisible: false,\r\n    recentWorkNameVisible: true,\r\n    chromeSplitTabNameVisible: false,\r\n    scholarSearchNameVisible: false,\r\n    highlightNameVisible: true,\r\n    toDocsNameVisible: false,\r\n    sitesNameVisible: false,\r\n    macroNameVisible: true,\r\n    templateNameVisible: false,\r\n    templateNewFileNameVisible: true,\r\n    noteCoverInsertNameVisible: true,\r\n    pdfMergeNameVisible: false,\r\n    infographicGeminiNameVisible: false,\r\n    infographicAutoNameVisible: false,\r\n    tts2audioNameVisible: false,\r\n    imageUploadToolbarNameVisible: true,\r\n    html2pptVisible: true,\r\n    html2pptNameVisible: false,\r\n    fmaViewerVisible: true,\r\n    fmaViewerNameVisible: false,\r\n    imageUploadEnabled: true\r\n});\r\n\r\nfunction withFirstRunAiSettingsDefaults(settings) {\r\n    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n}\r\n\r\nfunction getHeaderFileActionStyle() {\r\n    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n}\r\n\r\nfunction applyHeaderFileActionStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFileActionStyle(style) {\r\n    applyHeaderFileActionStyle(style, true);\r\n    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\napplyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n\r\nfunction getHeaderFeatureKeyStyle() {\r\n    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : 'button';\r\n}\r\n\r\nfunction applyHeaderFeatureKeyStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFeatureKeyStyle(style) {\r\n    applyHeaderFeatureKeyStyle(style, true);\r\n    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\napplyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n\r\nfunction getHeaderHeadingDisplay() {\r\n    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n}\r\n\r\nfunction applyHeaderHeadingDisplay(display, persist) {\r\n    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n    const expanded = document.getElementById('heading-tools-expanded');\r\n    const collapsed = document.getElementById('heading-tools-collapsed');\r\n    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderHeadingDisplay(display) {\r\n    applyHeaderHeadingDisplay(display, true);\r\n    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n}\r\nwindow.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\ndocument.addEventListener('DOMContentLoaded', function () {\r\n    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n});\r\nconst OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n    aiChat: './AI_App/aiChat/ai-chat.js?groq=20261212-1&imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1',\r\n    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n});\r\nconst optionalScriptLoads = new Map();\r\n\r\nfunction loadOptionalScript(key, isReady, options) {\r\n    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n    const promise = new Promise(function (resolve, reject) {\r\n        const existing = Array.from(document.scripts).find(function (script) {\r\n            return script.dataset.optionalScript === key;\r\n        });\r\n        const script = existing || document.createElement('script');\r\n        const finish = function () {\r\n            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n        };\r\n        const fail = function () {\r\n            optionalScriptLoads.delete(key);\r\n            // A failed lazy script must not remain discoverable. Otherwise a\r\n            // later recovery attempt finds the dead element, attaches another\r\n            // load listener to it, and waits forever for an event that already\r\n            // fired.\r\n            if (script.`... 1224854 more characters,
+    expected: /ai-chat\.js\?imageQuality=20261027-2&v=20261026-image-actions-1/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\aiJenaUiContract.test.mjs:223:1
+✖ selection import reflows by the AI Jena composer width (1.3751ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ai-chat\.js\?imageQuality=20261027-2&v=20261026-image-actions-1/. Input:
+
+  '// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\n' +
+    'let db;\r\n' +
+    "const AI_SETTINGS_KEY = 'ai_settings';\r\n" +
+    "const AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\n" +
+    "const AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n" +
+    '// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\n' +
+    'const AI_AUTHENTICATION_REQUIRED = false;\r\n' +
+    "const ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\n" +
+    "const SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\n" +
+    "const VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\n" +
+    "const VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\n" +
+    'const DEFAULT_VIEW_PADDING = 24;\r\n' +
+    "const EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\n" +
+    "const DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\n" +
+    "const SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\n" +
+    "const SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\n" +
+    "const FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\n" +
+    "const DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\n" +
+    "const MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\n" +
+    "const HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\n" +
+    "const DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\n" +
+    "const HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\n" +
+    "const HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\n" +
+    "const AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\n" +
+    "const AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\n" +
+    "const SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\n" +
+    "const SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\n" +
+    "const AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\n" +
+    "const SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\n" +
+    "const GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\n" +
+    "const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\n" +
+    "const GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\n" +
+    "const GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\n" +
+    "const VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\n" +
+    'const VIEW_COPY_FAB_EDGE_GAP = 8;\r\n' +
+    'const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n' +
+    '    aiMasterEnabled: true,\r\n' +
+    '    scholarAI: true,\r\n' +
+    '    sspimgAI: false,\r\n' +
+    '    scholarSearchVisible: true,\r\n' +
+    '    highlightVisible: true,\r\n' +
+    '    toDocsVisible: true,\r\n' +
+    '    sitesVisible: true,\r\n' +
+    '    macroVisible: false,\r\n' +
+    '    templateVisible: false,\r\n' +
+    '    templateNewFileVisible: true,\r\n' +
+    '    noteCoverInsertVisible: true,\r\n' +
+    '    pdfMergeVisible: false,\r\n' +
+    '    infographicAutoVisible: false,\r\n' +
+    '    tts2audioVisible: false,\r\n' +
+    '    recentWorkVisible: true,\r\n' +
+    '    chromeSplitTabVisible: false,\r\n' +
+    '    recentWorkNameVisible: true,\r\n' +
+    '    chromeSplitTabNameVisible: false,\r\n' +
+    '    scholarSearchNameVisible: false,\r\n' +
+    '    highlightNameVisible: true,\r\n' +
+    '    toDocsNameVisible: false,\r\n' +
+    '    sitesNameVisible: false,\r\n' +
+    '    macroNameVisible: true,\r\n' +
+    '    templateNameVisible: false,\r\n' +
+    '    templateNewFileNameVisible: true,\r\n' +
+    '    noteCoverInsertNameVisible: true,\r\n' +
+    '    pdfMergeNameVisible: false,\r\n' +
+    '    infographicGeminiNameVisible: false,\r\n' +
+    '    infographicAutoNameVisible: false,\r\n' +
+    '    tts2audioNameVisible: false,\r\n' +
+    '    imageUploadToolbarNameVisible: true,\r\n' +
+    '    html2pptVisible: true,\r\n' +
+    '    html2pptNameVisible: false,\r\n' +
+    '    fmaViewerVisible: true,\r\n' +
+    '    fmaViewerNameVisible: false,\r\n' +
+    '    imageUploadEnabled: true\r\n' +
+    '});\r\n' +
+    '\r\n' +
+    'function withFirstRunAiSettingsDefaults(settings) {\r\n' +
+    '    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function getHeaderFileActionStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFileActionStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFileActionStyle(style) {\r\n' +
+    '    applyHeaderFileActionStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\n' +
+    'applyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderFeatureKeyStyle() {\r\n' +
+    '    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n' +
+    "    return stored === 'text' ? 'text' : 'button';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderFeatureKeyStyle(style, persist) {\r\n' +
+    "    const normalized = style === 'text' ? 'text' : 'button';\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n" +
+    "    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n" +
+    `    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    '    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderFeatureKeyStyle(style) {\r\n' +
+    '    applyHeaderFeatureKeyStyle(style, true);\r\n' +
+    "    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\n' +
+    'applyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n' +
+    '\r\n' +
+    'function getHeaderHeadingDisplay() {\r\n' +
+    "    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'function applyHeaderHeadingDisplay(display, persist) {\r\n' +
+    "    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n" +
+    "    const expanded = document.getElementById('heading-tools-expanded');\r\n" +
+    "    const collapsed = document.getElementById('heading-tools-collapsed');\r\n" +
+    "    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n" +
+    "    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n" +
+    `    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n` +
+    '        input.checked = input.value === normalized;\r\n' +
+    '    });\r\n' +
+    "    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n" +
+    '    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function setHeaderHeadingDisplay(display) {\r\n' +
+    '    applyHeaderHeadingDisplay(display, true);\r\n' +
+    "    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n" +
+    '}\r\n' +
+    'window.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\n' +
+    "document.addEventListener('DOMContentLoaded', function () {\r\n" +
+    '    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n' +
+    '});\r\n' +
+    'const OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n' +
+    "    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n" +
+    "    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n" +
+    "    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n" +
+    "    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n" +
+    "    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n" +
+    "    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n" +
+    "    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n" +
+    "    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n" +
+    "    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n" +
+    "    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n" +
+    "    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n" +
+    "    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n" +
+    "    aiChat: './AI_App/aiChat/ai-chat.js?groq=20261212-1&imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1',\r\n" +
+    "    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n" +
+    "    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n" +
+    "    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n" +
+    '});\r\n' +
+    'const optionalScriptLoads = new Map();\r\n' +
+    '\r\n' +
+    'function loadOptionalScript(key, isReady, options) {\r\n' +
+    "    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n" +
+    '    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n' +
+    '    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n' +
+    "    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n" +
+    '    const promise = new Promise(function (resolve, reject) {\r\n' +
+    '        const existing = Array.from(document.scripts).find(function (script) {\r\n' +
+    '            return script.dataset.optionalScript === key;\r\n' +
+    '        });\r\n' +
+    "        const script = existing || document.createElement('script');\r\n" +
+    '        const finish = function () {\r\n' +
+    "            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n" +
+    "            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n" +
+    '        };\r\n' +
+    '        const fail = function () {\r\n' +
+    '            optionalScriptLoads.delete(key);\r\n' +
+    '            // A failed lazy script must not remain discoverable. Otherwise a\r\n' +
+    '            // later recovery attempt finds the dead element, attaches another\r\n' +
+    '            // load listener to it, and waits forever for an event that already\r\n' +
+    '            // fired.\r\n' +
+    '            if (script.'... 1224854 more characters
+
+      at TestContext.<anonymous> (file:///C:/CusorApps/Webdav_md/webdav-md/tests/aiJenaUiContract.test.mjs:230:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `// js/inDB/inDB.js opens MarkdownProDB; app.js keeps the shared connection for editor integrations.\r\nlet db;\r\nconst AI_SETTINGS_KEY = 'ai_settings';\r\nconst AI_SETTINGS_FALLBACK_KEY = 'md_viewer_ai_settings_fallback';\r\nconst AI_PASSWORD_HASH = 'dc98e82fcfb4b165f5fa390d5ca61a9245a5be6ea70a4f00020ddff029afefba';\r\n// 인증 기능은 보존하되 현재 배포에서는 우회한다. 다시 사용할 때 true로 변경한다.\r\nconst AI_AUTHENTICATION_REQUIRED = false;\r\nconst ENTER_BUTTON_BR_KEY = 'md_viewer_enter_button_br';\r\nconst SELECTION_WRAP_KEY = 'md_viewer_selection_wrap_enabled';\r\nconst VIEW_MODE_EDIT_KEY = 'md_viewer_view_mode_edit_enabled';\r\nconst VIEW_PADDING_KEY = 'md_viewer_view_padding_v1';\r\nconst DEFAULT_VIEW_PADDING = 24;\r\nconst EDITOR_SHIFT_CONTROL_SIZE_KEY = 'md_editor_shift_control_size_v1';\r\nconst DEFAULT_EDITOR_SHIFT_CONTROL_SIZE = 'normal';\r\nconst SETTINGS_SHORTCUTS_FOLD_KEY = 'md_viewer_settings_shortcuts_folded';\r\nconst SETTINGS_CONTAINER_FOLD_STATE_KEY = 'md_viewer_settings_container_fold_state_v1';\r\nconst FILE_DOWNLOAD_PREFIX_KEY = 'mdpro_file_download_prefix_v1';\r\nconst DEFAULT_FILE_DOWNLOAD_PREFIX = 'mdpro';\r\nconst MAIN_HEADER_BACKGROUND_REMOVED_KEY = 'md_viewer_main_header_background_removed_v1';\r\nconst HEADER_FILE_ACTION_STYLE_KEY = 'md_viewer_header_file_action_style_v1';\r\nconst DEFAULT_HEADER_FILE_ACTION_STYLE = 'button';\r\nconst HEADER_FEATURE_KEY_STYLE_KEY = 'md_viewer_header_feature_key_style_v1';\r\nconst HEADER_HEADING_DISPLAY_KEY = 'md_viewer_header_heading_display_v1';\r\nconst AI_USE_FOLD_KEY = 'md_viewer_ai_use_folded';\r\nconst AI_CHAT_SETTINGS_FOLD_KEY = 'md_viewer_ai_chat_settings_folded';\r\nconst SCHOLAR_LM_SETTINGS_FOLD_KEY = 'md_viewer_scholar_lm_settings_folded';\r\nconst SCHOLAR_OLLAMA_SETTINGS_FOLD_KEY = 'md_viewer_scholar_ollama_settings_folded';\r\nconst AI_PROVIDER_FOLDS_DEFAULT_VERSION_KEY = 'md_viewer_ai_provider_folds_default_v1';\r\nconst SHARE_SETTINGS_FOLD_KEY = 'md_viewer_share_settings_folded';\r\nconst GOOGLE_CALENDAR_ENABLED_KEY = 'md_viewer_google_calendar_enabled';\r\nconst GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/u/0/r';\r\nconst GOOGLE_CALENDAR_OPEN_MODE_KEY = 'md_viewer_google_calendar_open_mode';\r\nconst GOOGLE_CALENDAR_EMAIL_KEY = 'md_viewer_google_calendar_email';\r\nconst VIEW_COPY_FAB_POSITION_KEY = 'md_viewer_view_copy_fab_position_v2';\r\nconst VIEW_COPY_FAB_EDGE_GAP = 8;\r\nconst FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({\r\n    aiMasterEnabled: true,\r\n    scholarAI: true,\r\n    sspimgAI: false,\r\n    scholarSearchVisible: true,\r\n    highlightVisible: true,\r\n    toDocsVisible: true,\r\n    sitesVisible: true,\r\n    macroVisible: false,\r\n    templateVisible: false,\r\n    templateNewFileVisible: true,\r\n    noteCoverInsertVisible: true,\r\n    pdfMergeVisible: false,\r\n    infographicAutoVisible: false,\r\n    tts2audioVisible: false,\r\n    recentWorkVisible: true,\r\n    chromeSplitTabVisible: false,\r\n    recentWorkNameVisible: true,\r\n    chromeSplitTabNameVisible: false,\r\n    scholarSearchNameVisible: false,\r\n    highlightNameVisible: true,\r\n    toDocsNameVisible: false,\r\n    sitesNameVisible: false,\r\n    macroNameVisible: true,\r\n    templateNameVisible: false,\r\n    templateNewFileNameVisible: true,\r\n    noteCoverInsertNameVisible: true,\r\n    pdfMergeNameVisible: false,\r\n    infographicGeminiNameVisible: false,\r\n    infographicAutoNameVisible: false,\r\n    tts2audioNameVisible: false,\r\n    imageUploadToolbarNameVisible: true,\r\n    html2pptVisible: true,\r\n    html2pptNameVisible: false,\r\n    fmaViewerVisible: true,\r\n    fmaViewerNameVisible: false,\r\n    imageUploadEnabled: true\r\n});\r\n\r\nfunction withFirstRunAiSettingsDefaults(settings) {\r\n    return { ...FIRST_RUN_AI_SETTINGS_DEFAULTS, ...(settings || {}), id: AI_SETTINGS_KEY };\r\n}\r\n\r\nfunction getHeaderFileActionStyle() {\r\n    const stored = localStorage.getItem(HEADER_FILE_ACTION_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : DEFAULT_HEADER_FILE_ACTION_STYLE;\r\n}\r\n\r\nfunction applyHeaderFileActionStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-file-actions-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-file-actions-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-file-action-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FILE_ACTION_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFileActionStyle(style) {\r\n    applyHeaderFileActionStyle(style, true);\r\n    showToast(style === 'text' ? '파일 작업 메뉴를 글자형으로 표시합니다.' : '파일 작업 메뉴를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFileActionStyle = setHeaderFileActionStyle;\r\napplyHeaderFileActionStyle(getHeaderFileActionStyle(), false);\r\n\r\nfunction getHeaderFeatureKeyStyle() {\r\n    const stored = localStorage.getItem(HEADER_FEATURE_KEY_STYLE_KEY);\r\n    return stored === 'text' ? 'text' : 'button';\r\n}\r\n\r\nfunction applyHeaderFeatureKeyStyle(style, persist) {\r\n    const normalized = style === 'text' ? 'text' : 'button';\r\n    document.documentElement.classList.toggle('header-feature-keys-text', normalized === 'text');\r\n    document.documentElement.classList.toggle('header-feature-keys-button', normalized === 'button');\r\n    document.querySelectorAll('input[name="header-feature-key-style"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (persist !== false) localStorage.setItem(HEADER_FEATURE_KEY_STYLE_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderFeatureKeyStyle(style) {\r\n    applyHeaderFeatureKeyStyle(style, true);\r\n    showToast(style === 'text' ? '기능키를 글자형으로 표시합니다.' : '기능키를 버튼형으로 표시합니다.');\r\n}\r\nwindow.setHeaderFeatureKeyStyle = setHeaderFeatureKeyStyle;\r\napplyHeaderFeatureKeyStyle(getHeaderFeatureKeyStyle(), false);\r\n\r\nfunction getHeaderHeadingDisplay() {\r\n    return localStorage.getItem(HEADER_HEADING_DISPLAY_KEY) === 'expanded' ? 'expanded' : 'collapsed';\r\n}\r\n\r\nfunction applyHeaderHeadingDisplay(display, persist) {\r\n    const normalized = display === 'expanded' ? 'expanded' : 'collapsed';\r\n    const expanded = document.getElementById('heading-tools-expanded');\r\n    const collapsed = document.getElementById('heading-tools-collapsed');\r\n    if (expanded) expanded.classList.toggle('hidden', normalized !== 'expanded');\r\n    if (collapsed) collapsed.classList.toggle('hidden', normalized === 'expanded');\r\n    document.querySelectorAll('input[name="header-heading-display"]').forEach(function (input) {\r\n        input.checked = input.value === normalized;\r\n    });\r\n    if (normalized === 'expanded') closeHeadingQuickMenu();\r\n    if (persist !== false) localStorage.setItem(HEADER_HEADING_DISPLAY_KEY, normalized);\r\n}\r\n\r\nfunction setHeaderHeadingDisplay(display) {\r\n    applyHeaderHeadingDisplay(display, true);\r\n    showToast(display === 'expanded' ? 'Header 제목 버튼을 펼쳤습니다.' : 'Header 제목 버튼을 접었습니다.');\r\n}\r\nwindow.setHeaderHeadingDisplay = setHeaderHeadingDisplay;\r\ndocument.addEventListener('DOMContentLoaded', function () {\r\n    applyHeaderHeadingDisplay(getHeaderHeadingDisplay(), false);\r\n});\r\nconst OPTIONAL_SCRIPT_SOURCES = Object.freeze({\r\n    mammoth: './vendor/mammoth/mammoth.browser.min.js?v=1.12.0',\r\n    docxImport: './js/extendFiles/docx-import.js?v=20260817-dark-table-contrast-1',\r\n    pdfJs: './js/extendFiles/pdfjs-loader.mjs?v=20260815-editable-2',\r\n    pdfOpen: './js/extendFiles/pdf-open.js?v=20260815-editable-1',\r\n    docxExport: './js/extendFiles/docx-export.js?v=20261027-bold-math-1',\r\n    htmlExport: './js/export/html-export.js?v=20261020-theme-layout-1',\r\n    pdfExport: './js/export/pdf-export.js?v=20261021-numbered-dot-escape-1',\r\n    html2canvas: './vendor/html2canvas/html2canvas.min.js?v=1.4.1',\r\n    jsPdf: './vendor/jspdf/jspdf.umd.min.js?v=4.2.1',\r\n    aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',\r\n    aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',\r\n    aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',\r\n    aiChat: './AI_App/aiChat/ai-chat.js?groq=20261212-1&imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1',\r\n    mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',\r\n    inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',\r\n    codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'\r\n});\r\nconst optionalScriptLoads = new Map();\r\n\r\nfunction loadOptionalScript(key, isReady, options) {\r\n    if (typeof isReady === 'function' && isReady()) return Promise.resolve(true);\r\n    if (optionalScriptLoads.has(key)) return optionalScriptLoads.get(key);\r\n    const source = OPTIONAL_SCRIPT_SOURCES[key];\r\n    if (!source) return Promise.reject(new Error('Unknown optional script: ' + key));\r\n    const promise = new Promise(function (resolve, reject) {\r\n        const existing = Array.from(document.scripts).find(function (script) {\r\n            return script.dataset.optionalScript === key;\r\n        });\r\n        const script = existing || document.createElement('script');\r\n        const finish = function () {\r\n            if (typeof isReady !== 'function' || isReady()) resolve(true);\r\n            else reject(new Error('Optional script loaded without expected API: ' + key));\r\n        };\r\n        const fail = function () {\r\n            optionalScriptLoads.delete(key);\r\n            // A failed lazy script must not remain discoverable. Otherwise a\r\n            // later recovery attempt finds the dead element, attaches another\r\n            // load listener to it, and waits forever for an event that already\r\n            // fired.\r\n            if (script.`... 1224854 more characters,
+    expected: /ai-chat\.js\?imageQuality=20261027-2&v=20261026-image-actions-1/,
+    operator: 'match',
+    diff: 'simple'
+  }

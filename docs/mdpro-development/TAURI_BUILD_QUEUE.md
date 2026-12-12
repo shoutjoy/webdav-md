@@ -1,8 +1,17 @@
 # MDproViewer Tauri 반영 대기 및 빌드 기록
 
-- MDPRO-20261212-MINIPV-DOCK-SYNC: [Dock miniPV 편집기 동기화 복구](changes/2026-12-12-minipv-dock-sync.md) — 스크롤/커서 구분·ED OFF/ON·PV 일회 이동, Chrome 재현 전후/50자동/웹 빌드 통과. Viewer 비교·미수정, 대상 frontend/native/설치·배포 미실행.
+- MDPRO-20261212-CLOUD-PROVIDER-KEYS-TOKENS: [클라우드 API 키 링크·자동 토큰](changes/2026-12-12-cloud-provider-keys-tokens.md) — 선택별 10개 콘솔·모델 링크/공식·API 한도/수동값 보존·Chrome ENV/Jena/모의 이어쓰기·63자동·웹 빌드 통과. 기존 과거 context 검사7실패, 실제 공급자·Viewer 이식/frontend/native/설치·배포 미실행.
+
+
+- MDPRO-20261212-MODEL-TOKEN-CONTINUATION: [모델별 토큰 설정·클라우드 이어쓰기](changes/2026-12-12-model-token-continuation.md) — WebDAV ENV/Jena MAX·모델/계정 한도·취소 가능한 재시도·Chrome 합성 JSON/SSE 이어쓰기/45직접 검사/웹 빌드 통과. 확대67/70(3실패), 수정 전 context7실패. 실제 공급자 미검증, Viewer 비교만·웹 이식/frontend/native/설치·배포 미실행.
+
+
+- MDPRO-20261212-GROQ-PROVIDER-LABEL: [Groq ENV 설정·Jena 공급자 이름](changes/2026-12-12-groq-provider-label.md) — WebDAV 전용 카드/공유 프로필·동적 이름·Chrome 전환/복원/모의 연결·45/46자동·웹 빌드. 기존 llama.cpp VM 실패 1개, 실제 Groq 추론 미검증. Viewer 읽기 비교만·웹 이식/frontend/native/설치·배포 미실행.
+
 
 - MDPRO-20261212-HELIUM-WEBDAV-SAVE: [Helium WebDAV 원본 저장 경로 보존](changes/2026-12-12-helium-webdav-save.md) — WebDAV iframe 호스트 전용 저장 연결·ACK. Viewer 독립 저장 구조 읽기 비교·미수정. 상대 웹 이식/검증/frontend/native/설치 미실행, 직접 복사할 자산 없음. 실제 Arch/Helium·NAS·운영 배포 미검증.
+
+- MDPRO-20261212-MINIPV-DOCK-SYNC: [Dock miniPV 편집기 동기화 복구](changes/2026-12-12-minipv-dock-sync.md) — 스크롤/커서 구분·ED OFF/ON·PV 일회 이동, Chrome 재현 전후/50자동/웹 빌드 통과. Viewer 비교·미수정, 대상 frontend/native/설치·배포 미실행.
 
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
 

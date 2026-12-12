@@ -23,6 +23,7 @@ function setup() {
     vm.runInContext(between('const OPENAI_COMPATIBLE_DEFAULTS', 'function loadOpenAICompatibleSettingsUI(')
         + between('async function saveOpenAICompatibleSettings(', 'async function resetOpenAICompatibleSettings('), context);
     vm.runInContext(between('function aiChatMessagesWithImageContent(', 'function getAIChatLMContextLength('), context);
+    vm.runInContext(between('function getMermaidCompatibleConnection(', 'async function completeTaskVision('), context);
     // Execute the actual AI Jena compatible-provider branch, including its streaming path.
     const start = app.indexOf("            if (request.provider === 'openai-compatible' || request.provider === 'lemonade') {", app.indexOf('complete: async function (request)'));
     const end = app.indexOf("            if (['ollama-npu', 'openai-compatible', 'litertlm'].includes(request.provider))", start);

@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "ENV save",
+    "Jena option/header",
+    "mock connection",
+    "OpenRouter/OrcaRouter/Groq switches",
+    "reload persistence"
+  ],
+  "pageErrors": []
+}

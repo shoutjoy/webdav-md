@@ -1,0 +1,14 @@
+✔ Groq exact model gets official limits and mode budgets; custom hosts cannot inherit them (4.3759ms)
+✔ model API overrides catalog; metadata survives switching and fresh requests (2.1839ms)
+✔ OpenRouter and Mistral metadata fields create separate profiles for every model (2.5151ms)
+✔ manual overrides survive metadata refresh and automatic reset restores new limits (2.3856ms)
+✔ actual body respects output, remaining context and account limits without losing messages (2.2897ms)
+✔ all preset clouds have HTTPS key links, local and direct presets have no invented key link (2.3135ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.2452

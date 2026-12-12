@@ -1,0 +1,65 @@
+✔ AI Jena keeps every primary header control (0.9806ms)
+✔ AI Jena exposes both Lemonade providers and their runtime bridges (7.6381ms)
+✔ AI Jena keeps the Alt+4 movement and compact real-time behavior (1.9009ms)
+✔ Alt+4 exposes four edge resize handles and a southeast corner handle without expanding compact mode (0.9742ms)
+✔ Alt+4 uses one menu toggle in compact and expanded states while keeping the main close control (0.8431ms)
+✔ Alt+4 uses recognizable compact action icons (0.7832ms)
+✔ FAST detail controls remain readable in the narrow AI Jena dock (0.2402ms)
+✔ Lemonade model can be loaded directly from AI Jena detail settings (0.944ms)
+✔ AI Jena uses one shared mode-limit panel without duplicate Ollama controls (0.9984ms)
+✔ AI Jena upgrades and validates its IndexedDB conversation store (0.2119ms)
+✔ generated AI images open the large preview by mouse or keyboard (0.4984ms)
+✔ AI Jena CSV attachments open as an accessible table while XLSX extraction stays unchanged (2.3052ms)
+✔ Lemonade image models use the image generation endpoint and existing AI Jena image result flow (3.8385ms)
+✔ AI Jena edits generated images with the active Lemonade image model (1.29ms)
+✔ ImgG switches from Lemonade to AI Studio image models (2.2224ms)
+✔ selection import reflows by the AI Jena composer width (0.4635ms)
+✔ AI Jena exposes and applies FAST, quick, reasoning, and hard output token limits (1.0704ms)
+✔ local native providers use a compact quality prompt without mandatory wrapper tags (0.6199ms)
+✔ AI Jena applies model-sized token profiles with a 180 second limit (0.8532ms)
+✔ realtime writing streams one response directly into the document and retains the chat record (2.9562ms)
+✔ Lemonade enables thinking in reasoning mode and displays streamed reasoning (0.8403ms)
+✔ AI Jena offers an editable continuation prompt with persisted Auto approval (1.4814ms)
+✔ Alt+4 settings stay inside the visible browser viewport (0.7379ms)
+✔ AI Jena uses only the main provider settings control (0.2792ms)
+✔ expanded AI Jena layouts keep the header actions available (0.2051ms)
+✔ new chat stays visible while copy and save remain controlled by ENV settings (0.7159ms)
+✔ the AI Jena menu button toggles the panel closed in Alt+4 and every other layout (0.4037ms)
+✔ ENV keeps Gemini loading out of LM Studio and exposes local model and server controls (0.4171ms)
+✔ ENV writing style prompt accumulates weighted reference documents (2.4135ms)
+✔ missing relay and browser CORS failures explain recovery without retrying (22.1358ms)
+✔ EXAONE uses the relay only on HTTP loopback and the API on static hosts (0.7661ms)
+✔ EXAONE credentials never fall back to OrcaRouter and output migration preserves explicit limits (2.3469ms)
+✔ quick low/deep high, explicit max and independent constraints are distinct (3.0601ms)
+✔ budget retains recent history with generation room and never reserves the full context for output (1.6618ms)
+✔ EXAONE stream handles UTF8/JSON chunk boundaries and separates actual reasoning from answer (4.2332ms)
+✔ HTTP 200 error payload is not a successful chat and authentication errors are never retried (4.1464ms)
+✔ stop cancels the active reader and suppresses all late answer deltas (6.1678ms)
+✔ owner GitHub Pages EXAONE uses the owner Vercel relay instead of static POST (0.7099ms)
+✔ llama.cpp normalizes server, API and endpoint URLs without changing other providers (4.3666ms)
+✔ llama.cpp empty credentials and models cannot inherit cloud settings (1.8772ms)
+✔ offline address remains saved with actionable error, without a cloud model fallback (2.0399ms)
+✖ address-only ENV save, AI Jena JSON/SSE, authentication and HTTP errors over real HTTP (43.8863ms)
+✔ ENV restart retains llama.cpp and does not migrate to OrcaRouter (2.4094ms)
+✔ llama.cpp model lookup rejects an empty list and respects cancellation (2.2312ms)
+✔ cloud preset switches do not inherit llama.cpp credentials or model (1.4576ms)
+✔ AI Jena cannot restore a cloud model when the ENV provider is llama.cpp (2.2002ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 45
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.1301
+
+✖ failing tests:
+
+test at tests\llamacppOpenAICompatible.test.cjs:70:1
+✖ address-only ENV save, AI Jena JSON/SSE, authentication and HTTP errors over real HTTP (43.8863ms)
+  ReferenceError: getMermaidCompatibleConnection is not defined
+      at Object.complete (evalmachine.<anonymous>:3:87)
+      at TestContext.<anonymous> (C:\CusorApps\Webdav_md\webdav-md\tests\llamacppOpenAICompatible.test.cjs:95:31)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
