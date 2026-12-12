@@ -1,11 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261212-webdav-save-minipv-sync-1';
+const CACHE_VERSION = '20261212-cloud-tokens-merged-1';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
 const CORE_ASSETS = [
+  './js/model-token-settings.js?v=20261212-cloud-2',
+  './js/cloud-provider-catalog.js?v=20261212-1',
   './js/editor/dictation.js?v=20261212-1',
   './css/dictation.css?v=20261212-1',
   './js/editor/character-count.js?v=20261212-1',

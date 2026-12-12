@@ -163,7 +163,7 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
     jenaBackground: './js/jena-background.js?v=20261211-2',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261211-2',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261211-2&groq=20261212-1&modelTokens=20261212-1',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -1536,6 +1536,7 @@ function relocateAiIntegrationSettingsIntoAiUse() {
     const slot = document.getElementById('ai-integration-settings-slot');
     if (!card || !slot) return;
     const exaone = document.getElementById('exaone-settings-card');
+    const groq = document.getElementById('groq-settings-card');
     const deepseek = document.getElementById('deepseek-settings-card');
     const openaiCompatible = document.getElementById('openai-compatible-settings-card');
     const lemonadeSettings = document.getElementById('lemonade-settings-card');
@@ -1596,6 +1597,7 @@ function relocateAiIntegrationSettingsIntoAiUse() {
         [lemonadeSettings, 'ai-settings-rack--lemonade'],
         [aiStudio, 'ai-settings-rack--aistudio'],
         [exaone, 'ai-settings-rack--exaone'],
+        [groq, 'ai-settings-rack--compatible'],
         [deepseek, 'ai-settings-rack--deepseek'],
         [openai, 'ai-settings-rack--openai']
     ].forEach(function (entry) {
@@ -1613,6 +1615,7 @@ function relocateAiIntegrationSettingsIntoAiUse() {
         lemonadeSettings,
         aiStudio,
         exaone,
+        groq,
         deepseek,
         openai,
         aiDataCenterSettings
@@ -1761,10 +1764,11 @@ function applyOpenAICompatibleProviderPreset() {
     const id = provider.value;
     baseUrl.value = localStorage.getItem('ss_openai_compatible_base_url_' + id) || baseUrl.value;
     if (apiKey) apiKey.value = localStorage.getItem('ss_openai_compatible_api_key_' + id) || '';
-    if (modelId) modelId.value = localStorage.getItem('ss_openai_compatible_model_id_' + id) || (id === 'exaone' ? 'k-exaone_v2.5' : id === 'orcarouter' ? OPENAI_COMPATIBLE_DEFAULTS.modelId : '');
+    if (modelId) modelId.value = localStorage.getItem('ss_openai_compatible_model_id_' + id) || (id === 'exaone' ? 'k-exaone_v2.5' : id === 'groq' ? 'qwen/qwen3.8-27b' : id === 'orcarouter' ? OPENAI_COMPATIBLE_DEFAULTS.modelId : '');
     openAICompatibleModels = readOpenAICompatibleModelsCache(baseUrl.value);
     renderOpenAICompatibleModelMenu(openAICompatibleModels);
     validateOpenAICompatibleBaseUrlUI();
+    window.AIModelTokens?.refreshUI(openAICompatibleModels.find(m => m.id === document.getElementById('openai-compatible-model-id')?.value));
 }
 
 // Only select the NPU model after the local server confirms it is installed.
@@ -1839,6 +1843,7 @@ function selectOpenAICompatibleModel(modelId) {
         input.focus();
     }
     closeOpenAICompatibleModelMenu();
+    window.AIModelTokens?.refreshUI(openAICompatibleModels.find(m => m.id === document.getElementById('openai-compatible-model-id')?.value));
 }
 
 function isOpenAICompatibleFreeModel(model) {
@@ -2363,6 +2368,7 @@ async function fetchOpenAICompatibleModels(connection, signal) {
     if (!response.ok) throw new Error(await readOpenAICompatibleError(response));
     const models = normalizeOpenAICompatibleModels(await response.json());
     openAICompatibleModels = models;
+    window.AIModelTokens?.rememberModels(active, models);
     localStorage.setItem(OPENAI_COMPATIBLE_MODELS_KEY, JSON.stringify(models));
     localStorage.setItem(OPENAI_COMPATIBLE_MODELS_SOURCE_KEY, active.baseUrl);
     return models.map(function (item) { return item.id; });
@@ -2458,6 +2464,18 @@ function prepareLemonadeSingleTurnMessages(messages, model) {
     return messages.filter(item => item.role === 'system').concat({ role: 'user', content, attachments });
 }
 
+window.getAIModelTokenMetadata = function (context) {
+    if (context.provider === 'aistudio') return aiChatGeminiModelLimits[context.model] || {};
+    if (context.provider === 'openai-compatible') return readOpenAICompatibleModelsCache(context.baseUrl).find(item => item.id === context.model) || {};
+    return {};
+};
+
+async function fetchModelTokenChat(connection, body, url, options, onRetry) {
+    if (connection.provider === 'exaone') return fetchExaoneChatWithBackoff(url, options, onRetry);
+    if (!window.AIModelTokens || connection.provider === 'lemonade' || connection.provider === 'lemonade-flm') return fetch(url, options);
+    return window.AIModelTokens.fetchChat({provider:'openai-compatible',profile:connection.provider,baseUrl:connection.baseUrl,model:body.model}, url, Object.assign({}, options, {tokenBody:body}), onRetry);
+}
+
 // Observe cold-start loading without delaying or changing the inference request.
 function watchLemonadeModelLoad(connection, model, signal, emit) {
     if (!/^(lemonade|lemonade-flm)$/.test(connection.provider)) return function () {};
@@ -2519,7 +2537,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
     emit({ type: 'transport.start', provider: provider });
     const stopModelWatch = watchLemonadeModelLoad(connection, body.model, signal, emit);
     try {
-    const response = await (connection.provider === 'exaone' ? fetchExaoneChatWithBackoff : fetch)(openAICompatibleRequestUrl(connection, 'chat/completions'), {
+    const response = await ((url, options) => fetchModelTokenChat(connection, body, url, options, onStreamEvent))(openAICompatibleRequestUrl(connection, 'chat/completions'), {
         method: 'POST',
         headers: openAICompatibleHeaders(connection, 'text/event-stream, application/json'),
         body: JSON.stringify(Object.assign({}, body, { stream: true, stream_options: { include_usage: true } })),
@@ -2713,6 +2731,7 @@ document.addEventListener('click', function (event) {
 
 function loadOpenAICompatibleSettingsUI(settings) {
     loadExaoneSettingsUI();
+    if (window.loadGroqSettingsUI) window.loadGroqSettingsUI();
     const source = settings || {};
     const provider = document.getElementById('openai-compatible-provider');
     const baseUrl = document.getElementById('openai-compatible-base-url');
@@ -2727,6 +2746,10 @@ function loadOpenAICompatibleSettingsUI(settings) {
         if (baseUrl) baseUrl.value = localStorage.getItem('ss_openai_compatible_base_url_llamacpp') || source.openaiCompatibleBaseUrl || OPENAI_COMPATIBLE_PROVIDER_URLS.llamacpp;
         if (apiKey) apiKey.value = localStorage.getItem('ss_openai_compatible_api_key_llamacpp') ?? '';
         if (modelId) modelId.value = localStorage.getItem('ss_openai_compatible_model_id_llamacpp') ?? '';
+    } else if (provider && provider.value === 'groq') {
+        if (baseUrl) baseUrl.value = localStorage.getItem('ss_openai_compatible_base_url_groq') || source.openaiCompatibleBaseUrl || OPENAI_COMPATIBLE_PROVIDER_URLS.groq;
+        if (apiKey) apiKey.value = localStorage.getItem('ss_openai_compatible_api_key_groq') ?? source.openaiCompatibleApiKey ?? '';
+        if (modelId) modelId.value = localStorage.getItem('ss_openai_compatible_model_id_groq') || source.openaiCompatibleModelId || 'qwen/qwen3.8-27b';
     } else if (provider && provider.value === 'exaone') {
         const c = {baseUrl:localStorage.getItem('ss_openai_compatible_base_url_exaone') || 'https://api.exaone.ai/v1',apiKey:localStorage.getItem('ss_openai_compatible_api_key_exaone') || '',modelId:localStorage.getItem('ss_openai_compatible_model_id_exaone') || 'k-exaone_v2.5'};
         if(baseUrl) baseUrl.value=c.baseUrl; if(apiKey) apiKey.value=c.apiKey; if(modelId) modelId.value=c.modelId;
@@ -2744,7 +2767,7 @@ function loadOpenAICompatibleSettingsUI(settings) {
             localStorage.setItem('ss_ai_chat_openai_compatible_model', modelId.value.trim());
         }
     }
-    if (!llamaCpp && provider?.value !== 'exaone' && localStorage.getItem('ss_orcarouter_lemonade_separation_revision') !== 'orcarouter-default-v4') {
+    if (!llamaCpp && (!provider?.value || provider.value === 'orcarouter') && localStorage.getItem('ss_orcarouter_lemonade_separation_revision') !== 'orcarouter-default-v4') {
         if (provider) provider.value = OPENAI_COMPATIBLE_DEFAULTS.provider;
         if (baseUrl) baseUrl.value = OPENAI_COMPATIBLE_DEFAULTS.baseUrl;
         localStorage.setItem('ss_openai_compatible_provider', OPENAI_COMPATIBLE_DEFAULTS.provider);
@@ -2767,6 +2790,7 @@ function loadOpenAICompatibleSettingsUI(settings) {
     openAICompatibleModels = readOpenAICompatibleModelsCache();
     renderOpenAICompatibleModelMenu(openAICompatibleModels);
     validateOpenAICompatibleBaseUrlUI();
+    window.AIModelTokens?.refreshUI(openAICompatibleModels.find(m => m.id === document.getElementById('openai-compatible-model-id')?.value));
 }
 
 async function saveOpenAICompatibleSettings() {
@@ -2782,8 +2806,9 @@ async function saveOpenAICompatibleSettings() {
         openaiCompatibleProvider: String(provider && provider.value || OPENAI_COMPATIBLE_DEFAULTS.provider),
         openaiCompatibleBaseUrl: normalizedBaseUrl,
         openaiCompatibleApiKey: String(apiKey && apiKey.value || '').trim(),
-        openaiCompatibleModelId: String(modelId && modelId.value || '').trim() || (provider && provider.value === 'llamacpp' ? '' : provider?.value === 'exaone' ? 'k-exaone_v2.5' : OPENAI_COMPATIBLE_DEFAULTS.modelId)
+        openaiCompatibleModelId: String(modelId && modelId.value || '').trim() || (provider && provider.value === 'llamacpp' ? '' : provider?.value === 'exaone' ? 'k-exaone_v2.5' : provider?.value === 'groq' ? 'qwen/qwen3.8-27b' : OPENAI_COMPATIBLE_DEFAULTS.modelId)
     };
+    try { window.AIModelTokens?.saveUI(); } catch (error) { showToast(error.message); throw error; }
     let discoveryError = '';
     if (data.openaiCompatibleProvider === 'llamacpp' && !data.openaiCompatibleModelId) {
         try {
@@ -2804,10 +2829,12 @@ async function saveOpenAICompatibleSettings() {
         localStorage.setItem('ss_openai_compatible_model_id_' + data.openaiCompatibleProvider, data.openaiCompatibleModelId);
     }
     localStorage.setItem('ss_ai_chat_openai_compatible_model', data.openaiCompatibleModelId);
+    window.AIModelTokens?.refreshUI();
     if (baseUrl) baseUrl.value = data.openaiCompatibleBaseUrl;
     if (modelId) modelId.value = data.openaiCompatibleModelId;
     if (feedback) feedback.textContent = '저장되었습니다. AI Jena에서 이 구성을 사용할 수 있습니다.' + discoveryError;
     if (window.AIChat && typeof window.AIChat.syncSettings === 'function') window.AIChat.syncSettings();
+    if (window.loadGroqSettingsUI) window.loadGroqSettingsUI();
     showToast('OpenAI 호환 API 설정을 저장했습니다.');
 }
 
@@ -21011,7 +21038,7 @@ function parseOpenAIResponseText(data) {
     return parts.join('');
 }
 
-async function callOpenAIChatText(messages, systemInstruction, modelOverride, signal, responseMode, keyOverride, onText) {
+async function callOpenAIChatText(messages, systemInstruction, modelOverride, signal, responseMode, keyOverride, onText, runtimeOptions) {
     const state = getOpenAIApiState();
     const key = String(keyOverride || state.key || '').trim();
     if (!key) throw new Error('OpenAI API Key가 없습니다. 앱 설정에서 키를 저장하세요.');
@@ -21019,7 +21046,8 @@ async function callOpenAIChatText(messages, systemInstruction, modelOverride, si
     const normalized = normalizeAIChatMessages(messages);
     if (!normalized.length) throw new Error('전송할 대화가 없습니다.');
     const config = getScholarAIProviderRuntime().getLMStudioConfig();
-    const maxOutputTokens = Math.max(1, Number(responseMode === 'reasoning' ? config.reasoningMaxTokens : config.quickMaxTokens) || (responseMode === 'reasoning' ? 8192 : 4096));
+    const tokenSpec = window.AIModelTokens?.describe(window.AIModelTokens.context('openai', model));
+    const maxOutputTokens = Math.max(1, Number(runtimeOptions?.maxOutputTokens) || tokenSpec?.maxTokens || 8192);
     const payload = {
         model: model,
         input: normalized.map(function (item) {
@@ -21158,7 +21186,8 @@ async function callAIStudioChat(messages, systemInstruction, modelOverride, sign
         : await getAIChatGeminiModelLimits(model, key, signal);
     const modelMaxOutputTokens = Math.max(1, Number(modelLimits.outputTokenLimit) || 8192);
     const requestedTaskTokens = Math.max(1, Number(requestOptions && requestOptions.maxOutputTokens) || 8192);
-    const maxOutputTokens = fastTask ? Math.min(modelMaxOutputTokens, requestedTaskTokens) : academicSearch ? Math.min(2400, modelMaxOutputTokens) : modelMaxOutputTokens;
+    const requestedMax = Number(requestOptions && requestOptions.maxOutputTokens) || modelMaxOutputTokens;
+    const maxOutputTokens = fastTask ? Math.min(modelMaxOutputTokens, requestedTaskTokens, requestedMax) : Math.min(modelMaxOutputTokens, requestedMax);
     const generationConfig = imageModel
         ? { responseModalities: ['TEXT', 'IMAGE'] }
         : { maxOutputTokens: maxOutputTokens };
@@ -22438,10 +22467,15 @@ window.AIChatBridge = Object.freeze({
                     window.AIReasoningSettings?.apply('openai-compatible', model, requestBody, request);
                     controller.signal.throwIfAborted();
                 }
+                if (!lemonade && connection.provider !== 'exaone' && window.AIModelTokens) {
+                    const tokenContext = {provider:'openai-compatible',profile:connection.provider,baseUrl:connection.baseUrl,model};
+                    const metadata = readOpenAICompatibleModelsCache(connection.baseUrl).find(item => item.id === model);
+                    window.AIModelTokens.budget(tokenContext, requestBody, metadata, estimateAIChatTokens);
+                }
                 if (typeof request.onStreamEvent === 'function') {
                     return await streamOpenAICompatibleChat(connection, requestBody, controller.signal, request.onStreamEvent);
                 }
-                const response = await (connection.provider === 'exaone' ? fetchExaoneChatWithBackoff : fetch)(openAICompatibleRequestUrl(connection, 'chat/completions'), {
+                const response = await ((url, options) => fetchModelTokenChat(connection, requestBody, url, options, request.onStreamEvent))(openAICompatibleRequestUrl(connection, 'chat/completions'), {
                     method: 'POST',
                     headers: openAICompatibleHeaders(connection),
                     body: JSON.stringify(Object.assign({}, requestBody, { stream: false })),
@@ -22503,7 +22537,7 @@ window.AIChatBridge = Object.freeze({
                     undefined,
                     {
                         reasoningMode: request.mode === 'reasoning' && request.academicSearch !== true,
-                        maxTokens: getDeepseekApiState().maxTokens,
+                        maxTokens: Number(request.maxOutputTokens) || getDeepseekApiState().maxTokens,
                         timeoutSeconds: getDeepseekApiState().timeoutSeconds,
                         reasoningEffort: getDeepseekApiState().reasoningEffort
                     }
@@ -22526,7 +22560,8 @@ window.AIChatBridge = Object.freeze({
                     request.systemInstruction,
                     request.model,
                     controller.signal,
-                    request.academicSearch ? 'quick' : request.mode
+                    request.academicSearch ? 'quick' : request.mode,
+                    undefined, undefined, {maxOutputTokens:request.maxOutputTokens}
                 );
                 return {
                     provider: 'openai',

@@ -2551,6 +2551,9 @@
         ? 'Ollama 응답 대기 · 모델 준비/문맥 처리/첫 토큰 대기'
         : providerLabel + ' 실시간 스트림에 연결하는 중';
       liveStream.progress = Math.max(liveStream.progress, 3);
+    } else if (type === 'transport.retry') {
+      liveStream.stage = '공급자 한도 조정 · ' + (event.delayMs ? Math.ceil(event.delayMs / 1000) + '초 후 재시도' : '토큰을 줄여 재시도');
+      if (event.max_output_tokens) liveStream.maxOutputTokens = event.max_output_tokens;
     } else if (type === 'chat.start') {
       liveStream.stage = '모델 연결 완료 · 문맥 처리 대기';
       liveStream.progress = Math.max(liveStream.progress, 5);
@@ -2764,7 +2767,17 @@
     try { return root.LocalAI.loadConfig(root.localStorage); } catch (_) { return null; }
   }
 
+  function compatibleTokenSpec() {
+    var context = root.AIModelTokens.context(state.provider, activeProviderModel());
+    var metadata = typeof root.readOpenAICompatibleModelsCache === 'function' ? root.readOpenAICompatibleModelsCache(context.baseUrl).find(function (item) { return item.id === context.model; }) : null;
+    return root.AIModelTokens.describe(context, metadata);
+  }
+
   function configuredModeOutputLimit(mode, fastMode) {
+    if (/^(openai-compatible|openai|aistudio|deepseek)$/.test(state.provider) && root.AIModelTokens) {
+      var spec = compatibleTokenSpec();
+      return Math.min(spec.maxTokens, (fastMode ? spec.fastMaxTokens : mode === 'reasoning' ? spec.reasoningMaxTokens : spec.quickMaxTokens) || spec.maxTokens);
+    }
     var config = readLocalFastConfig() || {};
     var hardMax = Math.max(1, Number(config.maxTokens) || 8192);
     var modeMax = fastMode
@@ -2776,7 +2789,6 @@
   }
 
   function activeModeOutputLimit() {
-    if (state.provider === 'openai-compatible' && storageGet('ss_openai_compatible_provider') === 'exaone') return Math.max(1,Number(storageGet('ss_openai_compatible_max_output_tokens_exaone','524288')) || 524288);
     return configuredModeOutputLimit(state.responseMode, state.fastMode);
   }
 
@@ -2796,6 +2808,7 @@
   }
 
   function applyModelTokenProfile(model, force) {
+    if (/^(openai-compatible|openai|aistudio|deepseek)$/.test(state.provider)) { syncFastLimitControls(); return false; }
     var modelId = String(model || '').trim();
     if (!modelId || !root.LocalAI || typeof root.LocalAI.saveConfig !== 'function') return false;
     var profileKey = state.provider + ':' + modelId.toLowerCase();
@@ -2829,6 +2842,10 @@
 
   function syncFastLimitControls() {
     var config = readLocalFastConfig() || {};
+    if (/^(openai-compatible|openai|aistudio|deepseek)$/.test(state.provider) && root.AIModelTokens) {
+      var spec = compatibleTokenSpec(), limit = spec.maxTokens;
+      config = Object.assign({}, config, {maxTokens:limit,fastMaxTokens:spec.fastMaxTokens || limit,quickMaxTokens:spec.quickMaxTokens || limit,reasoningMaxTokens:spec.reasoningMaxTokens || limit,fastTimeoutMs:spec.fastTimeoutMs || config.fastTimeoutMs});
+    }
     var tokenInput = document.getElementById('ai-chat-fast-token-limit');
     var quickTokenInput = document.getElementById('ai-chat-quick-token-limit');
     var reasoningTokenInput = document.getElementById('ai-chat-reasoning-token-limit');
@@ -2846,6 +2863,20 @@
   }
 
   function saveFastLimitControls() {
+    if (/^(openai-compatible|openai|aistudio|deepseek)$/.test(state.provider) && root.AIModelTokens) {
+      var context = root.AIModelTokens.context(state.provider, activeProviderModel());
+      var input = document.getElementById('ai-chat-max-token-limit');
+      var value = Number(input && input.value);
+      if (!Number.isSafeInteger(value) || value < 1) { setStatus('MAX TOK는 1 이상의 정수로 입력하세요.', 'error'); return; }
+      var values = {maxTokens:value,automatic:false};
+      [['fastMaxTokens','ai-chat-fast-token-limit'],['quickMaxTokens','ai-chat-quick-token-limit'],['reasoningMaxTokens','ai-chat-reasoning-token-limit']].forEach(function (pair) { values[pair[0]] = Math.min(value, Math.max(1, Math.round(Number(document.getElementById(pair[1]).value) || value))); });
+      values.fastTimeoutMs = Math.max(1, Number(document.getElementById('ai-chat-fast-time-limit').value) || 180) * 1000;
+      root.AIModelTokens.save(context, Object.assign({}, root.AIModelTokens.read(context), values));
+      root.AIModelTokens.refreshUI();
+      syncFastLimitControls(); updateModeHelp();
+      setStatus('모델 최대 출력 토큰 저장 · MAX ' + compatibleTokenSpec().maxTokens, 'ok');
+      return;
+    }
     if (!root.LocalAI || typeof root.LocalAI.saveConfig !== 'function') return;
     var tokenInput = document.getElementById('ai-chat-fast-token-limit');
     var quickTokenInput = document.getElementById('ai-chat-quick-token-limit');
@@ -2917,6 +2948,13 @@
   function providerDisplayName(provider) {
     if (provider === 'openai-compatible' && storageGet('ss_openai_compatible_provider') === 'exaone') return 'LG EXAONE';
     if (provider === 'openai-compatible' && storageGet('ss_openai_compatible_provider') === 'llamacpp') return 'llama.cpp';
+    if (provider === 'openai-compatible') {
+      var profile = storageGet('ss_openai_compatible_provider', 'orcarouter');
+      var presets = document.getElementById('openai-compatible-provider');
+      var option = presets && Array.from(presets.options).find(function (item) { return item.value === profile; });
+      var name = option ? option.textContent : ({groq:'Groq',orcarouter:'OrcaRouter',openrouter:'OpenRouter',together:'Together AI',mistral:'Mistral',xai:'xAI',perplexity:'Perplexity',cerebras:'Cerebras',fireworks:'Fireworks AI'})[profile];
+      return name && profile !== 'openai-compatible' ? name + ' / OpenAI 호환' : 'OpenAI 호환';
+    }
     var names = {
       lmstudio: 'LM Studio',
       litertlm: 'LiteRT-LM',
@@ -3556,7 +3594,7 @@
     } else if (state.provider === 'openai') {
       header.textContent = 'OpenAI · ' + openaiModelLabel(state.openaiModel || DEFAULT_OPENAI_MODELS[0]);
     } else if (state.provider === 'openai-compatible') {
-      header.textContent = (storageGet('ss_openai_compatible_provider') === 'exaone' ? 'LG EXAONE · ' : 'OrcaRouter / OpenAI 호환 · ') + (state.openaiCompatibleModel || '모델 확인 필요');
+      header.textContent = (providerDisplayName('openai-compatible') + ' · ') + (state.openaiCompatibleModel || '모델 확인 필요');
     } else if (state.provider === 'lemonade') {
       header.textContent = 'Lemonade · ' + (state.lemonadeModel || '모델 확인 필요');
     } else {
@@ -3893,6 +3931,8 @@
 
   function updateProviderUI() {
     var provider = document.getElementById('ai-chat-provider');
+    var compatibleOption = provider && provider.querySelector('option[value="openai-compatible"]');
+    if (compatibleOption) compatibleOption.textContent = providerDisplayName('openai-compatible');
     var lemonadeLifecycle = document.getElementById('ai-chat-lemonade-lifecycle');
     var modeLimitSettings = document.getElementById('ai-chat-mode-limit-settings');
     if (provider) provider.value = state.provider === 'openai-compatible' && storageGet('ss_openai_compatible_provider') === 'exaone' ? 'exaone' : state.provider;
@@ -3972,6 +4012,7 @@
         storageSet(GEMINI_MODEL_KEY, state.geminiModel);
       }
     }
+    syncFastLimitControls();
     updateHeaderModel();
     updateModelModeUI();
   }
@@ -4164,7 +4205,7 @@
         var compatibleModelSelect = document.getElementById('ai-chat-model');
         state.openaiCompatibleModel = compatibleModelSelect && compatibleModelSelect.value ? compatibleModelSelect.value : '';
         storageSet(OPENAI_COMPATIBLE_MODEL_KEY, state.openaiCompatibleModel);
-        setStatus(state.openaiCompatibleModel ? (storageGet('ss_openai_compatible_provider') === 'exaone' ? 'LG EXAONE · 공식 모델 · 인증 미확인: ' : 'OrcaRouter / OpenAI 호환 모델: ') + state.openaiCompatibleModel : '사용 가능한 OrcaRouter / OpenAI 호환 모델이 없습니다.', state.openaiCompatibleModel ? 'ok' : 'error');
+        setStatus(state.openaiCompatibleModel ? (storageGet('ss_openai_compatible_provider') === 'exaone' ? 'LG EXAONE · 공식 모델 · 인증 미확인: ' : providerDisplayName('openai-compatible') + ' 모델: ') + state.openaiCompatibleModel : '사용 가능한 ' + providerDisplayName('openai-compatible') + ' 모델이 없습니다.', state.openaiCompatibleModel ? 'ok' : 'error');
       } else if (state.provider === 'lemonade') {
         var lemonadeModels = await bridge.refreshLemonadeModels();
         if (state.provider !== requestedProvider || refreshRevision !== modelRefreshRevision) return;
@@ -5244,7 +5285,7 @@
         model: activeProviderModel(),
         mode: 'quick',
         disableThinking: true,
-        maxOutputTokens: configuredModeOutputLimit('quick', false),
+        maxOutputTokens: activeModeOutputLimit(),
         academicSearch: academicSearch,
         continuation: true,
         mermaidSkillRequested: isMermaidOutputRequest(sourceUser && sourceUser.content),
@@ -7900,8 +7941,8 @@
     var deviceDefaultKey = 'ss_ai_jena_device_default_v1_' + (mobileJena ? 'mobile' : 'desktop');
     var applyDeviceDefault = storageGet(deviceDefaultKey, '') !== '1';
     if (applyDeviceDefault) {
-      storageSet(PROVIDER_KEY, mobileJena ? 'aistudio' : 'lemonade');
-      if (mobileJena) storageSet(GEMINI_MODEL_KEY, 'gemini-3.5-flash-lite');
+      if (!storageGet(PROVIDER_KEY, '')) storageSet(PROVIDER_KEY, mobileJena ? 'aistudio' : 'lemonade');
+      if (mobileJena && !storageGet(GEMINI_MODEL_KEY, '')) storageSet(GEMINI_MODEL_KEY, 'gemini-3.5-flash-lite');
       storageSet(deviceDefaultKey, '1');
     }
     var savedProvider = storageGet(PROVIDER_KEY, mobileJena ? 'aistudio' : 'lemonade');
