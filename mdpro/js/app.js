@@ -3835,7 +3835,7 @@ window.onload = async () => {
         const isSaveModifier = e.ctrlKey || e.metaKey;
         if (isSaveModifier && e.key.toLowerCase() === 's') {
             e.preventDefault();
-            if (window.__webdavHostDocument?.path && typeof window.saveCurrentDocumentToWebDav === 'function') {
+            if ((window.getWebDavHostDocument?.()?.path || window.__webdavHostDocument?.path) && typeof window.saveCurrentDocumentToWebDav === 'function') {
                 if (e.shiftKey) window.saveCurrentDocumentToWebDavAs();
                 else saveToDB();
                 return;
@@ -6498,6 +6498,8 @@ const MPV_VERSION = (window.MdViewerFileFormat && typeof window.MdViewerFileForm
     : 1);
 
 function setCurrentDocumentInfo(fileName, filePath = null, metadata) {
+    // Explicit Local/inDB/new-document transitions must not retain a WebDAV target.
+    if (metadata?.source !== 'webdav-dmerge') window.detachWebDavHostDocument?.();
     if (window.A4Presentation) window.A4Presentation.resetDocument();
     currentFileName = fileName;
     currentFilePath = filePath || null;
@@ -24554,7 +24556,7 @@ async function saveToSelectedStorage(targetSource, options) {
 async function saveToDB(options) {
     // The embedded WebDAV path is the document's save target on every OS.
     // Local picker support and the sidebar storage selection do not change it.
-    if (window.__webdavHostDocument?.path && typeof window.saveCurrentDocumentToWebDav === 'function') {
+    if ((window.getWebDavHostDocument?.()?.path || window.__webdavHostDocument?.path) && typeof window.saveCurrentDocumentToWebDav === 'function') {
         syncCurrentMarkdownFromEditor();
         return window.saveCurrentDocumentToWebDav(options);
     }
@@ -24571,6 +24573,7 @@ async function saveToDB(options) {
 function closeCurrentDocumentAfterSave() {
     if (window.parent !== window) {
         window.parent.postMessage({ type: 'webdav-close-document' }, location.origin);
+        window.detachWebDavHostDocument?.();
         window.__webdavHostDocument = null;
     }
     if (typeof createNewFile === 'function') {
