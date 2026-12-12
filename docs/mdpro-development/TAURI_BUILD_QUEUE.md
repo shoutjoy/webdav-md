@@ -2,18 +2,41 @@
 
 - MDPRO-20261212-CLOUD-PROVIDER-KEYS-TOKENS: [클라우드 API 키 링크·자동 토큰](changes/2026-12-12-cloud-provider-keys-tokens.md) — 선택별 10개 콘솔·모델 링크/공식·API 한도/수동값 보존·Chrome ENV/Jena/모의 이어쓰기·63자동·웹 빌드 통과. 기존 과거 context 검사7실패, 실제 공급자·Viewer 이식/frontend/native/설치·배포 미실행.
 
-
 - MDPRO-20261212-MODEL-TOKEN-CONTINUATION: [모델별 토큰 설정·클라우드 이어쓰기](changes/2026-12-12-model-token-continuation.md) — WebDAV ENV/Jena MAX·모델/계정 한도·취소 가능한 재시도·Chrome 합성 JSON/SSE 이어쓰기/45직접 검사/웹 빌드 통과. 확대67/70(3실패), 수정 전 context7실패. 실제 공급자 미검증, Viewer 비교만·웹 이식/frontend/native/설치·배포 미실행.
 
-
 - MDPRO-20261212-GROQ-PROVIDER-LABEL: [Groq ENV 설정·Jena 공급자 이름](changes/2026-12-12-groq-provider-label.md) — WebDAV 전용 카드/공유 프로필·동적 이름·Chrome 전환/복원/모의 연결·45/46자동·웹 빌드. 기존 llama.cpp VM 실패 1개, 실제 Groq 추론 미검증. Viewer 읽기 비교만·웹 이식/frontend/native/설치·배포 미실행.
-
 
 - MDPRO-20261212-HELIUM-WEBDAV-SAVE: [Helium WebDAV 원본 저장 경로 보존](changes/2026-12-12-helium-webdav-save.md) — WebDAV iframe 호스트 전용 저장 연결·ACK. Viewer 독립 저장 구조 읽기 비교·미수정. 상대 웹 이식/검증/frontend/native/설치 미실행, 직접 복사할 자산 없음. 실제 Arch/Helium·NAS·운영 배포 미검증.
 
 - MDPRO-20261212-MINIPV-DOCK-SYNC: [Dock miniPV 편집기 동기화 복구](changes/2026-12-12-minipv-dock-sync.md) — 스크롤/커서 구분·ED OFF/ON·PV 일회 이동, Chrome 재현 전후/50자동/웹 빌드 통과. Viewer 비교·미수정, 대상 frontend/native/설치·배포 미실행.
 
+- MDPRO-20261212-DICTATION: [받아적기 STT UI·기능](changes/2026-12-12-dictation.md) — WebDAV ENV/@·비모달·커서 삽입·DB10→11/히스토리·Chrome 모의 STT/실제 DB·29계약/웹 빌드 통과. 실제 마이크/CM6/Viewer 웹 동등성/frontend/native/설치 검증 대기; 빌드 미요청.
+
+- MDPRO-20261212-CHARACTER-COUNT: [글자수세기 이식](changes/2026-12-12-character-count.md) — WebDAV Unicode·선택/원문 반영·MD/inDB·ENV/@·popup/Dock/전체 구현, Chrome 2스크립트·33회귀·웹 빌드 통과. 실제 CM6/터치/Viewer 웹/frontend/native/설치 검증 미실행.
+
+- MDPRO-20261211-JENA-LAUNCHER-LIFECYCLE: [Jena 중복 플로팅·완료 후 잔류 제거](changes/2026-12-11-jena-launcher-lifecycle.md) — 설정 기반 상단 표시·작업 하단 종료·lazy cleanup, PC/모바일 on/off·성공/오류/중지·35검사/웹 빌드 통과. Viewer 이식/frontend/native/설치 대기.
+
+- MDPRO-20261211-AI-VIEW-STREAM-STABILITY: [보기 AI 작성 화면 흔들림 방지](changes/2026-12-11-ai-view-stream-stability.md) — 읽기/수동 스크롤·끝 따라가기·높이 경합 방지, 70검사·PC/모바일·main/PV 수식·웹 빌드 검증. Viewer 이식/frontend/native/설치 대기.
+
+- MDPRO-20261211-MERGE-PUSH-RECOVERY: [Git pull 충돌 해결·푸시 복구](changes/2026-12-11-merge-push-recovery.md) — Jena 스타일·양쪽 개발 이력 보존, 64자동 검사/웹 빌드 통과. Viewer 미수정, Tauri 해당 없음·미실행.
+
+- MDPRO-20261209-YOUTUBE-COLLAPSE: [YouTube 영상 접기·펼치기](changes/2026-12-09-youtube-collapse.md) — native 접기·iframe unload/reopen·재렌더 상태·main/miniPV/320·390px/키보드·43검사/웹 빌드 확인. 외부 PV 미완료, Viewer 이식/frontend/native/설치 대기.
+
 - MDPRO-20261209-YOUTUBE-EMBED: [YouTube 링크 아래 영상 표시](changes/2026-12-09-youtube-embed.md) — WebDAV main/miniPV/A4·모바일·실제 클릭 재생·43자동/웹 빌드 확인. 외부 PV 수식 미완료. Viewer 원본 존재·frontend/native/설치 검증 대기.
+
+- MDPRO-20261209-JENA-FLOATING-VISIBILITY: [작성 상태 버튼 하단 노출·빛나는 그림자](changes/2026-12-09-jena-floating-visibility.md) — 자체 스타일/top layer/lazy 복구·CSS/JS 누락·스크롤·PC/모바일·35검사/웹 빌드 통과. Viewer 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-FLOATING-TELEMETRY: [Jena 플로팅 모델 로딩·진행바·tok/s](changes/2026-12-09-jena-floating-telemetry.md) — cold health 관찰·예상/실측 구분·FLM·58검사/브라우저/웹 빌드 통과, 실제 모델 검사1skip. Viewer 웹/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-REQUEST-DIALOG: [@jena 요청창 배치·CSS 누락 방어](changes/2026-12-09-jena-request-dialog.md) — 독립 스타일·제목/입력/버튼 분리·Ctrl+Enter 작성, 브라우저 8조건·IME/빈 입력 방어·UI29검사·웹 빌드 통과. Viewer 선행 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-COMMAND-CLEANUP: [@jena 호출 문자 잔여·본문 전용 지시](changes/2026-12-09-jena-command-cleanup.md) — CodeMirror transaction 적응·38검사/PC·모바일 native/호환 레이어/웹 빌드 통과. 실제 모델 문장 품질·Viewer 웹 이식/frontend/native/설치 검증 대기.
+
+
+- MDPRO-20261209-JENA-MENTION-IMAGE: [@jena 백그라운드 작성·이미지 FMA/전사](changes/2026-12-09-jena-mention-image-transcription.md) — WebDAV 구현·53개 관련 검사/브라우저 모의 요청·클릭 경계/main·PV/웹 빌드 검증. 추가 기존 검사 실패는 기술문서 참조. 실제 공급자·NAS·Viewer 웹 이식/frontend/native/설치 검증 대기.
 
 - MDPRO-20261209-MINIPV-RIGHT-DOCK: [miniPV 우측 분할 Dock·표 도구 이식](changes/2026-12-09-minipv-right-dock.md) — WebDAV 함수 단위 이식·50자동/Chrome Dock·기존 표 회귀/웹 빌드 통과. Viewer 원본 비교·미수정, Tauri frontend/native/설치·운영 배포 미실행.
 

@@ -1,0 +1,666 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "missingCss": false,
+    "geometry": {
+      "dialog": {
+        "x": 480,
+        "y": 363.25,
+        "width": 480,
+        "height": 273.5,
+        "top": 363.25,
+        "right": 960,
+        "bottom": 636.75,
+        "left": 480
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 501,
+            "y": 384.25,
+            "width": 438,
+            "height": 25.5,
+            "top": 384.25,
+            "right": 939,
+            "bottom": 409.75,
+            "left": 501
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 501,
+            "y": 423.75,
+            "width": 438,
+            "height": 136,
+            "top": 423.75,
+            "right": 939,
+            "bottom": 559.75,
+            "left": 501
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 785,
+            "y": 573.75,
+            "width": 72,
+            "height": 42,
+            "top": 573.75,
+            "right": 857,
+            "bottom": 615.75,
+            "left": 785
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 867,
+            "y": 573.75,
+            "width": 72,
+            "height": 42,
+            "top": 573.75,
+            "right": 939,
+            "bottom": 615.75,
+            "left": 867
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "missingCss": true,
+    "geometry": {
+      "dialog": {
+        "x": 480,
+        "y": 363.25,
+        "width": 480,
+        "height": 273.5,
+        "top": 363.25,
+        "right": 960,
+        "bottom": 636.75,
+        "left": 480
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 501,
+            "y": 384.25,
+            "width": 438,
+            "height": 25.5,
+            "top": 384.25,
+            "right": 939,
+            "bottom": 409.75,
+            "left": 501
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 501,
+            "y": 423.75,
+            "width": 438,
+            "height": 136,
+            "top": 423.75,
+            "right": 939,
+            "bottom": 559.75,
+            "left": 501
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 785,
+            "y": 573.75,
+            "width": 72,
+            "height": 42,
+            "top": 573.75,
+            "right": 857,
+            "bottom": 615.75,
+            "left": 785
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 867,
+            "y": 573.75,
+            "width": 72,
+            "height": 42,
+            "top": 573.75,
+            "right": 939,
+            "bottom": 615.75,
+            "left": 867
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "missingCss": false,
+    "geometry": {
+      "dialog": {
+        "x": 16,
+        "y": 285.25,
+        "width": 358,
+        "height": 273.5,
+        "top": 285.25,
+        "right": 374,
+        "bottom": 558.75,
+        "left": 16
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 37,
+            "y": 306.25,
+            "width": 316,
+            "height": 25.5,
+            "top": 306.25,
+            "right": 353,
+            "bottom": 331.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 37,
+            "y": 345.75,
+            "width": 316,
+            "height": 136,
+            "top": 345.75,
+            "right": 353,
+            "bottom": 481.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 199,
+            "y": 495.75,
+            "width": 72,
+            "height": 42,
+            "top": 495.75,
+            "right": 271,
+            "bottom": 537.75,
+            "left": 199
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 281,
+            "y": 495.75,
+            "width": 72,
+            "height": 42,
+            "top": 495.75,
+            "right": 353,
+            "bottom": 537.75,
+            "left": 281
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "missingCss": true,
+    "geometry": {
+      "dialog": {
+        "x": 16,
+        "y": 285.25,
+        "width": 358,
+        "height": 273.5,
+        "top": 285.25,
+        "right": 374,
+        "bottom": 558.75,
+        "left": 16
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 37,
+            "y": 306.25,
+            "width": 316,
+            "height": 25.5,
+            "top": 306.25,
+            "right": 353,
+            "bottom": 331.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 37,
+            "y": 345.75,
+            "width": 316,
+            "height": 136,
+            "top": 345.75,
+            "right": 353,
+            "bottom": 481.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 199,
+            "y": 495.75,
+            "width": 72,
+            "height": 42,
+            "top": 495.75,
+            "right": 271,
+            "bottom": 537.75,
+            "left": 199
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 281,
+            "y": 495.75,
+            "width": 72,
+            "height": 42,
+            "top": 495.75,
+            "right": 353,
+            "bottom": 537.75,
+            "left": 281
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "missingCss": false,
+    "geometry": {
+      "dialog": {
+        "x": 16,
+        "y": 147.25,
+        "width": 288,
+        "height": 273.5,
+        "top": 147.25,
+        "right": 304,
+        "bottom": 420.75,
+        "left": 16
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 37,
+            "y": 168.25,
+            "width": 246,
+            "height": 25.5,
+            "top": 168.25,
+            "right": 283,
+            "bottom": 193.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 37,
+            "y": 207.75,
+            "width": 246,
+            "height": 136,
+            "top": 207.75,
+            "right": 283,
+            "bottom": 343.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 129,
+            "y": 357.75,
+            "width": 72,
+            "height": 42,
+            "top": 357.75,
+            "right": 201,
+            "bottom": 399.75,
+            "left": 129
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 211,
+            "y": 357.75,
+            "width": 72,
+            "height": 42,
+            "top": 357.75,
+            "right": 283,
+            "bottom": 399.75,
+            "left": 211
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "missingCss": true,
+    "geometry": {
+      "dialog": {
+        "x": 16,
+        "y": 147.25,
+        "width": 288,
+        "height": 273.5,
+        "top": 147.25,
+        "right": 304,
+        "bottom": 420.75,
+        "left": 16
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 37,
+            "y": 168.25,
+            "width": 246,
+            "height": 25.5,
+            "top": 168.25,
+            "right": 283,
+            "bottom": 193.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 37,
+            "y": 207.75,
+            "width": 246,
+            "height": 136,
+            "top": 207.75,
+            "right": 283,
+            "bottom": 343.75,
+            "left": 37
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 129,
+            "y": 357.75,
+            "width": 72,
+            "height": 42,
+            "top": 357.75,
+            "right": 201,
+            "bottom": 399.75,
+            "left": 129
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 211,
+            "y": 357.75,
+            "width": 72,
+            "height": 42,
+            "top": 357.75,
+            "right": 283,
+            "bottom": 399.75,
+            "left": 211
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 640,
+      "height": 360
+    },
+    "missingCss": false,
+    "geometry": {
+      "dialog": {
+        "x": 80,
+        "y": 61.0625,
+        "width": 480,
+        "height": 237.875,
+        "top": 61.0625,
+        "right": 560,
+        "bottom": 298.9375,
+        "left": 80
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 93,
+            "y": 74.0625,
+            "width": 454,
+            "height": 25.5,
+            "top": 74.0625,
+            "right": 547,
+            "bottom": 99.5625,
+            "left": 93
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 93,
+            "y": 107.5625,
+            "width": 454,
+            "height": 128.375,
+            "top": 107.5625,
+            "right": 547,
+            "bottom": 235.9375,
+            "left": 93
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 393,
+            "y": 243.9375,
+            "width": 72,
+            "height": 42,
+            "top": 243.9375,
+            "right": 465,
+            "bottom": 285.9375,
+            "left": 393
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 475,
+            "y": 243.9375,
+            "width": 72,
+            "height": 42,
+            "top": 243.9375,
+            "right": 547,
+            "bottom": 285.9375,
+            "left": 475
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  },
+  {
+    "viewport": {
+      "width": 640,
+      "height": 360
+    },
+    "missingCss": true,
+    "geometry": {
+      "dialog": {
+        "x": 80,
+        "y": 61.0625,
+        "width": 480,
+        "height": 237.875,
+        "top": 61.0625,
+        "right": 560,
+        "bottom": 298.9375,
+        "left": 80
+      },
+      "items": [
+        {
+          "tag": "LABEL",
+          "rect": {
+            "x": 93,
+            "y": 74.0625,
+            "width": 454,
+            "height": 25.5,
+            "top": 74.0625,
+            "right": 547,
+            "bottom": 99.5625,
+            "left": 93
+          },
+          "hit": true
+        },
+        {
+          "tag": "TEXTAREA",
+          "rect": {
+            "x": 93,
+            "y": 107.5625,
+            "width": 454,
+            "height": 128.375,
+            "top": 107.5625,
+            "right": 547,
+            "bottom": 235.9375,
+            "left": 93
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 393,
+            "y": 243.9375,
+            "width": 72,
+            "height": 42,
+            "top": 243.9375,
+            "right": 465,
+            "bottom": 285.9375,
+            "left": 393
+          },
+          "hit": true
+        },
+        {
+          "tag": "BUTTON",
+          "rect": {
+            "x": 475,
+            "y": 243.9375,
+            "width": 72,
+            "height": 42,
+            "top": 243.9375,
+            "right": 547,
+            "bottom": 285.9375,
+            "left": 475
+          },
+          "hit": true
+        }
+      ]
+    },
+    "submit": true,
+    "ctrlEnter": true,
+    "imeGuard": true,
+    "emptyGuard": true,
+    "close": true,
+    "escape": true
+  }
+]

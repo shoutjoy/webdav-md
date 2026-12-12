@@ -278,6 +278,7 @@
     dbReady: false,
     storageInitializing: true
   };
+  var backgroundDocumentOnly = false;
   var realtimeDocAccumulated = '';
   var realtimeDocWritten = '';
   var realtimeDocActive = false;
@@ -869,6 +870,7 @@
   }
 
   function createUI() {
+    root.dispatchEvent(new root.CustomEvent('ai-jena-core-ready'));
     if (document.getElementById('ai-chat-launcher')) return;
     var launcher = document.createElement('button');
     launcher.type = 'button';
@@ -2495,6 +2497,12 @@
         + (liveStream.maxOutputTokens ? ' / 최대 ' + formatStreamNumber(liveStream.maxOutputTokens) : '') + ' tok';
     }
     if (speedEl) speedEl.textContent = measuredTps ? measuredTps.toFixed(1) + ' tok/s' : '첫 토큰 대기';
+    if (!localModelLoading && root.JenaBackground && typeof root.JenaBackground.report === 'function') root.JenaBackground.report({
+      running: state.running, loading: !!liveStream.modelLoading,
+      model: activeProviderModel(), stage: liveStream.modelLoadStage || '',
+      progress: liveStream.modelLoadProgress, progressEstimated: false,
+      tps: measuredTps || 0, tpsEstimated: !liveStream.tokensPerSecond && !liveStream.hasExactStats
+    });
     var showLiveReasoning = state.showReasoning && (state.responseMode === 'reasoning' || !!liveStream.reasoning);
     if (reasoningWrap) reasoningWrap.hidden = !showLiveReasoning;
     if (reasoningBody) {
@@ -2529,6 +2537,7 @@
   function handleStreamEvent(event) {
     if (!liveStream || !event || !event.type) return;
     var type = String(event.type);
+    if (/^(prompt_processing|reasoning|message|chat\.end|error)/.test(type)) liveStream.modelLoading = false;
     var providerLabel = providerDisplayName(event.provider || state.provider);
     if (type === 'request.start') {
       liveStream.contextLength = Math.max(0, Number(event.context_length) || 0);
@@ -2549,12 +2558,18 @@
       liveStream.stage = '모델 연결 완료 · 문맥 처리 대기';
       liveStream.progress = Math.max(liveStream.progress, 5);
     } else if (type === 'model_load.start') {
-      liveStream.stage = '모델을 메모리에 로드하는 중';
+      liveStream.modelLoading = true;
+      liveStream.modelLoadStage = event.stage || '모델을 메모리에 로드하는 중';
+      liveStream.modelLoadProgress = undefined;
+      liveStream.stage = liveStream.modelLoadStage;
       liveStream.progress = 5;
     } else if (type === 'model_load.progress') {
-      liveStream.stage = '모델 로드 ' + Math.round((Number(event.progress) || 0) * 100) + '%';
+      liveStream.modelLoading = true;
+      liveStream.modelLoadProgress = Math.max(0, Math.min(1, Number(event.progress) || 0)) * 100;
+      liveStream.stage = '모델 로드 ' + Math.round(liveStream.modelLoadProgress) + '%';
       liveStream.progress = 5 + Math.max(0, Math.min(1, Number(event.progress) || 0)) * 10;
     } else if (type === 'model_load.end') {
+      liveStream.modelLoading = false;
       liveStream.stage = '모델 로드 완료 · 문맥 처리 대기';
       liveStream.progress = 15;
     } else if (type === 'prompt_processing.start') {
@@ -2602,7 +2617,7 @@
       var stats = event.result && event.result.stats ? event.result.stats : {};
       liveStream.exactOutputTokens = Math.max(0, Number(stats.total_output_tokens) || 0);
       liveStream.exactReasoningTokens = Math.max(0, Number(stats.reasoning_output_tokens) || 0);
-      liveStream.hasExactStats = true;
+      liveStream.hasExactStats = liveStream.exactOutputTokens > 0;
       liveStream.tokensPerSecond = Math.max(0, Number(stats.tokens_per_second) || 0);
       var exactTokenRatio = liveStream.maxOutputTokens
         ? liveStream.exactOutputTokens / liveStream.maxOutputTokens
@@ -2665,13 +2680,22 @@
     liveStreamLastRenderAt = 0;
   }
 
+  function syncLauncherVisibility() {
+    var launcher = document.getElementById('ai-chat-launcher');
+    if (!launcher) return;
+    var configured = storageGet(ENABLED_KEY, '0') === '1';
+    var backgroundBusy = !!(root.JenaBackground && typeof root.JenaBackground.isBusy === 'function' && root.JenaBackground.isBusy());
+    launcher.classList.toggle('enabled', configured);
+    launcher.style.setProperty('display', configured && !backgroundBusy ? 'inline-flex' : 'none', 'important');
+  }
+
   function setEnabled(enabled) {
     state.enabled = !!enabled;
     storageSet(ENABLED_KEY, state.enabled ? '1' : '0');
     var checkbox = document.getElementById('ai-chat-enabled');
     if (checkbox) checkbox.checked = state.enabled;
     var launcher = document.getElementById('ai-chat-launcher');
-    if (launcher) launcher.classList.toggle('enabled', state.enabled);
+    syncLauncherVisibility();
     // The launcher is display:none until it is enabled, so its width cannot be
     // measured when the saved position is first restored. Re-clamp after the
     // browser has laid it out to keep it clear of the vertical edit toolbar.
@@ -2689,7 +2713,7 @@
   function openFromMenu() {
     state.enabled = true;
     var launcher = document.getElementById('ai-chat-launcher');
-    if (launcher) launcher.classList.toggle('enabled', storageGet(ENABLED_KEY, '0') === '1');
+    syncLauncherVisibility();
     if (state.open) {
       setOpen(false);
       return false;
@@ -3472,6 +3496,8 @@
 
   function setRunning(running) {
     state.running = !!running;
+    if (state.running && root.JenaBackground && typeof root.JenaBackground.report === 'function') root.JenaBackground.report({running:true});
+    if (!state.running && !localModelLoading && root.JenaBackground && typeof root.JenaBackground.report === 'function') root.JenaBackground.report({});
     syncReasoningControls();
     syncLemonadeImageControls();
     var send = document.getElementById('ai-chat-send');
@@ -4014,6 +4040,10 @@
     var cloud = /^(aistudio|deepseek|openai|openai-compatible)$/.test(provider);
     var stage = cloud ? '클라우드 모델 목록 확인' : '모델 로드 중';
     function renderProgress(done, failed) {
+      if (/^(lemonade|ollama-npu)$/.test(provider) && root.JenaBackground && typeof root.JenaBackground.report === 'function') root.JenaBackground.report({
+        loading: !done && !failed, model: model, stage: stage,
+        progress: value, progressEstimated: !done
+      });
       if (progress) {
         progress.hidden = false;
         progress.classList.toggle('failed', !!failed);
@@ -7662,6 +7692,7 @@
             'Follow the requested format, tone, and length precisely. Give a complete, accurate, polished final answer with all requested code or details.',
             'Give the final answer directly without exposing private internal reasoning, step-by-step deliberation, planning, checklists, or meta-commentary.'
           ].join(' ');
+      if (backgroundDocumentOnly) requestSystemInstruction += '\n@jena 문서 작성 요청입니다. 요청한 완성 본문만 첫 문장부터 출력하세요. @ 또는 @jena 호출 문자, 사용자 요청문 인용·반복, 인사말, 작업 안내, 작성 계획이나 완료 보고를 출력하지 마세요. “서술하겠습니다”, “다음과 같이 작성한다” 같은 예고 없이 실제 내용으로 시작하세요. 제목·표·목록은 사용자가 요청한 본문에 필요한 경우 그대로 작성하세요.';
       var streamHandler = state.provider === 'lmstudio' || state.provider === 'ollama' || state.provider === 'litertlm' || state.provider === 'ollama-npu' || state.provider === 'aistudio' || state.provider === 'lemonade' || state.provider === 'openai-compatible' ? handleStreamEvent : undefined;
       var preserveImageIdentity = isActiveImageModel() && state.preserveImageIdentity;
       var baseRequest = {
@@ -7906,7 +7937,15 @@
     createUI();
     setHeaderUtilitiesVisible(storageGet(HEADER_UTILITIES_KEY, '0') === '1');
     bindPreserveEditorSelectionOnPanel();
-    var savedProvider = storageGet(PROVIDER_KEY, 'lemonade');
+    var mobileJena = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var deviceDefaultKey = 'ss_ai_jena_device_default_v1_' + (mobileJena ? 'mobile' : 'desktop');
+    var applyDeviceDefault = storageGet(deviceDefaultKey, '') !== '1';
+    if (applyDeviceDefault) {
+      if (!storageGet(PROVIDER_KEY, '')) storageSet(PROVIDER_KEY, mobileJena ? 'aistudio' : 'lemonade');
+      if (mobileJena && !storageGet(GEMINI_MODEL_KEY, '')) storageSet(GEMINI_MODEL_KEY, 'gemini-3.5-flash-lite');
+      storageSet(deviceDefaultKey, '1');
+    }
+    var savedProvider = storageGet(PROVIDER_KEY, mobileJena ? 'aistudio' : 'lemonade');
     if (storageGet(LOCAL_PROVIDER_DEFAULT_KEY, '') !== 'lemonade-ollama-v2') {
       // Preserve an explicitly saved provider; default only when unset.
       storageSet(PROVIDER_KEY, savedProvider);
@@ -7994,7 +8033,13 @@
     updateLayoutButtons();
     setEnabled(state.enabled);
     setRunning(false);
-    initializeConversationStore();
+    await initializeConversationStore();
+    if (applyDeviceDefault) {
+      state.provider = mobileJena ? 'aistudio' : 'lemonade';
+      storageSet(PROVIDER_KEY, state.provider);
+      if (mobileJena) { state.geminiModel = 'gemini-3.5-flash-lite'; storageSet(GEMINI_MODEL_KEY, state.geminiModel); }
+      updateProviderUI();
+    }
     saveBuiltInPromptRules();
     var checkbox = document.getElementById('ai-chat-enabled');
     if (checkbox && !checkbox._aiChatBound) {
@@ -8012,6 +8057,7 @@
   root.AIChat = Object.freeze({
     init: ensureInitialized,
     setEnabled: setEnabled,
+    syncLauncherVisibility: syncLauncherVisibility,
     setHeaderUtilitiesVisible: setHeaderUtilitiesVisible,
     openFromMenu: openFromMenu,
     isEnabled: function () { return state.enabled; },
@@ -8064,11 +8110,13 @@
     syncFastLimits: syncFastLimitControls,
     open: function () { openAtStartLayout(); },
     openDock: function () {
-      setEnabled(true);
+      state.enabled = true;
+      syncLauncherVisibility();
       openAtStartLayout();
     },
     toggleDock: function () {
-      setEnabled(true);
+      state.enabled = true;
+      syncLauncherVisibility();
       if (state.open && state.layout === state.startLayout) {
         setOpen(false);
         return false;
@@ -8093,6 +8141,30 @@
       if (provider === 'lmstudio') return bridge.loadLMStudioModel(String(model || state.lmModel || '').trim());
       if (/^(lemonade|lemonade-flm|ollama-npu)$/.test(provider)) return bridge.loadOpenAICompatibleTaskModel(provider, String(model || '').trim(), options);
       throw new Error('모델 로드는 LM Studio, Ollama, LiteRT-LM, Lemonade에서 지원합니다.');
+    },
+    writeInBackground: async function (prompt, validate) {
+      await ensureInitialized();
+      if (state.running || state.storageInitializing || compatibleResidencyBusy || localModelLoading || attachmentLoading) throw new Error('진행 중인 AI 작업이 끝난 뒤 다시 실행하세요.');
+      if (pendingAttachments.length || String(document.getElementById('ai-chat-input').value || '').trim()) throw new Error('Jena 입력창의 작성 중인 요청이나 첨부를 먼저 처리하세요.');
+      if (typeof validate === 'function' && !validate()) throw new Error('문서가 변경되었습니다. @jena를 다시 실행하세요.');
+      if (isActiveImageModel()) throw new Error('문서 작성에는 Jena의 텍스트 모델을 선택하세요.');
+      var previousWrite = state.realtimeDocWrite, previousTarget = state.realtimeDocTarget;
+      var previousDocumentOnly = backgroundDocumentOnly;
+      backgroundDocumentOnly = true;
+      setRealtimeDocWrite(true, false);
+      setRealtimeDocTarget('document-end', false);
+      setOpen(false);
+      document.getElementById('ai-chat-input').value = String(prompt || '').trim();
+      try {
+        await sendMessage();
+        var lastReply = state.messages[state.messages.length - 1];
+        if (lastReply && lastReply.error) throw new Error(lastReply.content);
+      }
+      finally {
+        backgroundDocumentOnly = previousDocumentOnly;
+        setRealtimeDocWrite(previousWrite, false);
+        setRealtimeDocTarget(previousTarget, false);
+      }
     },
     completeTask: async function (options) {
       if (localModelLoading) throw new Error('모델 로드가 끝난 후 다시 시도하세요.');

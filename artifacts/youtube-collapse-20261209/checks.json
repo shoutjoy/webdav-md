@@ -1,0 +1,52 @@
+{
+  "collapseMain": true,
+  "collapseMiniPV": true,
+  "collapseMobile": true,
+  "keyboardToggle": true,
+  "unloadOnCollapse": true,
+  "initial": {
+    "src": "https://www.youtube.com/embed/gl_ENoBPUiY",
+    "policy": "strict-origin-when-cross-origin",
+    "title": "YouTube 영상 플레이어",
+    "below": true,
+    "source": "[https://www.youtube.com/watch?v=gl_ENoBPUiY&list=RDgl_ENoBPUiY&start_radio=1](https://www.youtube.com/watch?v=gl_ENoBPUiY\\&list=RDgl_ENoBPUiY\\&start_radio=1)",
+    "exported": "<p><a href=\"https://www.youtube.com/watch?v=gl_ENoBPUiY&amp;list=RDgl_ENoBPUiY&amp;start_radio=1\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.youtube.com/watch?v=gl_ENoBPUiY&amp;list=RDgl_ENoBPUiY&amp;start_radio=1</a></p>\n<div class=\"long-document-resize-handle long-document-resize-corner no-print\" data-resize-kind=\"corner\" role=\"separator\" aria-label=\"긴 문서 너비 조절\" title=\"긴 문서 너비 조절\"></div>",
+    "width": 798,
+    "height": 448.875
+  },
+  "cases": 7,
+  "main": true,
+  "miniPV": true,
+  "a4": true,
+  "printHidden": true,
+  "mobile": [
+    390,
+    320
+  ],
+  "mathMain": true,
+  "mathMiniPV": true,
+  "a4Boundary": true,
+  "a4PrintCopy": {
+    "cards": 0,
+    "links": 2
+  },
+  "outputCopies": [
+    {
+      "card": false,
+      "link": true
+    },
+    {
+      "card": false,
+      "link": true
+    },
+    {
+      "card": false,
+      "link": true
+    }
+  ],
+  "mathPV": false,
+  "sourcePreserved": true,
+  "removed": true,
+  "live": true,
+  "errors": []
+}

@@ -2537,6 +2537,23 @@ export default function App() {
             onSaveAs={handleSaveFileAs}
             onDocumentChange={handleEditorDocumentChange}
             onSaveImageToFolder={handleSaveImageToFolder}
+            onSaveImageTranscript={async ({ path, name, markdown }) => {
+              const client = clientRef.current;
+              if (!client) throw new Error('WebDAV 연결 후 전사 기록을 저장하세요.');
+              if (selectedFileRef.current?.remotePath !== path) throw new Error('이미지 파일이 변경되었습니다. 전사 결과를 확인하고 다시 저장하세요.');
+              const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+              const outputPath = `${path}.transcription-${stamp}.md`;
+              const imageLink = encodeURI(path).replace(/[()<>]/g, char => '%' + char.charCodeAt(0).toString(16));
+              const text = `# 이미지 전사
+
+원본: [${String(name || '이미지').replace(/[\[\]]/g, '')}](<${imageLink}>)
+
+${markdown}
+`;
+              await saveFileVerified(client, outputPath, text, { overwrite: false });
+              showToast('이미지 옆에 전사 Markdown 기록을 저장했습니다.');
+              return { path: outputPath };
+            }}
             onClose={handleCloseEditor}
             onToggleExplorer={toggleExplorer}
             onShowDocumentExplorer={showDocumentExplorer}

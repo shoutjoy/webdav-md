@@ -1,15 +1,20 @@
 'use strict';
 
 const CACHE_PREFIX = 'md-viewer-pwa-';
-const CACHE_VERSION = '20261212-cloud-provider-tokens-2';
+const CACHE_VERSION = '20261212-cloud-tokens-merged-1';
 const STATIC_CACHE = CACHE_PREFIX + 'static-' + CACHE_VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + 'runtime-' + CACHE_VERSION;
 const MAX_RUNTIME_ENTRIES = 80;
 const CORE_ASSETS = [
   './js/model-token-settings.js?v=20261212-cloud-2',
   './js/cloud-provider-catalog.js?v=20261212-1',
-  './css/youtube-embed.css?v=20261209-1',
-  './js/render/youtube-embed.js?v=20261209-1',
+  './js/editor/dictation.js?v=20261212-1',
+  './css/dictation.css?v=20261212-1',
+  './js/editor/character-count.js?v=20261212-1',
+  './css/character-count.css?v=20261212-1',
+  './js/command/at-command-menu.js?dictation=20261212-1&characterCount=20261212-1&jena=20261209-2&v=20260725-2',
+  './css/youtube-embed.css?v=20261209-2',
+  './js/render/youtube-embed.js?v=20261209-2',
   './css/document-scrollbar.css?v=20261207-1',
   './js/document-scrollbar.js?v=20261207-1',
   './',
@@ -17,6 +22,9 @@ const CORE_ASSETS = [
   './css/style.css',
   './css/tailwind-static.css',
   './js/app.js',
+  './js/jena-background.js?v=20261211-2',
+  './js/jena-image-actions.js?v=20261209-1',
+  './css/jena-background.css?v=20261209-5',
   './js/math_render/math-image-renderer.html?v=20261207-1',
   './vendor/mathjax/tex-mml-svg.min.js',
   './imageDB/image_insert.js?v=20261207-image-clear-1',

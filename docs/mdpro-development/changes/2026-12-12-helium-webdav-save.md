@@ -1,7 +1,7 @@
 # 2026-12-12 Helium 환경의 WebDAV 원본 저장 경로 보존
 
 - 변경 ID: MDPRO-20261212-HELIUM-WEBDAV-SAVE
-- 원본: `C:/CusorApps/Webdav_md/webdav-md`, 미커밋. 상대: `C:/CusorApps/md-viewerVscode/md_viewer` (읽기 비교만).
+- 원본: `C:/CusorApps/Webdav_md/webdav-md`, 최초 커밋 `4897d7b`, 원격 최신 기반으로 재적용. 상대: `C:/CusorApps/md-viewerVscode/md_viewer` (읽기 비교만).
 - 상태: WebDAV 소스 구현·웹 빌드·Chrome 합성 브라우저 검증 완료. Arch Linux/Helium 실기기, 실제 NAS, 운영 배포, 상대 웹 적용·frontend/native 빌드·설치 앱 검증 미실행.
 
 ## 요청과 완료 기준
@@ -55,3 +55,7 @@ Arch Linux Helium에서 기존 WebDAV 문서를 편집한 뒤 일반 저장·WDs
 상대 Viewer는 독립 저장 구조를 먼저 비교하고 전체 파일을 덮어쓰지 마.
 운영 배포·Tauri 빌드는 이번 검증 명령에 포함하지 마. 미검증 항목을 구분해줘.
 ```
+
+## 커밋·푸시 통합 검증
+
+2026-12-12 사용자 요청으로 별도 작업 폴더 `C:/Users/USER/.codex/worktrees/helium-save-push/webdav-md`에서 원격 `880c7df` 기반 재적용. 문서 목록은 양쪽 항목을 보존하고 index.html은 원격 스크립트·쿼리를 유지한 채 webdavSave만 추가, PWA는 원격 CORE_ASSETS를 유지하고 cache 버전만 `20261212-webdav-save-merged-1`로 갱신했다. 자동 병합된 app.js와 부모 브리지 변경을 검토했다. 통합 코드에서 동일 44개 검사·두 picker 조건 브라우저 검사·웹 빌드·구문/공백 검사를 다시 통과했다. 증거 JSON/이미지를 통합 코드 결과로 갱신했다. 원래 작업 폴더의 miniPV/Groq/런처 삭제 등 미커밋 작업은 변경하지 않았다. Arch/Helium 실기기·실제 NAS·운영 배포·Viewer/Tauri 미검증 상태는 동일하다.

@@ -42,6 +42,10 @@ const FIRST_RUN_AI_SETTINGS_DEFAULTS = Object.freeze({
     toDocsVisible: true,
     sitesVisible: true,
     macroVisible: false,
+    dictationVisible: false,
+    dictationNameVisible: true,
+    characterCountVisible: false,
+    characterCountNameVisible: true,
     templateVisible: false,
     templateNewFileVisible: true,
     noteCoverInsertVisible: true,
@@ -158,7 +162,8 @@ const OPTIONAL_SCRIPT_SOURCES = Object.freeze({
     aiAcademicSearch: './js/Scholarref/ai/academic-search.js?v=20260817-scholar-audit-1',
     aiWebSearch: './AI_App/aiChat/ai-jena-local-api.js?v=20260914-serpapi-vault-1',
     aiMarkdown: './AI_App/aiChat/ai-chat-markdown.js?v=20260825-table-pipes-1',
-    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&groq=20261212-1&modelTokens=20261212-1',
+    jenaBackground: './js/jena-background.js?v=20261211-2',
+    aiChat: './AI_App/aiChat/ai-chat.js?imageQuality=20261027-2&v=20261026-image-actions-1&meAI=20261110-1&llamacpp=20261026-1&reasoning=20261022-3&jenaSeries=20261112-1&dockPopover=20261113-1&studioNotice=20261113-2&resumeAnswer=20261113-1&localModelLoad=20261117-2&continuationStart=20261113-1&providerIsolation=20261113-1&exaone=20261115-1&flmFirstToken=20261120-1&mermaidSkill=20261207-grammar-1&jenaBackground=20261211-2&groq=20261212-1&modelTokens=20261212-1',
     mathJax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js',
     inputPaintBenchmark: './js/performance/input-paint-benchmark.js?v=20260810-4',
     codeMirrorPrototype: './js/editor/codemirror-prototype.mjs?v=20261022-document-theme-1'
@@ -221,6 +226,10 @@ function refreshLucideIcons(root) {
 }
 
 async function ensureAiChatLoaded() {
+    if (!window.JenaBackground) {
+        try { await loadOptionalScript('jenaBackground', function () { return !!window.JenaBackground; }); }
+        catch (error) { console.warn('Jena status button helper failed to load', error); }
+    }
     if (window.AIChat && typeof window.AIChat.open === 'function') return true;
     // Search and Markdown helpers enhance AI JENA, but none of them is part of
     // the provider/model transport. Keep a removed or temporarily unavailable
@@ -324,6 +333,7 @@ function initializeLazyAiChatEntry() {
         if (launcher && launcher.parentNode) launcher.parentNode.removeChild(launcher);
         launcher = null;
     };
+    window.addEventListener('ai-jena-core-ready', removeLauncher);
     const loadChat = async function (openAfterLoad) {
         removeLauncher();
         const loaded = await openAiJenaChat(openAfterLoad);
@@ -2466,6 +2476,50 @@ async function fetchModelTokenChat(connection, body, url, options, onRetry) {
     return window.AIModelTokens.fetchChat({provider:'openai-compatible',profile:connection.provider,baseUrl:connection.baseUrl,model:body.model}, url, Object.assign({}, options, {tokenBody:body}), onRetry);
 }
 
+// Observe cold-start loading without delaying or changing the inference request.
+function watchLemonadeModelLoad(connection, model, signal, emit) {
+    if (!/^(lemonade|lemonade-flm)$/.test(connection.provider)) return function () {};
+    let stopped = false, timer = null, pending = null, loading = false;
+    function stop() {
+        stopped = true;
+        clearTimeout(timer);
+        if (pending) pending.abort();
+        if (signal) signal.removeEventListener('abort', stop);
+    }
+    async function poll() {
+        if (stopped || signal && signal.aborted) return;
+        pending = new AbortController();
+        const timeout = setTimeout(() => pending && pending.abort(), 3000);
+        try {
+            const options = {cache:'no-store',headers:openAICompatibleHeaders(connection,'application/json'),signal:pending.signal};
+            let health;
+            if (connection.provider === 'lemonade-flm' && typeof requestLocalAIJson === 'function') {
+                health = await requestLocalAIJson(connection.baseUrl + '/health', options);
+            } else {
+                const response = await fetch(openAICompatibleRequestUrl(connection, 'health'), options);
+                if (!response.ok || stopped) return;
+                health = await response.json();
+            }
+            if (stopped) return;
+            const rows = Array.isArray(health.all_models_loaded) ? health.all_models_loaded : null;
+            if (!rows && typeof health.model_loaded !== 'string') return;
+            const row = rows && rows.find(item => String(item.model_name || item.id || '') === model);
+            const ready = rows ? !!row && row.loaded !== false && row.backend_alive !== false && !/loading|starting|failed|error|stopped/i.test([row.status, row.state, row.backend_health].filter(Boolean).join(' ')) : health.model_loaded === model;
+            if (ready) {
+                if (loading) emit({type:'model_load.end',provider:'lemonade',model});
+                return;
+            }
+            if (!loading) { loading = true; emit({type:'model_load.start',provider:'lemonade',model,stage:'선택 모델 메모리 적재 대기'}); }
+            timer = setTimeout(poll, 1000);
+        } catch (_) {
+            // Health is optional; inability to observe it must not fail inference.
+        } finally { clearTimeout(timeout); pending = null; }
+    }
+    if (signal) signal.addEventListener('abort', stop, {once:true});
+    poll();
+    return stop;
+}
+
 async function streamOpenAICompatibleChat(connection, body, signal, onStreamEvent) {
     const requestStartedAt = Date.now();
     let firstTextAt = 0;
@@ -2481,6 +2535,8 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         render_interval_ms: provider === 'lemonade' ? 160 : 80
     });
     emit({ type: 'transport.start', provider: provider });
+    const stopModelWatch = watchLemonadeModelLoad(connection, body.model, signal, emit);
+    try {
     const response = await ((url, options) => fetchModelTokenChat(connection, body, url, options, onStreamEvent))(openAICompatibleRequestUrl(connection, 'chat/completions'), {
         method: 'POST',
         headers: openAICompatibleHeaders(connection, 'text/event-stream, application/json'),
@@ -2517,6 +2573,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         const delta = choice.delta || choice.message || {};
         const reasoningDelta = String(delta.reasoning_content || delta.reasoning || '');
         const answerDelta = typeof delta.content === 'string' ? delta.content : String(choice.text || '');
+        if (reasoningDelta || answerDelta) stopModelWatch();
         if (!promptEnded && (reasoningDelta || answerDelta)) {
             promptEnded = true;
             emit({ type: 'prompt_processing.end', provider: provider });
@@ -2596,7 +2653,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
     emit({
         type: 'chat.end',
         provider: provider,
-        result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0 } }
+        result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0, tokens_per_second: Number(usage && (usage.tokens_per_second || usage.decoding_speed_tps)) || 0 } }
     });
     return {
         provider: provider,
@@ -2609,6 +2666,7 @@ async function streamOpenAICompatibleChat(connection, body, signal, onStreamEven
         maxOutputTokens: Number(body.max_tokens) || null,
         responseId: responseId
     };
+    } finally { stopModelWatch(); }
 }
 
 async function checkOpenAICompatibleModels() {
@@ -15600,6 +15658,8 @@ const FEATURE_TOOL_NAME_BINDINGS = Object.freeze({
     highlightNameVisible: { checkboxId: 'highlight-name-visible', buttonId: 'btn-highlight-popup', nameId: 'btn-highlight-popup-name' },
     toDocsNameVisible: { checkboxId: 'todocs-name-visible', buttonId: 'btn-export-gdocs', nameId: 'btn-export-gdocs-name' },
     sitesNameVisible: { checkboxId: 'sites-name-visible', buttonId: 'btn-sites-panel', nameId: 'btn-sites-panel-name' },
+    dictationNameVisible: { checkboxId: 'dictation-name-visible', buttonId: 'btn-dictation', nameId: 'btn-dictation-name' },
+    characterCountNameVisible: { checkboxId: 'character-count-name-visible', buttonId: 'btn-character-count', nameId: 'btn-character-count-name' },
     macroNameVisible: { checkboxId: 'macro-name-visible', buttonId: 'btn-macro-run', nameId: 'btn-macro-run-name' },
     templateNameVisible: { checkboxId: 'template-name-visible', buttonId: 'btn-template-panel', nameId: 'btn-template-panel-name' },
     templateNewFileNameVisible: { checkboxId: 'template-new-file-name-visible', buttonId: 'new-template-menu-item', nameId: 'new-template-menu-item-name' },
@@ -16279,6 +16339,33 @@ async function toggleMacroVisibilitySection() {
     try { await setAiSettings({ macroVisible: enabled }); } catch (e) { console.error(e); }
 }
 
+function applyDictationVisibility(settings) {
+    const enabled = settings?.dictationVisible === true;
+    document.getElementById('btn-dictation')?.classList.toggle('hidden', !enabled);
+    const check = document.getElementById('dictation-visible');
+    if (check) check.checked = enabled;
+    syncHeaderFeatureToolsVisibility();
+}
+async function toggleDictationVisibilitySection() {
+    const patch = { dictationVisible: !!document.getElementById('dictation-visible')?.checked };
+    applyDictationVisibility(patch);
+    try { await setAiSettings(patch); } catch (error) { console.error(error); }
+}
+function applyCharacterCountVisibility(settings) {
+    const enabled = settings?.characterCountVisible === true;
+    const button = document.getElementById('btn-character-count');
+    if (button) button.classList.toggle('hidden', !enabled);
+    const check = document.getElementById('character-count-visible');
+    if (check) check.checked = enabled;
+    syncHeaderFeatureToolsVisibility();
+}
+
+async function toggleCharacterCountVisibilitySection() {
+    const patch = { characterCountVisible: !!document.getElementById('character-count-visible')?.checked };
+    applyCharacterCountVisibility(patch);
+    try { await setAiSettings(patch); } catch (error) { console.error(error); }
+}
+
 function syncHeaderFeatureToolsVisibility() {
     const wrap = document.getElementById('header-feature-tools-wrap');
     if (!wrap) return;
@@ -16296,7 +16383,11 @@ function syncHeaderFeatureToolsVisibility() {
     const infographicGeminiEnabled = !!(infographicGeminiBtn && !infographicGeminiBtn.classList.contains('hidden'));
     const infographicAutoEnabled = !!(infographicAutoBtn && !infographicAutoBtn.classList.contains('hidden'));
     const tts2audioEnabled = !!(tts2audioBtn && !tts2audioBtn.classList.contains('hidden'));
-    if (scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
+    const characterCountBtn = document.getElementById('btn-character-count');
+    const characterCountEnabled = !!(characterCountBtn && !characterCountBtn.classList.contains('hidden'));
+    const dictationBtn = document.getElementById('btn-dictation');
+    const dictationEnabled = !!(dictationBtn && !dictationBtn.classList.contains('hidden'));
+    if (dictationEnabled || characterCountEnabled || scholarEnabled || pdfMergeEnabled || sitesEnabled || templateEnabled || infographicGeminiEnabled || infographicAutoEnabled || tts2audioEnabled) {
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
         wrap.style.display = 'flex';
@@ -17882,6 +17973,8 @@ async function persistAiSettingsFromModal() {
         scholarSearchVisible: scholarSearchVisible,
         highlightVisible: highlightVisible,
         sitesVisible: sitesVisible,
+        dictationVisible: !!document.getElementById('dictation-visible')?.checked,
+        characterCountVisible: !!document.getElementById('character-count-visible')?.checked,
         macroVisible: macroVisible,
         templateVisible: templateVisible,
         templateNewFileVisible: templateNewFileVisible,
@@ -19785,6 +19878,8 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
     const emit = typeof onStreamEvent === 'function' ? onStreamEvent : function () {};
     emit({ type: 'request.start', provider: provider, context_length: settings.contextLength, max_output_tokens: settings.maxGen, render_interval_ms: settings.renderIntervalMs });
     emit({ type: 'transport.start', provider: provider });
+    const stopModelWatch = provider === 'ollama-npu' ? watchLemonadeModelLoad({provider:'lemonade-flm',baseUrl:baseUrl,apiKey:'lemonade'}, body.model, signal, emit) : function () {};
+    try {
     const transportOptions = {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
         body: JSON.stringify(Object.assign({}, body, { stream: true })), signal: signal
@@ -19804,6 +19899,7 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
         const delta = choice.delta || choice.message || {};
         const reasoningDelta = String(delta.reasoning_content || delta.reasoning || '');
         const answerDelta = String(delta.content || choice.text || '');
+        if (reasoningDelta || answerDelta) stopModelWatch();
         if (!promptEnded && (reasoningDelta || answerDelta)) { promptEnded = true; emit({ type: 'prompt_processing.end', provider: provider }); }
         if (reasoningDelta) {
             if (!reasoningStarted) { reasoningStarted = true; emit({ type: 'reasoning.start', provider: provider }); }
@@ -19844,8 +19940,9 @@ async function streamNPUChat(body, settings, signal, onStreamEvent) {
     if (reasoningStarted && !reasoningEnded) emit({ type: 'reasoning.end', provider: provider });
     if (answerStarted) emit({ type: 'message.end', provider: provider });
     const completionTokens = Number(usage && (usage.completion_tokens || usage.output_tokens)) || 0;
-    emit({ type: 'chat.end', provider: provider, result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0 } } });
+    emit({ type: 'chat.end', provider: provider, result: { stats: { total_output_tokens: completionTokens, reasoning_output_tokens: Number(usage && usage.reasoning_tokens) || 0, tokens_per_second: Number(usage && (usage.tokens_per_second || usage.decoding_speed_tps)) || 0 } } });
     return { provider: provider, model: responseModel, text: text, reasoning: reasoning, finishReason: finishReason, usage: usage, contextLength: settings.contextLength, maxOutputTokens: settings.maxGen, responseId: responseId };
+    } finally { stopModelWatch(); }
 }
 
 
@@ -21436,6 +21533,8 @@ function startRealtimeDocStream(options) {
     pushReplaceUndoSnapshot();
 
     activeRealtimeDocStream = {
+        documentKey: typeof getTocDocumentKey === 'function' ? getTocDocumentKey() : undefined,
+        expectedMarkdown: raw,
         originalBackup: originalBackup,
         target: target,
         anchorStart: start,
@@ -21459,6 +21558,52 @@ function startRealtimeDocStream(options) {
     return { ok: true, target: target, isReplacing: isReplacing };
 }
 
+// Keep the current reading position through the common renderer's temporary
+// height changes. Follow appended text only while the reader is already at end.
+function holdRealtimeViewViewport(followEnd) {
+    const target = getActiveScrollTarget();
+    if (!target) return function () {};
+    const top = target.scrollTop, left = target.scrollLeft || 0;
+    const follow = followEnd && target.scrollHeight - target.clientHeight - top <= 48;
+    const owner = typeof getTocDocumentKey === 'function' ? getTocDocumentKey() : null;
+    let interacted = false;
+    const changed = () => { interacted = true; };
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    events.forEach(type => target.addEventListener?.(type, changed, {passive:true}));
+    const styles = [];
+    const sheet = typeof viewer !== 'undefined' ? viewer : null;
+    const heightLock = {};
+    if (sheet) sheet.__mdRealtimeViewHeightLock = heightLock;
+    function hold(element, property, value) {
+        if (!element || !element.style) return;
+        const previous = element.style.getPropertyValue(property), priority = element.style.getPropertyPriority(property);
+        element.style.setProperty(property, value, 'important');
+        styles.push(() => {
+            if (element.style.getPropertyValue(property) !== value) return;
+            if (previous) element.style.setProperty(property, previous, priority);
+            else element.style.removeProperty(property);
+        });
+    }
+    hold(target, 'overflow-anchor', 'none');
+    hold(target, 'scroll-behavior', 'auto');
+    if (typeof viewer !== 'undefined' && viewer && typeof getComputedStyle === 'function') {
+        const height = getComputedStyle(viewer).height;
+        if (parseFloat(height) > 0) hold(viewer, 'min-height', height);
+    }
+    return function () {
+        events.forEach(type => target.removeEventListener?.(type, changed));
+        // Release the reserved document height before choosing the final offset,
+        // but keep native anchoring/smooth scroll disabled until it is committed.
+        if (styles.length > 2) styles.pop()();
+        if (!isEditMode && !interacted && (owner === null || owner === getTocDocumentKey())) {
+            target.scrollTop = follow ? Math.max(0, target.scrollHeight - target.clientHeight) : top;
+            target.scrollLeft = left;
+        }
+        styles.reverse().forEach(restore => restore());
+        if (sheet && sheet.__mdRealtimeViewHeightLock === heightLock) delete sheet.__mdRealtimeViewHeightLock;
+    };
+}
+
 // Serialize live view renders so slow math/image work cannot be starved by tokens.
 let aiChatDocumentViewFollowEnd = false;
 let aiChatDocumentViewRenderRunning = false;
@@ -21471,12 +21616,11 @@ async function scheduleRealtimeDocViewRender(caret) {
     try {
         while (aiChatDocumentViewRenderRequested && !isEditMode) {
             aiChatDocumentViewRenderRequested = false;
-            await renderMarkdown();
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            if (!isEditMode && aiChatDocumentViewFollowEnd) {
-                const viewport = getActiveScrollTarget();
-                if (viewport) viewport.scrollTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            }
+            const releaseViewport = holdRealtimeViewViewport(aiChatDocumentViewFollowEnd);
+            try {
+                await renderMarkdown();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            } finally { releaseViewport(); }
             if (aiChatDocumentViewRenderRequested) await new Promise(resolve => setTimeout(resolve, 80));
         }
     } catch (error) {
@@ -21551,6 +21695,13 @@ function followRealtimeDocCaret(caret) {
 function applyRealtimeDocText(text) {
     if (!activeRealtimeDocStream) return;
     const session = activeRealtimeDocStream;
+    const liveSource = String(isEditMode && editorTextarea ? editorTextarea.value : currentMarkdown || '');
+    if ((session.documentKey !== undefined && session.documentKey !== getTocDocumentKey()) ||
+        (session.expectedMarkdown !== undefined && liveSource !== session.expectedMarkdown)) {
+        activeRealtimeDocStream = null;
+        if (typeof showToast === 'function') showToast('문서가 변경되어 AI 직접 작성을 중단했습니다. 결과는 Jena 대화에서 확인하세요.');
+        return;
+    }
     session.currentText = text;
     const insertion = session.prefix + text;
     const cmView = editorTextarea && editorTextarea.__mdCm6View;
@@ -21578,10 +21729,11 @@ function applyRealtimeDocText(text) {
         editorTextarea.selectionStart = editorTextarea.selectionEnd = caret;
     } catch (_) {}
     currentMarkdown = fullText;
+    session.expectedMarkdown = fullText;
     lastEditCaretPos = caret;
     session.insertedLength = text.length;
 
-    if (typeof editorTextarea.scrollHeight !== 'undefined' && session.target === 'document-end') {
+    if (isEditMode && typeof editorTextarea.scrollHeight !== 'undefined' && session.target === 'document-end') {
         editorTextarea.scrollTop = editorTextarea.scrollHeight;
     }
     // A4 pages and previews listen to input on the source textarea. Updating
@@ -21617,6 +21769,7 @@ function finishRealtimeDocStream(finalText) {
     const session = activeRealtimeDocStream;
     const textToApply = finalText != null ? String(finalText) : (session.pendingText || session.currentText || '');
     applyRealtimeDocText(textToApply);
+    if (activeRealtimeDocStream !== session) return;
 
     if (session.originalBackup) saveAIOriginalBackup(session.originalBackup.before, String(editorTextarea.value || ''));
     editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -23100,6 +23253,8 @@ function restoreFeatureSettings(settings) {
     if (sitesCheck) sitesCheck.checked = settings.sitesVisible === true;
     const macroCheck = document.getElementById('macro-visible');
     if (macroCheck) macroCheck.checked = settings.macroVisible === true;
+    applyDictationVisibility(settings);
+    applyCharacterCountVisibility(settings);
     const templateCheck = document.getElementById('template-visible');
     if (templateCheck) templateCheck.checked = settings.templateVisible === true;
     const templateNewFileCheck = document.getElementById('template-new-file-visible');
@@ -23273,6 +23428,8 @@ async function loadAiSettingsToUI() {
         applyToDocsVisibility({ googleDocsUseEnabled: false, toDocsVisible: false, docSyncVisible: false });
         applySitesVisibility({ sitesVisible: false });
         applyMacroVisibility({ macroVisible: false });
+        applyDictationVisibility({ dictationVisible: false });
+        applyCharacterCountVisibility({ characterCountVisible: false });
         applyTemplateVisibility({ templateVisible: false });
         applyNoteCoverInsertVisibility({ noteCoverInsertVisible: false });
         applyPdfMergeVisibility({ pdfMergeVisible: false });
@@ -23472,6 +23629,8 @@ async function initAiVisibility() {
     applyToDocsVisibility(settings || { toDocsVisible: false });
     applySitesVisibility(settings || { sitesVisible: false });
     applyMacroVisibility(settings || { macroVisible: false });
+    applyDictationVisibility(settings);
+    applyCharacterCountVisibility(settings);
     applyTemplateVisibility(settings || { templateVisible: false });
     applyNoteCoverInsertVisibility(settings || { noteCoverInsertVisible: false });
     applyPdfMergeVisibility(settings || { pdfMergeVisible: false });
@@ -25128,6 +25287,69 @@ function replaceRangeWithOptions(text, start, end, replacement) {
         replacementEnd: start + replacement.length
     };
 }
+
+window.getDictationDocumentKey = () => getCharacterCountDocumentKey();
+window.getDictationDocumentInfo = () => ({
+    id: String(currentDocumentRef?.id || window.__webdavHostDocument?.id || ''),
+    name: String(currentFileName || 'Untitled'),
+    path: String(window.__webdavHostDocument?.path || currentDocumentVirtualPath || currentFilePath || ''),
+    storageMode: window.__webdavHostDocument ? 'webdav' : String(currentDocumentRef?.storageMode || getActiveStorageMode()),
+    key: getCharacterCountDocumentKey()
+});
+window.canInsertDictation = () => !!(isEditMode && editorTextarea && !editorTextarea.readOnly && !editorTextarea.disabled && !editorTextarea.__mdCm6View?.state.readOnly);
+function getCharacterCountDocumentKey() {
+    const host = window.__webdavHostDocument;
+    return currentDocumentDisplayRequest + ':' + (host ? 'webdav:' + JSON.stringify(host.path || host.id || host) : getCurrentAutoSaveDocumentKey() + ':' + getTocDocumentKey());
+}
+
+window.CharacterCountEditor = {
+    saveMarkdown: async function (content) {
+        downloadBlobFile(new Blob([content], { type: 'text/markdown;charset=utf-8' }), '글자수세기.md');
+        return true;
+    },
+    read: function () {
+        if (!editorTextarea) return null;
+        const view = editorTextarea.__mdCm6View;
+        return { content: view ? view.state.doc.toString() : String(isEditMode ? editorTextarea.value : currentMarkdown || ''), documentKey: getCharacterCountDocumentKey() };
+    },
+    replace: function (base, start, end, replacement) {
+        const now = this.read();
+        const view = editorTextarea && editorTextarea.__mdCm6View;
+        if (!now || !base || now.documentKey !== base.documentKey || now.content !== base.content)
+            throw new Error('문서나 원문이 변경되었습니다. 선택을 다시 가져오세요.');
+        if (editorTextarea.readOnly || editorTextarea.disabled || view?.state.readOnly)
+            throw new Error('읽기 전용 문서에는 반영할 수 없습니다.');
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > now.content.length)
+            throw new Error('선택 범위가 유효하지 않습니다. 다시 가져오세요.');
+        const next = now.content.slice(0, start) + replacement + now.content.slice(end);
+        const caret = start + replacement.length;
+        if (!view && !isEditMode) pushReplaceUndoSnapshot();
+        if (view) {
+            view.dispatch({ changes: { from: start, to: end, insert: replacement }, selection: { anchor: caret }, userEvent: 'input.characterCount' });
+            editorTextarea.value = view.state.doc.toString();
+        } else if (isEditMode) {
+            pushReplaceUndoSnapshot();
+            editorTextarea.focus();
+            editorTextarea.setSelectionRange(start, end);
+            document.execCommand(replacement ? 'insertText' : 'delete', false, replacement);
+            if (editorTextarea.value !== next) {
+                editorTextarea.value = next;
+                editorTextarea.setSelectionRange(caret, caret);
+            }
+        } else {
+            // The view-mode input sink owns focus. A native insertText command can
+            // report success there without editing the hidden source textarea.
+            editorTextarea.value = next;
+            editorTextarea.setSelectionRange(caret, caret);
+        }
+        editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        currentMarkdown = editorTextarea.value;
+        performAutoSave();
+        if (!isEditMode) renderMarkdown();
+        if (activeSidebarTab === 'toc') renderTOC();
+        return this.read();
+    }
+};
 
 function replaceTextareaContentWithUndo(nextText, selectionStart, selectionEnd) {
     if (!editorTextarea) return;

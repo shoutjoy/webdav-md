@@ -19,7 +19,7 @@ ED ON은 편집기 스크롤을 따라가고, 실제 커서 이동/입력은 기
 - selectionchange: 선택 anchor/head 또는 selectionStart/End가 실제로 바뀐 경우만 커서 기준으로 전환한다. 같은 선택의 반복 이벤트가 스크롤 기준을 덮지 않는다. 실제 editor/CM 영역 input도 커서 기준을 요청한다.
 - `applyMiniPreviewLineSync`: ED OFF 또는 스크롤 기준에서는 대기 줄/과거 활성 목차가 현재 위치를 덮지 않는다. `syncMiniPreviewToLine`에도 ED 상태 가드를 적용한다. ED ON의 명시적인 목차/줄 이동은 기존대로 커서 기준을 설정한다.
 - ED/PV 버튼 문구·역할·기본값·localStorage 키 및 공통 렌더 snapshot/MathJax/Mermaid/토큰 처리는 보존한다. 자동 동기화는 스크롤 비율이므로 문장별 픽셀 정합을 보장하는 소스맵 방식은 아니다.
-- `mdpro/index.html`: minipv.js `sync=20261212-1` 추가, 기존 Dock/YouTube query 보존. `mdpro/Apps/PWA/service-worker.js`: cache `20261212-minipv-scroll-sync-1`.
+- `mdpro/index.html`: minipv.js `sync=20261212-1` 추가, 기존 Dock/YouTube query 보존. `mdpro/Apps/PWA/service-worker.js`: cache `20261212-webdav-save-minipv-sync-1`.
 
 ## 상대 앱 대응표와 재이식
 
@@ -48,3 +48,11 @@ Viewer 원본 미수정이므로 이번 수정으로 Viewer/Tauri가 자동 갱�
 ```text
 C:/CusorApps/md-viewerVscode/md_viewer에서 AGENTS.md와 C:/CusorApps/Webdav_md/webdav-md/docs/mdpro-development/changes/2026-12-12-minipv-dock-sync.md를 읽어줘. 현재 miniPV의 scroll root·커서/ToC 경로와 ED/PV 설정을 비교하고, 커서가 고정된 상태의 편집기 휠/스크롤이 Dock miniPV에 반영되는지 먼저 재현해줘. 필요한 경우만 마지막 탐색 원인을 유지하는 방식을 함수 단위로 적응하되 원본·undo·동기화 기본값·표/수식·독자 렌더 경로를 보존해줘. ED OFF/ON 재개·커서 이동 뒤 스크롤·PV 일회 이동·지연 렌더·전체/팝업/사이드바 왕복을 실제 브라우저로 검증하고 문서/목록/Tauri 대기 상태를 기록해줘. 별도 요청 없는 Tauri 빌드·배포·커밋/푸시는 실행하지 말아줘.
 ```
+
+## 원격 main 통합
+
+2026-12-12 커밋·푸시 요청에 따라 원격 main의 받아적기/글자수세기/Jena/YouTube 변경을 유지하는 별도 복제본에서 동기화 수정만 적용했다. 원래 작업 폴더의 다른 미커밋 수정은 보존한다. PWA 캐시는 통합 버전으로 갱신했다.
+
+통합 복제본에서도 miniPV/수식/DOCX 자동 검사 50개와 실제 Chrome 동기화 회귀를 다시 통과했다. 최초 빌드는 복제본 의존성 부재로 실패했으며 기존 node_modules 연결 후 웹 빌드가 통과했다. 생성된 별도 TTS 자산은 이번 동기화 커밋에서 제외한다.
+
+최종 푸시 직전 추가된 원격 WebDAV 저장 수정도 보존해 재적용하고 캐시를 함께 갱신했다.

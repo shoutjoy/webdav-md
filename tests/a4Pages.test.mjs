@@ -459,3 +459,10 @@ test('consecutive Korean compositions and their final input events keep the inpu
         assert.equal(env.source.value, '<!-- mdpro-a4: portrait -->\n' + value);
     }
 });
+
+test('live view height reservation is respected and ordinary fitting resumes afterward',()=>{
+    const env=setup();env.window.A4Pages.sync('ordinary markdown');env.document.body.classList.add('viewer-view-mode');
+    env.viewer.style.minHeight='1800px';env.viewer.__mdRealtimeViewHeightLock={};
+    env.window.A4Pages.fitLongDocumentToContent();assert.equal(env.viewer.style.minHeight,'1800px');
+    delete env.viewer.__mdRealtimeViewHeightLock;env.window.A4Pages.fitLongDocumentToContent();assert.equal(env.viewer.style.minHeight,'80px');
+});

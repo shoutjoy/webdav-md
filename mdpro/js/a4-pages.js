@@ -101,6 +101,7 @@
         if (orientation) return;
         const viewer = document.getElementById('viewer');
         if (!viewer || !viewer.isConnected) return;
+        if (viewer.__mdRealtimeViewHeightLock) return viewer.scrollHeight;
         // Renderers such as Mermaid and images can finish after the Markdown
         // HTML has been inserted. Reset the sheet to its empty input floor
         // before reading scrollHeight so it can grow and shrink with that late
@@ -116,6 +117,8 @@
     }
 
     function fitLongDocumentToContent() {
+        const liveViewer = document.getElementById('viewer');
+        if (document.body.classList.contains('viewer-view-mode') && liveViewer?.__mdRealtimeViewHeightLock) return;
         trackLongEditorContent();
         const editorHeight = fitLongEditorToContent();
         const viewerHeight = fitLongViewerToContent();

@@ -11,6 +11,8 @@
         aiMasterEnabled: ['features', 'global'], scholarAI: ['features', 'global'],
         sspimgAI: ['features', 'global'], imageUploadEnabled: ['features', 'global'],
         scholarSearchVisible: ['features', 'global'], highlightVisible: ['features', 'global'],
+        dictationVisible: ['features', 'global'], dictationNameVisible: ['features', 'global'],
+        characterCountVisible: ['features', 'global'], characterCountNameVisible: ['features', 'global'],
         sitesVisible: ['features', 'global'], macroVisible: ['features', 'global'],
         templateVisible: ['features', 'global'], templateNewFileVisible: ['features', 'global'],
         noteCoverInsertVisible: ['features', 'global'],

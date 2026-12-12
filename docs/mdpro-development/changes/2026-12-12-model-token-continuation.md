@@ -55,3 +55,9 @@ C:/CusorApps/md-viewerVscode/md_viewer에서 작업해줘. AGENTS.md와 C:/Cusor
 ## 클라우드 링크·자동값 통합 후속 확인
 
 [공급자별 키 링크·자동 토큰 문서](2026-12-12-cloud-provider-keys-tokens.md)에 통합했다. EXAONE/llama.cpp VM에 실제 의존 함수 로드를 보완한 후 관련 63개 검사가 통과했다. 과거 context 검사 7개는 현재/HEAD에 없는 함수를 참조하여 실패 상태로 별도 기록했다.
+
+## 커밋·푸시 병합 검증 (2026-12-12)
+
+기능 커밋 `552cfc9` 이후 원격 `9985473`을 병합했다. WebDAV 저장/miniPV 동일 변경의 원격 재적용 기록·최신 증거, 받아적기/글자수세기, YouTube 접기, Jena 로딩 관찰·실시간 화면 안정화 코드를 보존했다. README/대기 목록은 양쪽 ID를 중복 없이 합치고 app/index의 지연 로드 URL·CORE_ASSETS를 모두 유지했으며 PWA 캐시를 `20261212-cloud-tokens-merged-1`로 갱신했다. EXAONE/telemetry VM 검사에는 새 fetchModelTokenChat와 기존 watchLemonadeModelLoad를 모두 주입했다. Jena 첫 기기 기본값은 이미 저장한 공급자/모델을 덮어쓰지 않게 제한했다. 브라우저 fixture는 대화 저장소 준비가 끝난 후 공급자를 저장하도록 명확히 했다.
+
+병합 코드의 관련 자동검사 89/89 통과 (`artifacts/model-tokens-20261212/merged-tests.txt`), 실제 앱 합성 JSON/SSE 이어쓰기와 cloudProviderCatalog 브라우저 검사 통과, 웹 빌드·JS 구문·공백 검사 통과. 실제 클라우드 계정 추론·배포·Viewer/Tauri 미실행 상태는 그대로다. 별도 실행 파일 삭제는 커밋에서 제외했다. 전체 과거 검사 통과를 주장하지 않는다.
